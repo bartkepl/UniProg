@@ -30,3 +30,4 @@ Plik `NNNN-krotki-opis.md`, numeracja od `0001`:
 | [0004](0004-pin3-tc2030-domyslnie-tdi.md) | Pin 3 złącza 6-pin: domyślnie TDI, rezystor szeregowy 220 Ω | przyjęta |
 | [0005](0005-brak-przelacznikow-i2c.md) | Port I2C bez przełączników: programowe zasilanie i WP, stałe pull-upy | przyjęta |
 | [0006](0006-zlacza-2-54-box-header.md) | Złącza Tag-Connect: obudowane 2.54 mm pod kable TC20x0-IDC-NL | przyjęta |
+| [0007](0007-program-konfiguracyjny-python-pyside6.md) | Program konfiguracyjny: Python 3 + PySide6 + pyftdi, Windows | przyjęta |

@@ -36,7 +36,8 @@ python -m mkdocs serve     # podgląd: http://127.0.0.1:8000
 ## Struktura repozytorium
 
 ```
-doc/        — specyfikacja projektowa, ADR-y, dokumentacja producentów (MkDocs)
+doc/        — specyfikacja projektowa, projekt programu konfiguracyjnego, ADR-y, datasheety (MkDocs)
+app/        — program konfiguracyjny (Python, PySide6) — po przeglądzie schematu
 pcb/        — projekt płytki (KiCad)
 fw/         — konfiguracje i skrypty hosta: OpenOCD, flashrom, openFPGALoader, pyftdi, EEPROM FT232H
 mkdocs.yml  — konfiguracja serwisu dokumentacji
@@ -50,7 +51,7 @@ mkdocs.yml  — konfiguracja serwisu dokumentacji
 | Schemat | nierozpoczęty |
 | PCB | nierozpoczęte |
 | Konfiguracje i skrypty | wzorce w specyfikacji (rozdz. 17), do weryfikacji na sprzęcie |
-| Program konfiguracyjny | nierozpoczęty |
+| Program konfiguracyjny | projekt: [`doc/konfigurator.md`](doc/konfigurator.md); realizacja po przeglądzie schematu, równolegle z PCB |
 
 Otwarte punkty: rozdział 20 specyfikacji.
 

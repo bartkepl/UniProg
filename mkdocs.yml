@@ -47,6 +47,7 @@ markdown_extensions:
 nav:
   - Start: index.md
   - Specyfikacja: uniprog.md
+  - Program konfiguracyjny: konfigurator.md
   - Decyzje (ADR):
       - adr/README.md
       - "0001 Zasilanie FT232H": adr/0001-zasilanie-ft232h-5v.md
@@ -55,3 +56,4 @@ nav:
       - "0004 Pin 3 TC2030": adr/0004-pin3-tc2030-domyslnie-tdi.md
       - "0005 I2C bez przełączników": adr/0005-brak-przelacznikow-i2c.md
       - "0006 Złącza 2.54 mm": adr/0006-zlacza-2-54-box-header.md
+      - "0007 Program konfiguracyjny": adr/0007-program-konfiguracyjny-python-pyside6.md
