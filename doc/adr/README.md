@@ -24,3 +24,9 @@ Plik `NNNN-krotki-opis.md`, numeracja od `0001`:
 
 | Nr | Decyzja | Stan |
 |---|---|---|
+| [0001](0001-zasilanie-ft232h-5v.md) | Zasilanie FT232H: VREGIN 5 V, osobne szyny 3V3_FT i 3V3 | przyjęta |
+| [0002](0002-tryb-uart-eeprom-r9.md) | Tryb UART w EEPROM FT232H i rezystor szeregowy w linii TDO | przyjęta |
+| [0003](0003-acbus-pod-openfpgaloader.md) | Przydział ACBUS zgodny z kablem ft232 openFPGALoadera | przyjęta |
+| [0004](0004-pin3-tc2030-domyslnie-tdi.md) | Pin 3 złącza 6-pin: domyślnie TDI, rezystor szeregowy 220 Ω | przyjęta |
+| [0005](0005-brak-przelacznikow-i2c.md) | Port I2C bez przełączników: programowe zasilanie i WP, stałe pull-upy | przyjęta |
+| [0006](0006-zlacza-2-54-box-header.md) | Złącza Tag-Connect: obudowane 2.54 mm pod kable TC20x0-IDC-NL | przyjęta |

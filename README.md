@@ -18,7 +18,9 @@ Projekt open-hardware, tworzony hobbystycznie.
 | Interfejsy targetu | SWD, JTAG, SPI NOR — wspólne linie MPSSE, przełączanie trybu muxem SN74CBTLV3257 |
 | Złącza Tag-Connect | TC2030: pinout zgodny z dotychczasowym adapterem ST-LINK V3 (SWD); TC2050: ARM Cortex Debug 10-pin z resetem i linią AUX |
 | Poziomy logiczne | 1.1–5.5 V, translatory SN74LXC1T45 zasilane z VREF targetu; VREF **nie** zasila targetu |
-| Port I2C | bufor TCA9617A, 0.8–3.3 V; zasilanie pamięci z targetu albo 3.3 V z programatora (przełącznik DIP) |
+| Port I2C | bufor TCA9617A, 0.8–3.3 V; zasilanie pamięci z targetu albo z programatora (klucz sterowany programowo) |
+| Obsługa | program konfiguracyjny; płytka bez przełączników i zworek |
+| PCB | 4 warstwy, JLCPCB JLC04161H-7628, montaż JLCPCB |
 | Poza zakresem | UART, SWO, zasilanie targetu przez Tag-Connect, I2C 5 V |
 | Oprogramowanie | OpenOCD (`ftdi`), openFPGALoader (`ft232`), flashrom (`ft2232_spi`), pyftdi (I2C) |
 | Narzędzia | KiCad 10 (schemat, PCB), MkDocs (dokumentacja) |
@@ -44,10 +46,11 @@ mkdocs.yml  — konfiguracja serwisu dokumentacji
 
 | Część | Stan |
 |---|---|
-| Specyfikacja | koncepcja gotowa, pozycje `[DS]` do potwierdzenia w datasheetach |
+| Specyfikacja | gotowa do rysowania schematu; piny i parametry potwierdzone w datasheetach, decyzje w ADR 0001–0006 |
 | Schemat | nierozpoczęty |
 | PCB | nierozpoczęte |
-| Konfiguracje i skrypty | szkice w specyfikacji (rozdz. 17), do weryfikacji na sprzęcie |
+| Konfiguracje i skrypty | wzorce w specyfikacji (rozdz. 17), do weryfikacji na sprzęcie |
+| Program konfiguracyjny | nierozpoczęty |
 
 Otwarte punkty: rozdział 20 specyfikacji.
 
