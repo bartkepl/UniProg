@@ -33,8 +33,10 @@ Licencje zależności:
 | pyftdi | BSD-3-Clause | moduł Pythona |
 | pyusb | BSD-3-Clause | moduł Pythona |
 | libusb-1.0 | LGPL-2.1 | biblioteka dynamiczna |
+| Velopack (`velopack`, `vpk`) | MIT | instalator i aktualizacje |
+| libwdi (`wdi-simple`) | LGPL-3.0 | osobny program do instalacji sterownika WinUSB |
 | OpenOCD, flashrom | GPL-2.0 | osobne programy uruchamiane jako procesy, poza paczką |
-| openFPGALoader | Apache-2.0 | osobny program uruchamiany jako proces, poza paczką |
+| openFPGALoader | Apache-2.0 | osobny program uruchamiany jako proces; statyczny build z CI repozytorium Uniprog pobierany przez menedżer narzędzi (z tekstem licencji) |
 
 ## Konsekwencje
 

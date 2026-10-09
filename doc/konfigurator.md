@@ -80,7 +80,10 @@ Okno główne:
 - **zakładka „Podłączenie”**: złącze programatora z podświetleniem, kabel, rysunek stopki Tag-Connect lub pamięci SOIC-8 widziany od strony płytki, tabela pinów z nazwami sygnałów i kolorami funkcji, lista kontrolna wymagań wobec płytki,
 - **zakładka „Operacje”**: plik, adres, przyciski operacji (zapis, weryfikacja, kasowanie, odczyt, reset, identyfikacja), pasek postępu,
 - **zakładka „Log”**: wyjście narzędzi i komunikaty programu,
-- **menu „Programator”**: konfiguracja EEPROM FT232H, test GPIO, ścieżki narzędzi, instrukcja sterownika, tryb symulacji.
+- **menu „Programator”**: konfiguracja EEPROM FT232H, test GPIO, narzędzia (instalacja, aktualizacja, ścieżki), sterownik USB, tryb symulacji,
+- **menu „Pomoc”**: aktualizacje programu, licencje, wersje narzędzi.
+
+Język interfejsu: polski. Teksty interfejsu są zebrane w jednym module, bez mechanizmu tłumaczeń.
 
 Kolory funkcji pinów: zasilanie VREF — czerwony, GND — szary ciemny, zegar — niebieski, dane do celu — zielony, dane z celu — pomarańczowy, reset — fioletowy, AUX — brązowy, nieużywany — szary jasny.
 
@@ -138,12 +141,26 @@ Dodanie celu nie wymaga zmian w kodzie, o ile używa istniejącego interfejsu i 
 | Narzędzie | Wymagana wersja | Wywołanie |
 |---|---|---|
 | OpenOCD | 0.12 lub nowszy (sterownik `ftdi`) | `openocd -f <adapter.cfg> -f <target.cfg> -c "<polecenia>"` |
-| openFPGALoader | 0.12 lub nowszy | `openFPGALoader -c ft232 --ftdi-serial <SN> ...` |
-| flashrom | 1.3 lub nowszy | `flashrom -p ft2232_spi:type=232H,serial=<SN>,divisor=<n>[,gpiol2=H] ...` |
+| openFPGALoader | 1.0 lub nowszy | `openFPGALoader -c <kabel> --usb-serial-num <SN> ...` |
+| flashrom (opcjonalnie) | 1.3 lub nowszy | `flashrom -p ft2232_spi:type=232H,serial=<SN>,divisor=<n>[,gpiol2=H] ...` |
 
 Konfiguracja adaptera OpenOCD jest generowana z mapy GPIO (`hw/pins.py`) do katalogu tymczasowego; wzorcowe pliki w `fw/openocd/` powstają z tego samego generatora.
 
-Położenie narzędzi: ustawienia programu, następnie `PATH`, następnie typowe katalogi instalacji. Program wyświetla wersję wykrytego narzędzia.
+### 5.1 Menedżer narzędzi
+
+Program sprawdza przy starcie (i na żądanie) obecność i wersje narzędzi oraz dostępność nowszych wydań. Dla każdego narzędzia użytkownik wybiera: zainstaluj, zaktualizuj, pomiń albo wskaż własną instalację. Narzędzia instalowane przez program trafiają do `%LocalAppData%\Uniprog\tools\<narzędzie>\<wersja>`; poprzednia wersja pozostaje do czasu poprawnego uruchomienia nowej.
+
+| Narzędzie | Źródło | Uwagi |
+|---|---|---|
+| OpenOCD | oficjalne wydania xPack (`xpack-openocd-<wersja>-win32-x64.zip`, GitHub) | archiwum ZIP z sumą SHA-256 publikowaną obok; samodzielne |
+| openFPGALoader | wydania repozytorium Uniprog (statyczny `openFPGALoader.exe`) | projekt publikuje dla Windows tylko pakiety MSYS2 zależne od bibliotek MSYS2; samodzielny plik powstaje w CI repozytorium Uniprog przez kompilację skrośną opisaną w dokumentacji openFPGALoadera |
+| flashrom | wyłącznie instalacja użytkownika | brak oficjalnych binariów dla Windows; wbudowana obsługa SPI NOR pokrywa podstawowe zastosowania |
+
+Pobrane archiwa są weryfikowane sumą SHA-256 przed rozpakowaniem. Wersje i adresy wydań pochodzą z API GitHub Releases.
+
+### 5.2 Sterownik USB
+
+Program i narzędzia korzystają z libusb, więc FT232H wymaga sterownika WinUSB. Program wykrywa urządzenie z innym sterownikiem (otwarcie kończy się `LIBUSB_ERROR_NOT_SUPPORTED`) i proponuje instalację przez `wdi-simple` (libwdi, LGPL-3.0, osobny plik wykonywalny, wymaga zgody UAC). Sterownik jest przypisywany do pary VID/PID 0403:6014, więc obejmuje również inne adaptery FT232H podłączane do tego komputera; program informuje o tym przed instalacją.
 
 ---
 
@@ -173,9 +190,16 @@ Identyfikacja JEDEC (0x9F), rozmiar z tablicy SFDP (0x5A), a gdy jej brak — z 
 
 ---
 
-## 7. Dystrybucja
+## 7. Instalacja i aktualizacje programu
 
-PyInstaller w trybie katalogu (`--onedir`): biblioteki Qt i libusb pozostają osobnymi plikami DLL (wymóg LGPL, ADR 0007). Paczka zawiera `LICENSE` (MIT), `THIRD_PARTY_LICENSES.md` i teksty licencji zależności. Narzędzia zewnętrzne nie wchodzą w skład paczki.
+Instalator i automatyczne aktualizacje: **Velopack** (MIT; pakiet Pythona `velopack`, narzędzie `vpk` do budowy paczek).
+
+- Program jest budowany PyInstallerem w trybie katalogu (`--onedir`): biblioteki Qt i libusb pozostają osobnymi plikami DLL (wymóg LGPL, ADR 0007).
+- `vpk pack` tworzy instalator `Setup.exe` i paczki aktualizacji (pełne i różnicowe). Instalacja w profilu użytkownika (`%LocalAppData%\Uniprog`), bez uprawnień administratora, ze skrótem w menu Start.
+- Pierwszą instrukcją programu jest `velopack.App().run()` (obsługa zdarzeń instalacji i aktualizacji). Program sprawdza aktualizacje przy starcie, pokazuje listę zmian i instaluje nową wersję po potwierdzeniu, z ponownym uruchomieniem.
+- Źródło aktualizacji: GitHub Releases repozytorium Uniprog. Dopóki repozytorium jest prywatne, aktualizacje są wyłączone, a paczki instaluje się ręcznie.
+- Budowa paczek: GitHub Actions (Windows) — PyInstaller, `vpk pack`, statyczny openFPGALoader, publikacja w Releases. Komputer budujący wymaga .NET SDK (narzędzie `vpk`).
+- Paczka zawiera `LICENSE` (MIT), `THIRD_PARTY_LICENSES.md` i teksty licencji zależności. OpenOCD i openFPGALoader nie wchodzą w skład instalatora; instaluje je menedżer narzędzi (rozdz. 5.1).
 
 ---
 
@@ -195,9 +219,24 @@ PyInstaller w trybie katalogu (`--onedir`): biblioteki Qt i libusb pozostają os
 | ARM Cortex-M (inne) | SWD | TC2030, TC2050 | OpenOCD | nRF52, RP2040 (bez multidrop), SAMD; wybór pliku `target/*.cfg` |
 | ARM / urządzenie JTAG | JTAG | TC2030, TC2050 | OpenOCD | skan łańcucha, plik konfiguracji użytkownika |
 | FPGA (JTAG) | JTAG | TC2030, TC2050 | openFPGALoader | wykrycie układu, ładowanie SRAM, zapis flash konfiguracyjnego |
+| Gowin GW1N / GW1NR (np. GW1N-9C) | JTAG | TC2050 | openFPGALoader | SRAM i wbudowany flash; pin 10 = RECONFIG_N, pin 7 = JTAGSEL_N (rozdz. 9.1) |
 | Lattice iCE40 | SPI | TC2050 | wbudowany SPI / flashrom | CRESET_B (pin 10) trzymany nisko, CDONE (pin 7) odczytywany |
 | SPI NOR | SPI | TC2030, TC2050 | wbudowany SPI / flashrom | 10-pin: opcja resetu hosta |
 | I2C EEPROM 24Cxx | I2C | SOIC-8 (J4) | wbudowany I2C | wybór typu 24C01…24CM01, zasilanie z płytki lub programatora |
+
+### 9.1 Gowin GW1N na złączu 10-pin
+
+| Pin TC2050 | Sygnał Gowin | Funkcja |
+|---|---|---|
+| 1 | VCCIO banku z pinami JTAG | VREF |
+| 2 / 4 / 6 / 8 | TMS / TCK / TDO / TDI | JTAG |
+| 7 | JTAGSEL_N | AUX: stan niski przywraca funkcję JTAG pinom użytym jako GPIO (DS100, UG103); na płytce przez 1 kΩ |
+| 10 | RECONFIG_N | reset open-drain: ponowne ładowanie konfiguracji |
+| 3, 5, 9 | GND | |
+
+- Gdy projekt FPGA zostawia piny JTAG jako dedykowane (ustawienie domyślne Gowin EDA), pin 7 nie jest potrzebny.
+- Gdy piny JTAG są użyte jako GPIO, JTAGSEL_N musi pozostawać w stanie niskim przez cały czas operacji JTAG (działa poziomem). openFPGALoader z kablem `ft232` nie steruje linii ACBUS, więc nie utrzyma AUX w stanie niskim. Rozwiązanie: dodatkowa definicja kabla `uniprog` w openFPGALoaderze z wartościami górnego bajtu `AUX_DIR = 1`, `AUX_DATA = 0`; zgłoszenie do projektu (Apache-2.0), a do czasu przyjęcia — wbudowana w statyczny build z CI repozytorium Uniprog.
+- Układ sygnałów jest zgodny z płytką SFP-xSPI Bridge (TC2050: nReset → RECONFIG_N, AUX → JTAGSEL_N).
 
 ---
 
@@ -212,7 +251,7 @@ Kolejność prac w projekcie: najpierw schemat, następnie równolegle program i
 | 3 | sterowniki 24Cxx i SPI NOR z modelami symulowanymi i testami | schemat po przeglądzie |
 | 4 | obsługa programatora: enumeracja, diagnoza sterownika, odczyt stanu, ustawianie trybów, blokady | zmontowana płytka |
 | 5 | konfiguracja EEPROM FT232H, test GPIO / LED (pierwsze uruchomienie) | zmontowana płytka |
-| 6 | paczka PyInstaller, licencje zależności, instrukcja instalacji | – |
+| 6 | Velopack (instalator, aktualizacje), menedżer narzędzi, CI z budową openFPGALoadera i paczek, licencje zależności | – |
 
 Etapy 1–3 powstają równolegle z projektem PCB; etapy 4–5 po zmontowaniu płytki.
 
@@ -220,7 +259,8 @@ Etapy 1–3 powstają równolegle z projektem PCB; etapy 4–5 po zmontowaniu p�
 
 ## 11. Otwarte punkty
 
-1. Język interfejsu: tylko polski czy polski i angielski (Qt Linguist) — wpływa na sposób zapisu tekstów od etapu 1.
-2. Dostarczanie narzędzi zewnętrznych: wyłącznie instalacja przez użytkownika czy pobieranie oficjalnych wydań przez program przy pierwszym uruchomieniu (OpenOCD xPack, openFPGALoader).
-3. Zakres profili w pierwszej wersji (tabela w rozdz. 9).
-4. Zapis konfiguracji EEPROM FT232H: pyftdi nie udostępnia ustawienia typu portu i sterownika dla FT232H przez `set_property`; program modyfikuje bajty 0x00–0x01 obrazu i przelicza sumę kontrolną (`Ftdi.calc_eeprom_checksum`, `Ftdi.write_eeprom`). Weryfikacja na sprzęcie.
+1. Definicja kabla `uniprog` w openFPGALoaderze (rozdz. 9.1): zgłoszenie do projektu; wartości bajtów po zamrożeniu mapy GPIO.
+2. Źródło aktualizacji w okresie prywatnego repozytorium (rozdz. 7).
+3. Zapis konfiguracji EEPROM FT232H: pyftdi nie udostępnia ustawienia typu portu i sterownika dla FT232H przez `set_property`; program modyfikuje bajty 0x00–0x01 obrazu i przelicza sumę kontrolną (`Ftdi.calc_eeprom_checksum`, `Ftdi.write_eeprom`). Weryfikacja na sprzęcie.
+
+Rozstrzygnięte 2026-10-09: język interfejsu polski; instalator i aktualizacje przez Velopack z menedżerem narzędzi (rozdz. 5.1, 7); profile z rozdz. 9 łącznie z Gowin GW1N na złączu 10-pin.

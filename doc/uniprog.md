@@ -91,8 +91,8 @@ Kable Tag-Connect TC2030-IDC-NL i TC2050-IDC-NL mają mapowanie 1:1: pin n stopk
 | 9 | GND | GND | GND | `GND` |
 | 10 | nRESET | nRESET | RST hosta | `TGT_RST` |
 
-- **Pin 10** jest uniwersalnym resetem open-drain: NRST MCU, PROGRAM_B (Xilinx), CRESET_B (Lattice), nCONFIG (Altera).
-- **Pin 7 (AUX)** jest push-pull, kierunek konfigurowalny: BOOT0, WP#, CDONE (odczyt). W standardzie ARM to KEY; kabel TC2050-IDC-NL wyprowadza go normalnie.
+- **Pin 10** jest uniwersalnym resetem open-drain: NRST MCU, PROGRAM_B (Xilinx), CRESET_B (Lattice), nCONFIG (Altera), RECONFIG_N (Gowin).
+- **Pin 7 (AUX)** jest push-pull, kierunek konfigurowalny: BOOT0, WP#, CDONE (odczyt), JTAGSEL_N (Gowin). W standardzie ARM to KEY; kabel TC2050-IDC-NL wyprowadza go normalnie.
 - Stopka TC2050: piny 1–5 w jednym rzędzie, 6–10 w drugim w kolejności odwrotnej (pin 1 naprzeciw pinu 10). Numeracja różni się od numeracji złącza IDC (nieparzyste/parzyste), ale kabel mapuje numery 1:1.
 
 ### 2.3 Kiedy potrzebny jest 10-pin
