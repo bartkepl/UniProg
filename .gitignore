@@ -1,0 +1,59 @@
+# Local assistant guidance
+
+# KiCad
+*.bak
+*-bak
+*.000
+*.bck
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.sch-bak
+*.pro.bak
+*.kicad_prl
+*-backups/
+_autosave-*
+\#auto_saved_files#
+fp-info-cache
+*.lck
+~*.lck
+*.tmp
+*.dsn
+*.ses
+*.cache
+kicad-thumbnails/
+
+# Firmware build output
+build/
+_build/
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.elf
+*.hex
+*.bin
+*.map
+*.list
+
+# MkDocs build output
+site/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.vscode/
+.idea/
+
+# KiCad production output (commit deliberately into pcb/prod/ only)
+pcb/gerbers/
+pcb/fab/
+
+# Python (pyftdi scripts)
+__pycache__/
+*.pyc
+.venv/
+venv/
