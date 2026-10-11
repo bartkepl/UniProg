@@ -248,7 +248,7 @@ Obudowa FT232HL (LQFP-48). Numery pinów według DS_FT232H v1.81, rys. 3.1 i tab
 
 **Kwarc:** 12 MHz, ±30 ppm, fundamentalny, równoległy, SMD 3225. Pojemności C6 = C7 = 2·(CL − Cstray); dla CL = 18 pF i Cstray ≈ 5 pF wychodzi ok. 27 pF (wartość z przykładu w DS rys. 6.4).
 
-**ESD USB:** USBLC6-2SC6 (U5) na DP/DM, zasilanie U5 z `VBUS_F`.
+**ESD USB:** USBLC6-2SC6 (U5) na DP/DM, bezpośrednio za punktem zwarcia par pinów D+/D− złącza, przed jakimkolwiek odgałęzieniem do FT232H. Pin 5 (VBUS) U5 do `VBUS_F` (za F1): impuls ESD trwa nanosekundy, więc rezystancja PTC nie ogranicza skuteczności, a uszkodzenie U5 w stanie zwarcia wyzwala F1 zamiast obciążać port hosta. F1 leży tuż przy złączu, więc węzeł `VBUS_F` pozostaje blisko U5. Pin 2 (GND) przelotką bezpośrednio do płaszczyzny GND.
 
 ### 5.3 EEPROM (szczegóły w rozdziale 6)
 
@@ -563,7 +563,7 @@ Numery LCSC podane tylko tam, gdzie zostały sprawdzone (dokładna zgodność MP
 
 - **Stackup:** 4 warstwy, JLCPCB JLC04161H-7628 (1.6 mm): L1 sygnały, L2 GND (ciągła), L3 zasilanie (`3V3`, `5V_USB`, `3V3_FT`), L4 sygnały.
 - **Wymiary:** z zapasem na rozmieszczenie wszystkich elementów; elementy SMD po jednej stronie (montaż JLCPCB jednostronny), złącza THT. 4 otwory montażowe M3.
-- **USB:** para DP/DM o impedancji 90 Ω różnicowo na L1 nad L2; szerokość i odstęp z kalkulatora impedancji JLCPCB dla JLC04161H-7628. Jak najkrótsza, bez przelotek. USBLC6 przy złączu.
+- **USB:** para DP/DM o impedancji 90 Ω różnicowo na L1 nad L2; szerokość i odstęp z kalkulatora impedancji JLCPCB dla JLC04161H-7628. Jak najkrótsza, bez przelotek. USBLC6 przy złączu, prowadzenie przelotowe przez pady: D+ wchodzi na pin 1 i wychodzi z pinu 6 (I/O1), D− wchodzi na pin 3 i wychodzi z pinu 4 (I/O2) — bez odgałęzień do diod.
 - **Kwarc:** tuż przy XCSI/XCSO, masa pod spodem bez innych ścieżek.
 - **Odsprzęganie:** 100 nF przy każdym pinie zasilania FT232H. VCCA i VCORE mają własne kondensatory przy pinach. Ferryty FB2/FB3 i kondensatory VPHY/VPLL przy układzie.
 - **Translatory:** przy złączach. Strona B jak najkrótsza do J1/J2, rezystory szeregowe przy translatorach.
