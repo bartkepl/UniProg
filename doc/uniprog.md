@@ -248,7 +248,7 @@ Obudowa FT232HL (LQFP-48). Numery pinów według DS_FT232H v1.81, rys. 3.1 i tab
 | RESET# | 34 | 10 kΩ do `3V3_FT` (R5) + pad testowy | |
 | TEST | 42 | `GND` bezpośrednio | |
 
-**Kwarc:** 12 MHz, ±30 ppm, fundamentalny, równoległy, SMD 3225. Pojemności C6 = C7 = 2·(CL − Cstray); dla CL = 18 pF i Cstray ≈ 5 pF wychodzi ok. 27 pF (wartość z przykładu w DS rys. 6.4).
+**Kwarc:** YXC X322512MSB4SI (LCSC C9002): 12 MHz, fundamentalny, równoległy, SMD 3225-4P, CL = 20 pF, tolerancja ±10 ppm, stabilność ±20 ppm (łącznie ±30 ppm, wymaganie DS tab. 6.1), ESR ≤ 80 Ω. Pojemności C6 = C7 = 2·(CL − Cstray); dla CL = 20 pF i Cstray ≈ 5 pF wychodzi 30 pF: FH 0402CG300J500NT (C0G, LCSC C1570). Kwarc o CL = 20 pF jest mniej czuły na niepewność pojemności pasożytniczej niż wariant 12 pF, co pozwala zmieścić się w ±30 ppm. Piny 2 i 4 obudowy 3225-4P do GND.
 
 **ESD USB:** USBLC6-2SC6 (U5) na DP/DM, bezpośrednio za punktem zwarcia par pinów D+/D− złącza, przed jakimkolwiek odgałęzieniem do FT232H. Pin 5 (VBUS) U5 do `VBUS_F` (za F1): impuls ESD trwa nanosekundy, więc rezystancja PTC nie ogranicza skuteczności, a uszkodzenie U5 w stanie zwarcia wyzwala F1 zamiast obciążać port hosta. F1 leży tuż przy złączu, więc węzeł `VBUS_F` pozostaje blisko U5. Pin 2 (GND) przelotką bezpośrednio do płaszczyzny GND.
 
@@ -547,7 +547,8 @@ Numery LCSC podane tylko tam, gdzie zostały sprawdzone (dokładna zgodność MP
 | T1–T7 | 7 | SN74LXC1T45DBVR | SOT-23-6 | – |
 | Q1 | 1 | AO3401A (P-MOSFET) | SOT-23 | – |
 | Q2, Q3 | 2 | 2N7002 | SOT-23 | – |
-| Y1 | 1 | Kwarc 12 MHz, ±30 ppm, CL 18 pF | 3225 | – |
+| Y1 | 1 | Kwarc 12 MHz, CL 20 pF, ±10/±20 ppm (YXC X322512MSB4SI) | SMD3225-4P | C9002 |
+| C6, C7 | 2 | 30 pF C0G 50 V (FH 0402CG300J500NT) | 0402 | C1570 |
 | F1 | 1 | PTC 500 mA | 1206 | – |
 | F2 | 1 | PTC 200 mA | 0805/1206 | – |
 | FB1 | 1 | Ferryt 600 Ω @100 MHz, ≥ 1 A | 0603 | – |
@@ -566,7 +567,7 @@ Numery LCSC podane tylko tam, gdzie zostały sprawdzone (dokładna zgodność MP
 | R30 | 1 | 10 Ω | 0603 | – |
 | R43 | 1 | 5.1 kΩ 1 % | 0402 | – |
 | pozostałe R | – | 1 k, 2.2 k, 4.7 k, 5.1 k, 10 k, 100 k, 1 M (R47 DNP) | 0402 | – |
-| C | – | 27 pF ×2, 100 nF ×~30, 1 µF ×2, 4.7 µF ×4 (+2 DNP), 10 µF ×2, 4.7 nF | 0402/0603/0805 | – |
+| C | – | 100 nF ×~30, 1 µF ×2, 4.7 µF ×4 (+2 DNP), 10 µF ×2, 4.7 nF | 0402/0603/0805 | – |
 
 ---
 
