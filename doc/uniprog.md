@@ -171,6 +171,7 @@ Obie szyny mają to samo napięcie nominalne. Piny I/O FT232H tolerują 5 V, wi�
 |---|---|---|---|
 | Złącze USB | J3 | USB-C 16-pin (USB 2.0) | |
 | Rezystory CC | R1, R2 | 5.1 kΩ do GND | CC1, CC2 |
+| SBU1, SBU2 | – | niepodłączone | używane wyłącznie w trybach alternatywnych i akcesoriach USB-C; urządzenie USB 2.0 pozostawia je otwarte |
 | Bezpiecznik | F1 | PTC 500 mA, 1206 | VBUS → `VBUS_F` |
 | Ferryt | FB1 | 600 Ω @100 MHz, ≥ 1 A, 0603 | `VBUS_F` → `5V_USB` |
 | Bulk 5 V | C1, C2 | 10 µF + 100 nF | przy LDO |
