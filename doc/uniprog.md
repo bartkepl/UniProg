@@ -426,10 +426,10 @@ D3 jest zasilana z `VREF_CMP` (wyjście komparatora), a nie z `VREF_OK`, aby rez
 |---|---|---|
 | D1 PWR | czerwony | `3V3` → R70 1 kΩ |
 | D2 ACT | żółty | ACBUS3 (`LED_ACT`) → R12 1 kΩ |
-| D3 TARGET | zielony | `VREF_CMP` (U6A OUTA) → R46 1 kΩ |
+| D3 TARGET | żółtozielony (570 nm) | `VREF_CMP` (U6A OUTA) → R46 1 kΩ |
 | D4 I2C PWR | pomarańczowy | `I2C_PWR_SW` → R71 1 kΩ |
 
-Kolory o napięciu przewodzenia ok. 2 V; niebieska lub biała dioda przy 3.3 V i 1 kΩ świeciłaby słabo.
+Diody AlGaInP o napięciu przewodzenia ok. 2.2–2.4 V; przy 3.3 V i 1 kΩ prąd wynosi ok. 1 mA, wystarczający dla diod sygnalizacyjnych. Diody niebieskie, białe i „szmaragdowo zielone” (InGaN, ok. 525 nm) mają napięcie przewodzenia ok. 3 V i przy 3.3 V świeciłyby słabo lub wcale; kolor zielony realizuje dioda żółtozielona (ok. 570 nm). Wszystkie cztery diody z jednej serii XINGLIGHT XL-1608 (0603), co wyrównuje jasność.
 
 ---
 
@@ -553,7 +553,10 @@ Numery LCSC podane tylko tam, gdzie zostały sprawdzone (dokładna zgodność MP
 | F2 | 1 | PTC 200 mA | 0805/1206 | – |
 | FB1 | 1 | Ferryt 600 Ω @100 MHz, ≥ 1 A | 0603 | – |
 | FB2, FB3 | 2 | Ferryt 600 Ω @100 MHz | 0603 | – |
-| D1–D4 | 4 | LED czerwony / żółty / zielony / pomarańczowy | 0603 | – |
+| D1 | 1 | LED czerwony 625 nm, XL-1608SURC-06 | 0603 | C965799 |
+| D2 | 1 | LED żółty 590 nm, XL-1608UYC-06 | 0603 | C965802 |
+| D3 | 1 | LED żółtozielony 575 nm, XL-1608SYGC-06 | 0603 | C965805 |
+| D4 | 1 | LED pomarańczowy 605 nm, XL-1608UOC-06 | 0603 | C965800 |
 | D10 | 1 | TVS standoff 6 V (SMF6.0A) | SOD-123F | – |
 | D11 | 1 | Schottky (BAT54WS / PMEG2010) | SOD-323 | – |
 | J1 | 1 | Box header 2×3, 2.54 mm | THT | – |
