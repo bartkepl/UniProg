@@ -7,6 +7,8 @@ Specyfikacja projektowa do narysowania schematu i PCB. Programator JTAG / SWD / 
 Obsługa odbywa się przez program konfiguracyjny (rozdz. 17.7): użytkownik wybiera rodzaj układu docelowego, program ustawia tryb programatora, wskazuje złącze i pinout, uruchamia właściwe narzędzie.
 
 > Konwencja w dokumencie: `[DS]` oznacza wartość do potwierdzenia w datasheecie, `[HW]` — do potwierdzenia na zmontowanej płytce. Nazwy netów są pisane `MONOSPACE` i obowiązują w schemacie. Datasheety użytych układów: `doc/datasheets/`. Decyzje projektowe z uzasadnieniem: `doc/adr/`.
+>
+> Ten sam element może występować w kilku rozdziałach (np. rezystor na pinie FT232H w rozdz. 5.4 i 13). Tabele połączeń pin po pinie (rozdz. 5, 7, 8, 9, 10) są kompletne dla swojego układu; gdy szczegół lub uzasadnienie znajduje się w innym rozdziale, tabela podaje odsyłacz. Przy rozbieżności obowiązuje tabela pin po pinie, a rozbieżność jest błędem dokumentu.
 
 ---
 
@@ -224,8 +226,8 @@ Obudowa FT232HL (LQFP-48). Numery pinów według DS_FT232H v1.81, rys. 3.1 i tab
 
 | Pin | Nr | Połączenie | Odsprzęganie |
 |---|---|---|---|
-| VREGIN | 40 | `5V_USB` | 4.7 µF + 100 nF |
-| VCCD | 39 | wyjście 3.3 V → szyna `3V3_FT` | 4.7 µF + 100 nF |
+| VREGIN | 40 | `5V_USB` | C10 4.7 µF + C11 100 nF (te same co w rozdz. 4.2) |
+| VCCD | 39 | wyjście 3.3 V → szyna `3V3_FT` | C12 4.7 µF + C13 100 nF (te same co w rozdz. 4.2) |
 | VCCIO | 12, 24, 46 | `3V3_FT` (wszystkie trzy piny obowiązkowo) | 100 nF przy każdym pinie |
 | VPHY | 3 | `3V3_FT` przez ferryt FB2 600 Ω | 100 nF (+ 4.7 µF opcjonalnie, DNP) |
 | VPLL | 8 | `3V3_FT` przez ferryt FB3 600 Ω | 100 nF (+ 4.7 µF opcjonalnie, DNP) |
@@ -260,25 +262,29 @@ Obudowa FT232HL (LQFP-48). Numery pinów według DS_FT232H v1.81, rys. 3.1 i tab
 
 ### 5.4 Interfejs MPSSE i GPIO
 
-| Pin FT232H | Nr | Net | Kierunek | Dokąd |
-|---|---|---|---|---|
-| ADBUS0 | 13 | `MP_TCK` | out | T1.A, U9.SCLB; pull-up R16 10 kΩ |
-| ADBUS1 | 14 | `MP_TDI` | out | T4.A, MUX ch3.B1, R10 (330 Ω) → `SWDIO_OUT` |
-| ADBUS2 | 15 | `MP_TDO` | in | R9 (330 Ω) → `TDO_MUX` → MUX ch2.A |
-| ADBUS3 | 16 | `MP_TMS` | out | MUX ch1.B1 |
-| ADBUS4 | 17 | `DIO_DIR` | out | T2.DIR |
-| ADBUS5 | 18 | `J1P3_DIR` | out | T7.DIR |
-| ADBUS6 | 19 | `RST10_DIR` | out | T5.DIR |
-| ADBUS7 | 20 | `I2C_EN` | out | U9.EN |
-| ACBUS0 | 21 | `MODE_SWD` | out | MUX.S |
-| ACBUS1 | 25 | `AUX_DATA` | io | R11 (1 kΩ) → `AUX_A` → T6.A |
-| ACBUS2 | 26 | `AUX_DIR` | out | T6.DIR |
-| ACBUS3 | 27 | `LED_ACT` | out | R12 (1 kΩ) → LED D2 → GND |
-| ACBUS4 | 28 | `VREF_OK` | in | R45 (1 kΩ) ← wyjście U6A |
-| ACBUS5 | 29 | `I2C_VCC_OK` | in | R50 (1 kΩ) ← wyjście U6B |
-| ACBUS6 | 30 | `I2C_PWR_EN` | out | bramka Q2 (klucz `I2C_VCC`) |
-| ACBUS7 | 31 | `I2C_WP_LO` | out | bramka Q3 (wymuszenie WP = 0) |
-| ACBUS8, ACBUS9 | 32, 33 | NC | – | pady testowe (poza MPSSE, tylko CBUS bit-bang) |
+Tabela obejmuje wszystkie elementy dołączone do pinów ADBUS/ACBUS. Mapa bitów i zachowanie narzędzi: rozdz. 13.
+
+| Pin FT232H | Nr | Net | Kierunek | Element szeregowy / dokąd | Rezystor podciągający (stan domyślny, rozdz. 13) |
+|---|---|---|---|---|---|
+| ADBUS0 | 13 | `MP_TCK` | out | T1.A, U9.SCLB | R16 10 kΩ do `3V3` (pull-up SCL strony B U9, rozdz. 9) |
+| ADBUS1 | 14 | `MP_TDI` | out | T4.A, MUX ch3.B1; R10 330 Ω → `SWDIO_OUT` → MUX ch1.B2 | – |
+| ADBUS2 | 15 | `MP_TDO` | in | R9 330 Ω → `TDO_MUX` → MUX ch2.A | – |
+| ADBUS3 | 16 | `MP_TMS` | out | MUX ch1.B1 | – |
+| ADBUS4 | 17 | `DIO_DIR` | out | T2.DIR | R51 10 kΩ do `3V3` |
+| ADBUS5 | 18 | `J1P3_DIR` | out | T7.DIR | R52 10 kΩ do `3V3` |
+| ADBUS6 | 19 | `RST10_DIR` | out | T5.DIR | R53 4.7 kΩ do GND |
+| ADBUS7 | 20 | `I2C_EN` | out | U9.EN | R54 4.7 kΩ do GND |
+| ACBUS0 | 21 | `MODE_SWD` | out | MUX.S | R55 4.7 kΩ do GND |
+| ACBUS1 | 25 | `AUX_DATA` | io | R11 1 kΩ → `AUX_A` → T6.A | R56 4.7 kΩ do GND, po stronie FT232H (przed R11) |
+| ACBUS2 | 26 | `AUX_DIR` | out | T6.DIR | R57 4.7 kΩ do GND |
+| ACBUS3 | 27 | `LED_ACT` | out | R12 1 kΩ → LED D2 → GND | – |
+| ACBUS4 | 28 | `VREF_OK` | in | R45 1 kΩ ← `VREF_CMP` (wyjście U6A, rozdz. 10) | – (sterowany przez komparator) |
+| ACBUS5 | 29 | `I2C_VCC_OK` | in | R50 1 kΩ ← `I2C_VCC_CMP` (wyjście U6B, rozdz. 10) | – (sterowany przez komparator) |
+| ACBUS6 | 30 | `I2C_PWR_EN` | out | bramka Q2 (klucz `I2C_VCC`, rozdz. 4.3) | R58 4.7 kΩ do GND |
+| ACBUS7 | 31 | `I2C_WP_LO` | out | bramka Q3 (wymuszenie WP = 0, rozdz. 9) | R59 4.7 kΩ do GND |
+| ACBUS8, ACBUS9 | 32, 33 | NC | – | opcjonalne pady testowe (poza MPSSE, tylko CBUS bit-bang) | – |
+
+**Szyna rezystorów podciągających:** wszystkie pull-upy linii GPIO są podłączone do `3V3` (wyjście LDO U4), ponieważ ustalają stan wejść układów zasilanych z `3V3` (mux, translatory, TCA9617A). Do `3V3_FT` podłączone są wyłącznie RESET# (R5) i EEPROM z pull-upem R7 (rozdz. 5.2, 6). Uzasadnienie podziału szyn: ADR 0001. Wartości rezystorów podciągających wynikają z wewnętrznych pull-upów FT232H (rozdz. 13).
 
 Przydział ACBUS3 i ACBUS4 wynika z kabla `ft232` w openFPGALoader, który ustawia ACBUS0, ACBUS1 i ACBUS3 jako wyjścia o wartości 0, 0, 1 (rozdz. 13, ADR 0003). R9 ogranicza prąd kolizji ADBUS2 z wyjściem T3, gdy FT232H pracuje w trybie UART między sesjami narzędzi (rozdz. 6, ADR 0002).
 
@@ -317,7 +323,7 @@ Ustawienia EEPROM:
 
 ## 7. Mux trybu (SN74CBTLV3257, U3)
 
-Zasilanie `3V3` + 100 nF. OE# na `GND` (mux zawsze aktywny). S = `MODE_SWD`. S = L łączy A z B1, S = H łączy A z B2 (DS tab. 7-1). Próg wejścia S: VIL ≤ 0.7–0.8 V `[DS]`, stąd pull-down 4.7 kΩ wobec wewnętrznego pull-upu FT232H (min. 40 kΩ).
+Zasilanie `3V3` + 100 nF. OE# na `GND` (mux zawsze aktywny). S = `MODE_SWD`. S = L łączy A z B1, S = H łączy A z B2 (DS tab. 7-1). Próg wejścia S: VIL ≤ 0.7–0.8 V `[DS]`, stąd pull-down R55 4.7 kΩ na `MODE_SWD` wobec wewnętrznego pull-upu FT232H (min. 40 kΩ); element ujęty w rozdz. 5.4 i 13.
 
 Pinout TSSOP-16: 1 S, 2 1B1, 3 1B2, 4 1A, 5 2B1, 6 2B2, 7 2A, 8 GND, 9 3A, 10 3B2, 11 3B1, 12 4A, 13 4B2, 14 4B1, 15 OE#, 16 VCC.
 
@@ -339,7 +345,7 @@ Rezystor 330 Ω (R10) to klasyczne rozwiązanie SWD na FTDI: gdy T2 jest w kieru
 Pinout SOT-23-6 (DBV), DS tab. 5-1: 1 VCCA, 2 GND, 3 A, 4 B, 5 DIR, 6 VCCB.
 - VCCA = `3V3`, VCCB = `VREF`, 100 nF na każdym zasilaniu.
 - DIR = H oznacza kierunek A→B (do targetu). DIR = L oznacza B→A, czyli strona B jest wejściem w Hi-Z, ale strona A jest wtedy sterowana przez translator.
-- DIR jest odniesiony do VCCA i ma wewnętrzny słaby pull-down. Rezystory zewnętrzne z rozdziału 13 mają pierwszeństwo.
+- DIR jest odniesiony do VCCA i ma wewnętrzny słaby pull-down. Rezystory zewnętrzne na netach DIR mają pierwszeństwo: R51 (`DIO_DIR`), R52 (`J1P3_DIR`), R53 (`RST10_DIR`), R57 (`AUX_DIR`) — rozdz. 5.4 i 13.
 - Gdy VREF < 100 mV lub VREF jest odłączony, wszystkie I/O przechodzą w Hi-Z, a obwody Ioff-float nie pobierają prądu z linii (VCC isolation, DS rozdz. 8.3).
 - Prąd wyjściowy ciągły: maks. ±50 mA (DS tab. 6.1).
 
@@ -406,8 +412,10 @@ Napięcia progowe z dzielnika `3V3` → R42 100 kΩ → `VTH_A` → R43 5.1 kΩ 
 
 | Kanał | IN+ | IN− | Próg | Wyjście |
 |---|---|---|---|---|
-| U6A | `VREF` przez R40/R41 = 100 kΩ/100 kΩ | `VTH_A` | VREF > ok. 0.87 V | R45 1 kΩ → `VREF_OK` (ACBUS4); R46 1 kΩ → D3 → GND |
-| U6B | `I2C_VCC` przez R48/R49 = 100 kΩ/100 kΩ | `VTH_B` | I2C_VCC > ok. 0.57 V | R50 1 kΩ → `I2C_VCC_OK` (ACBUS5) |
+| U6A | `VREF` przez R40/R41 = 100 kΩ/100 kΩ | `VTH_A` | VREF > ok. 0.87 V | OUTA = `VREF_CMP` → R45 1 kΩ → `VREF_OK` (ACBUS4); `VREF_CMP` → R46 1 kΩ → D3 → GND |
+| U6B | `I2C_VCC` przez R48/R49 = 100 kΩ/100 kΩ | `VTH_B` | I2C_VCC > ok. 0.57 V | OUTB = `I2C_VCC_CMP` → R50 1 kΩ → `I2C_VCC_OK` (ACBUS5) |
+
+D3 jest zasilana z `VREF_CMP` (wyjście komparatora), a nie z `VREF_OK`, aby rezystor R45 nie ograniczał prądu diody i aby dioda świeciła niezależnie od stanu pinu FT232H.
 
 - Dzielniki 1:2 utrzymują wejścia poniżej napięcia zasilania przy VREF do 5.5 V.
 - Opcjonalna dodatkowa histereza U6A: R47 1 MΩ z OUTA do INA+ (DNP).
@@ -418,7 +426,7 @@ Napięcia progowe z dzielnika `3V3` → R42 100 kΩ → `VTH_A` → R43 5.1 kΩ 
 |---|---|---|
 | D1 PWR | czerwony | `3V3` → R70 1 kΩ |
 | D2 ACT | żółty | ACBUS3 (`LED_ACT`) → R12 1 kΩ |
-| D3 TARGET | zielony | U6A OUTA → R46 1 kΩ |
+| D3 TARGET | zielony | `VREF_CMP` (U6A OUTA) → R46 1 kΩ |
 | D4 I2C PWR | pomarańczowy | `I2C_PWR_SW` → R71 1 kΩ |
 
 Kolory o napięciu przewodzenia ok. 2 V; niebieska lub biała dioda przy 3.3 V i 1 kΩ świeciłaby słabo.
@@ -462,6 +470,7 @@ Obudowy z kluczem wymuszają orientację wtyków IDC. Sitodruk: nazwa złącza, 
 | `TGT_CLK`, `TGT_DIO`, `TGT_TDO`, `TGT_TDI`, `TGT_RST`, `TGT_AUX`, `TGT_P3` | strona targetu Tag-Connect |
 | `VREF_IN`, `VREF` | VREF z targetu, przed i za 10 Ω |
 | `VTH_A`, `VTH_B` | napięcia progowe komparatora |
+| `VREF_CMP`, `I2C_VCC_CMP` | wyjścia komparatora U6A / U6B przed rezystorami R45 / R50 |
 | `I2C_VCC`, `I2C_SDA`, `I2C_SCL`, `I2C_WP`, `I2C_A0..A2` | port I2C (J4) |
 | `I2C_PWR_SW` | wyjście klucza Q1 przed D11 |
 
@@ -472,6 +481,8 @@ Obudowy z kluczem wymuszają orientację wtyków IDC. Sitodruk: nazwa złącza, 
 GPIO sterujące translatorami są celowo na ADBUS4–7 (GPIOL0–3), bo tylko te linie da się ustawić z flashrom. Stan domyślny (FT232H w trybie UART między sesjami, ACBUS jako wejścia z pull-upem) wynika z rezystorów zewnętrznych i odpowiada trybowi JTAG/SPI z aktywnymi wyjściami, wyłączonym I2C i wyłączonym zasilaniem I2C. Dzięki temu openFPGALoader i flashrom działają bez wiedzy o płytce.
 
 Wewnętrzne pull-upy FT232H mają 40–190 kΩ (DS tab. 5.3). Pull-downy 4.7 kΩ dają w najgorszym przypadku ok. 0.35 V, poniżej progów wejść sterowanych (VIL ≥ 0.7 V).
+
+Rezystory z tabeli poniżej są tymi samymi elementami co w kolumnie „Rezystor podciągający” w rozdz. 5.4; pull-upy do `3V3`.
 
 | Pin | Bit | Net | Rezystor | Stan domyślny |
 |---|---|---|---|---|
