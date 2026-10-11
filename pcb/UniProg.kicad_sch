@@ -1,0 +1,820 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "01610d6a-8b2b-436d-a0da-419b886f792d")
+	(paper "A4")
+	(lib_symbols)
+	(wire
+		(pts
+			(xy 127 114.3) (xy 127 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "01302f80-6132-4d99-ae2f-2f32d84ba9c0")
+	)
+	(wire
+		(pts
+			(xy 114.3 121.92) (xy 142.24 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0f19ec6b-c104-4ec0-9378-4127d551b259")
+	)
+	(wire
+		(pts
+			(xy 62.23 78.74) (xy 86.36 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "10358d80-a0dc-4d58-ad28-f63b4d7bb0f9")
+	)
+	(wire
+		(pts
+			(xy 62.23 76.2) (xy 86.36 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "716b4d85-de62-45fb-bcf0-29d3623c36f0")
+	)
+	(wire
+		(pts
+			(xy 167.64 121.92) (xy 187.96 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7ee142f8-1c9f-4230-8cc9-a03edb150498")
+	)
+	(wire
+		(pts
+			(xy 114.3 119.38) (xy 142.24 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "847c020c-674d-432f-9304-6710a5a392be")
+	)
+	(wire
+		(pts
+			(xy 114.3 124.46) (xy 142.24 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b2305aa7-3893-42e9-b665-4e4a4ab63410")
+	)
+	(wire
+		(pts
+			(xy 167.64 114.3) (xy 187.96 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c0b97ae7-015c-4263-8824-732900da20ad")
+	)
+	(wire
+		(pts
+			(xy 167.64 119.38) (xy 187.96 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d00baabe-c5dd-4bc1-baf5-418d48d2727a")
+	)
+	(wire
+		(pts
+			(xy 167.64 116.84) (xy 187.96 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dc8ad8ad-6dac-4030-a17c-b9fcdeac31b8")
+	)
+	(wire
+		(pts
+			(xy 142.24 114.3) (xy 127 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f215cf6e-48d6-437b-aa56-3e4459e7b398")
+	)
+	(wire
+		(pts
+			(xy 114.3 76.2) (xy 127 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f8600782-dc7d-4e7b-ae55-8a20c189488d")
+	)
+	(sheet
+		(at 187.96 73.66)
+		(size 15.24 53.34)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "270d90c3-7505-4d2c-92c1-e69459b883b2")
+		(property "Sheetname" "EXT_CONN"
+			(at 187.96 72.9484 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "ext_conn.kicad_sch"
+			(at 187.96 127.5846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "I2C_SCL" bidirectional
+			(at 187.96 116.84 180)
+			(uuid "4acaece7-a0c4-48fa-92d9-b93d93e98378")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_SDA" bidirectional
+			(at 187.96 119.38 180)
+			(uuid "65211e59-918a-4a86-ba14-60714335c9c2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_VCC" bidirectional
+			(at 187.96 121.92 180)
+			(uuid "229500d2-6a06-4e1a-a0ef-d42d31213125")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_WP" input
+			(at 187.96 114.3 180)
+			(uuid "91b47f03-93cc-4996-9ea6-bb15c8b0c036")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "TGT_AUX" bidirectional
+			(at 187.96 93.98 180)
+			(uuid "b98d0f81-e7b3-4bbe-b1bc-f0e8e6bca935")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "TGT_CLK" input
+			(at 187.96 78.74 180)
+			(uuid "9d805968-4111-43e6-9e19-5476df39bee2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "TGT_DIO" bidirectional
+			(at 187.96 81.28 180)
+			(uuid "e8529e32-44af-46d7-b702-15b2b62305da")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "TGT_P3" bidirectional
+			(at 187.96 86.36 180)
+			(uuid "24195915-7edb-4f78-85f2-b50adeb26773")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "TGT_RST" bidirectional
+			(at 187.96 91.44 180)
+			(uuid "672b6654-4c11-49f2-89f9-f2a799f6e14d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "TGT_TDI" input
+			(at 187.96 88.9 180)
+			(uuid "c00fa4ad-e5b0-4c36-800b-d043984dfe9b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "TGT_TDO" output
+			(at 187.96 83.82 180)
+			(uuid "4067a5b5-5c10-4319-a93f-1a89b7856615")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VREF_IN" input
+			(at 187.96 76.2 180)
+			(uuid "d8e12e73-e6a3-45f0-8a26-768739cc847c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "UniProg"
+				(path "/01610d6a-8b2b-436d-a0da-419b886f792d"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 142.24 132.08)
+		(size 25.4 7.62)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "7063814b-bf11-4169-bea0-78ade92f5c41")
+		(property "Sheetname" "STATUS"
+			(at 142.24 131.3684 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "status.kicad_sch"
+			(at 142.24 140.2846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "UniProg"
+				(path "/01610d6a-8b2b-436d-a0da-419b886f792d"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 142.24 111.76)
+		(size 25.4 15.24)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "7c99b361-018c-4c90-9989-37d3ddd2fa6a")
+		(property "Sheetname" "I2C"
+			(at 142.24 111.0484 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "i2c.kicad_sch"
+			(at 142.24 127.5846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "DIO_A" bidirectional
+			(at 142.24 116.84 180)
+			(uuid "c921e03c-c40d-49aa-870a-fe359e8c89f2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_EN" input
+			(at 142.24 119.38 180)
+			(uuid "759a3548-9ac8-4a72-bebf-7bde5d2190f2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_PWR_EN" input
+			(at 142.24 121.92 180)
+			(uuid "579b63ca-41ca-4269-a443-0ffa96ec72a4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_SCL" input
+			(at 167.64 116.84 0)
+			(uuid "1016ff35-8cc1-446c-b416-f380942d1f27")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_SDA" input
+			(at 167.64 119.38 0)
+			(uuid "29bac558-b242-48dc-b819-0491ed5d050f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_VCC" bidirectional
+			(at 167.64 121.92 0)
+			(uuid "3cf8ef58-cffe-4464-b6e6-79ce4c805b15")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_WP" input
+			(at 167.64 114.3 0)
+			(uuid "45cf6ee5-5e9e-49fb-9a1f-9492055e58a6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_WP_LO" input
+			(at 142.24 124.46 180)
+			(uuid "06663276-a2cc-42f4-b32f-66f364b2eedb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "MP_TCK" bidirectional
+			(at 142.24 114.3 180)
+			(uuid "7a9b0e4f-9a18-499e-8808-6d4a38b3a424")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "UniProg"
+				(path "/01610d6a-8b2b-436d-a0da-419b886f792d"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 142.24 73.66)
+		(size 25.4 33.02)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "94b9ba6a-5527-4782-9e8f-5abcd742dbfd")
+		(property "Sheetname" "TARGET_IF"
+			(at 142.24 72.9484 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "target_if.kicad_sch"
+			(at 142.24 107.2646 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "UniProg"
+				(path "/01610d6a-8b2b-436d-a0da-419b886f792d"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 86.36 73.66)
+		(size 27.94 71.12)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "a329bd94-1a7d-42c9-adfd-ad863f80763c")
+		(property "Sheetname" "FT232H"
+			(at 86.36 72.9484 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "ft232h.kicad_sch"
+			(at 86.36 145.3646 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "AUX_A" bidirectional
+			(at 114.3 99.06 0)
+			(uuid "538affe2-a4be-487a-88a4-947a31fd30d6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "AUX_DIR" output
+			(at 114.3 101.6 0)
+			(uuid "19cad4df-c399-474a-89df-d542cfd15d5d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "DIO_DIR" output
+			(at 114.3 91.44 0)
+			(uuid "0c84fd66-4fad-4b65-bf56-5c5ff51f5d2f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_EN" output
+			(at 114.3 119.38 0)
+			(uuid "ff31d3a2-59bf-4b73-9a42-b49988888a45")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_PWR_EN" output
+			(at 114.3 121.92 0)
+			(uuid "7073608e-5327-4eae-8bf6-4ba35f9618a6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_VCC_CMP" input
+			(at 114.3 137.16 0)
+			(uuid "d1caad08-a4fa-4342-9cce-b6c1777118fa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_WP_LO" output
+			(at 114.3 124.46 0)
+			(uuid "bb99dbd2-2782-4cc0-b0d0-6d92f53a0185")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "J1P3_DIR" output
+			(at 114.3 93.98 0)
+			(uuid "6f1141e0-c3a3-4886-8405-c844b26ca264")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MODE_SWD" output
+			(at 114.3 88.9 0)
+			(uuid "42b173b9-934b-4523-96fb-cfd82857656a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MP_TCK" output
+			(at 114.3 76.2 0)
+			(uuid "0aefc5bf-b221-4ef9-83a9-7901deaff7b4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MP_TDI" output
+			(at 114.3 78.74 0)
+			(uuid "56ee7944-b3a4-46ff-beb0-76f1b8724f70")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "MP_TMS" output
+			(at 114.3 81.28 0)
+			(uuid "20de41b6-bd29-4656-b460-4d3e6b7d9693")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "RST10_DIR" output
+			(at 114.3 96.52 0)
+			(uuid "50ddcd38-9a81-4367-bd8d-d1148896b89c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SWDIO_OUT" output
+			(at 114.3 83.82 0)
+			(uuid "b909b808-0e9d-481f-ae14-b8a6ddd56cd8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "TDO_MUX" input
+			(at 114.3 86.36 0)
+			(uuid "0b32b7bf-5955-4fdb-88f9-538a28f8e777")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "USB_D+" input
+			(at 86.36 76.2 180)
+			(uuid "a40a16ce-4cc0-4cf2-a410-6b373f6778e3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "USB_D-" input
+			(at 86.36 78.74 180)
+			(uuid "a36232f1-6a4a-41ff-bb18-03b8ee816b7e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VREF_CMP" input
+			(at 114.3 134.62 0)
+			(uuid "7e82e237-b8b1-487f-b8e2-088b40527419")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "UniProg"
+				(path "/01610d6a-8b2b-436d-a0da-419b886f792d"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 45.72 71.12)
+		(size 16.51 12.7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ee6fceb3-c3b8-4159-a58d-7d3f1c015cb8")
+		(property "Sheetname" "USB"
+			(at 45.72 70.4084 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "usb.kicad_sch"
+			(at 45.72 84.4046 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "USB_D+" input
+			(at 62.23 76.2 0)
+			(uuid "48b51790-018f-406d-b0d6-31e23a0e7a36")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "USB_D-" input
+			(at 62.23 78.74 0)
+			(uuid "42f0a752-c83a-480c-95f6-fdc9448db379")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "UniProg"
+				(path "/01610d6a-8b2b-436d-a0da-419b886f792d"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
