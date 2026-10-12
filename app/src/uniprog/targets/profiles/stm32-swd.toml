@@ -18,6 +18,7 @@ labels = { "tc2050.7" = "BOOT0 (opcjonalnie)" }
 speed = { default = 4000, max = 10000 }
 
 # flash_driver: OpenOCD flash driver of the family (mass_erase, unlock, option bytes).
+# option_reg: option register offset read by option_read (stm32l4x/stm32h7x drivers).
 
 [[family]]
 id = "f0"
@@ -73,6 +74,7 @@ id = "h7"
 name = "STM32H7"
 target_cfg = "target/stm32h7x.cfg"
 flash_driver = "stm32h7x"
+option_reg = 0x1C
 flash_base = 0x08000000
 
 [[family]]
@@ -94,6 +96,7 @@ id = "u5"
 name = "STM32U5"
 target_cfg = "target/stm32u5x.cfg"
 flash_driver = "stm32l4x"
+option_reg = 0x40
 flash_base = 0x08000000
 
 [[family]]

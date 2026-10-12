@@ -1,1 +1,242 @@
-"""Job factory: profile + preset + operation -> Job."""
+"""Job factory: profile + selection + operation -> Job (doc/app/architektura.md, 5).
+
+Covers the external-tool engines (OpenOCD, openFPGALoader). The built-in SPI and
+I2C engines follow in stage M3.
+"""
+
+import hashlib
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from uniprog.core import interlocks
+from uniprog.core.jobs import Job, JobContext, Step
+from uniprog.errors import CancelledError, ProfileError, ToolError, VerifyError
+from uniprog.targets.connectors import Interface
+from uniprog.targets.model import Family, Profile
+from uniprog.tools import fpga, openocd
+from uniprog.tools.locate import ToolInfo
+from uniprog.tools.process import run_process
+
+ToolResolver = Callable[[str], ToolInfo | None]
+
+FILE_OPERATIONS = {"program", "verify", "load-sram", "program-flash"}
+"""Operations reading a user file."""
+OUTPUT_OPERATIONS = {"read"}
+"""Operations writing a user file."""
+DESTRUCTIVE = {"erase", "rdp-unlock", "program-flash"}
+"""Operations that need a confirmation in the GUI."""
+
+ENGINE_TOOL = {"openocd": "openocd", "openfpgaloader": "openfpgaloader"}
+
+OPERATION_TITLES = {
+    "identify": "Identyfikacja",
+    "program": "Zapis",
+    "verify": "Weryfikacja",
+    "erase": "Kasowanie",
+    "read": "Odczyt",
+    "reset": "Reset",
+    "rdp-unlock": "Zdjęcie zabezpieczenia odczytu (RDP)",
+    "option-bytes": "Odczyt option bytes",
+    "load-sram": "Ładowanie SRAM",
+    "program-flash": "Zapis flash konfiguracyjnego",
+}
+
+
+@dataclass
+class OperationRequest:
+    profile: Profile
+    family: Family | None
+    connector: str
+    engine: str
+    operation: str
+    file: Path | None = None
+    address: int | None = None
+    speed_khz: int | None = None
+    verify: bool = True
+    target_cfg: Path | None = None
+    """User OpenOCD target file when the family has no ``target_cfg``."""
+    preset: str = ""
+
+
+def parse_address(text: str) -> int | None:
+    """Address field: empty -> None, "0x..." or decimal."""
+    text = text.strip().replace("_", "")
+    if not text:
+        return None
+    try:
+        value = int(text, 0)
+    except ValueError:
+        raise ProfileError(f"Niepoprawny adres: {text}.") from None
+    if value < 0 or value > 0xFFFFFFFF:
+        raise ProfileError(f"Adres poza zakresem 32 bitów: {text}.")
+    return value
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+class CheckInputStep:
+    """Validates the input file (WF-21) and stores its SHA-256 for the log (WF-61)."""
+
+    title = "Sprawdzenie pliku"
+    weight = 0.05
+
+    def __init__(self, path: Path, needs_address: bool, address: int | None) -> None:
+        self.path = path
+        self.needs_address = needs_address
+        self.address = address
+
+    def run(self, ctx: JobContext) -> None:
+        if not self.path.is_file():
+            raise ProfileError(f"Nie znaleziono pliku: {self.path}")
+        if self.needs_address and self.address is None:
+            raise ProfileError("Plik BIN wymaga adresu bazowego (np. 0x08000000).", str(self.path))
+        digest = sha256(self.path)
+        ctx.results["sha256"] = digest
+        ctx.log(f"Plik {self.path.name}, SHA-256 {digest}")
+
+
+class ToolStep:
+    """Runs an external tool and maps its output to progress and the result."""
+
+    weight = 1.0
+
+    def __init__(
+        self,
+        title: str,
+        tool: str,
+        resolve: ToolResolver,
+        arguments: Callable[[JobContext], list[str]],
+        parser: openocd.OpenOcdParser | fpga.FpgaParser,
+    ) -> None:
+        self.title = title
+        self.tool = tool
+        self.resolve = resolve
+        self.arguments = arguments
+        self.parser = parser
+
+    def run(self, ctx: JobContext) -> None:
+        info = self.resolve(self.tool)
+        if info is None:
+            raise ToolError(
+                f"Nie znaleziono programu {self.tool}. Zainstaluj go albo wskaż jego "
+                "położenie w menu Narzędzia."
+            )
+        if not info.version_ok:
+            ctx.log(
+                f"{info.spec.title} {info.version_text}: wymagana wersja "
+                f"{'.'.join(map(str, info.spec.min_version))} lub nowsza.",
+                level="warning",
+            )
+        command = [*info.command, *self.arguments(ctx)]
+        ctx.log(" ".join(command), level="debug")
+
+        def on_line(line: str) -> None:
+            if not line.strip():
+                return
+            ctx.log(line, source=info.spec.title)
+            value = self.parser.feed(line)
+            if value is not None:
+                ctx.progress(value)
+
+        result = run_process(command, on_line, ctx.cancelled, cwd=ctx.workdir)
+        if result.cancelled:
+            raise CancelledError()
+        if result.timed_out:
+            raise ToolError(f"{info.spec.title}: przekroczony czas operacji.")
+        ctx.results["info"] = list(self.parser.info)
+        if isinstance(self.parser, openocd.OpenOcdParser) and self.parser.verify_failed:
+            raise VerifyError("Weryfikacja nie powiodła się: dane różnią się od pliku.", 0)
+        if result.returncode != 0:
+            reason = self.parser.error or f"kod wyjścia {result.returncode}"
+            raise ToolError(f"{info.spec.title}: {reason}")
+        ctx.progress(1.0)
+
+
+def _openocd_target(request: OperationRequest) -> str:
+    family = request.family.params if request.family else {}
+    target = str(family.get("target_cfg", ""))
+    if target:
+        return target
+    if request.target_cfg is not None:
+        return str(request.target_cfg)
+    return ""
+
+
+def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
+    profile = request.profile
+    operation = request.operation
+    if operation not in profile.operations:
+        raise ProfileError(f"Profil {profile.name} nie obsługuje operacji {operation}.")
+    tool = ENGINE_TOOL.get(request.engine)
+    if tool is None:
+        raise ProfileError(f"Silnik {request.engine} będzie dostępny w kolejnym etapie programu.")
+    family = request.family.params if request.family else {}
+    title = OPERATION_TITLES.get(operation, operation)
+    steps: list[Step] = []
+
+    if operation in FILE_OPERATIONS:
+        if request.file is None:
+            raise ProfileError("Wybierz plik.")
+        is_bin = request.file.suffix.lower() == ".bin"
+        needs_address = tool == "openocd" and is_bin
+        steps.append(CheckInputStep(request.file, needs_address, request.address))
+    if operation in OUTPUT_OPERATIONS and request.file is None:
+        raise ProfileError("Wybierz plik docelowy odczytu.")
+
+    if tool == "openocd":
+        if not openocd.supports(operation, family):
+            raise ProfileError(f"Rodzina nie obsługuje operacji: {title}.")
+        interface = profile.interface
+        target = _openocd_target(request)
+        if not target and operation != "identify":
+            raise ProfileError("Wskaż plik konfiguracji celu OpenOCD.")
+        address = (
+            request.address if (request.file and request.file.suffix.lower() == ".bin") else None
+        )
+        tcl = (
+            openocd.commands(operation, family, request.file, address)
+            if target
+            else "init; scan_chain; shutdown"
+        )
+
+        def openocd_args(ctx: JobContext) -> list[str]:
+            config = ctx.workdir / "uniprog-adapter.cfg"
+            config.write_text(
+                openocd.adapter_config(interface, ctx.serial, request.speed_khz), encoding="utf-8"
+            )
+            args = ["-f", str(config)]
+            if target:
+                args += ["-f", target]
+            return [*args, "-c", tcl]
+
+        steps.append(ToolStep(title, tool, resolve, openocd_args, openocd.OpenOcdParser()))
+    else:
+        freq = request.speed_khz * 1000 if request.speed_khz else None
+
+        def fpga_args(ctx: JobContext) -> list[str]:
+            return fpga.arguments(operation, ctx.serial, request.file, freq, request.verify)
+
+        steps.append(ToolStep(title, tool, resolve, fpga_args, fpga.FpgaParser()))
+
+    record = {
+        "preset": request.preset,
+        "profile": profile.id,
+        "family": request.family.id if request.family else "",
+        "connector": request.connector,
+        "operation": operation,
+        "file": request.file.name if request.file else "",
+    }
+    return Job(
+        title=title,
+        steps=steps,
+        requires=interlocks.requirements_for(Interface(profile.interface)),
+        uses_tool=True,
+        log_record=record,
+    )

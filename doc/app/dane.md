@@ -56,7 +56,7 @@ Geometria stopek (widok od strony płytki, rysunki Tag-Connect):
 | `[[family]]` | array of tables | nie | warianty: `id`, `name`, pola specyficzne dla silnika |
 
 Pola specyficzne:
-- OpenOCD: `target_cfg` (pusty = plik wskazywany w presecie), `flash_driver` (sterownik flash OpenOCD rodziny: `mass_erase`, `unlock`, option bytes), `erase_cmd` (gdy brak `flash_driver`), `flash_base`,
+- OpenOCD: `target_cfg` (pusty = plik wskazywany w presecie), `flash_driver` (sterownik flash OpenOCD rodziny: `mass_erase`, `unlock`, option bytes), `erase_cmd` (gdy brak `flash_driver`), `flash_base`, `option_reg` (rejestr odczytu option bytes dla sterowników `stm32l4x`/`stm32h7x`),
 - I2C: `size`, `page`, `addr_bytes`, `block_bits`,
 - openFPGALoader: `fpga_part` (informacyjnie), `flash_kind` (`external`, `embedded`).
 

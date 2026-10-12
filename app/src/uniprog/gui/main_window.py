@@ -1,10 +1,11 @@
 """Main window: device bar, target panel, tabs, presets (doc/app/interfejs.md 1)."""
 
 import logging
+import os
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, Qt
-from PySide6.QtGui import QAction, QCloseEvent, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
@@ -13,6 +14,8 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
+    QProgressBar,
+    QPushButton,
     QSplitter,
     QTabWidget,
     QVBoxLayout,
@@ -20,16 +23,36 @@ from PySide6.QtWidgets import (
 )
 
 from uniprog import __version__
+from uniprog.core import operations
+from uniprog.core.device import DeviceService
+from uniprog.core.events import (
+    DeviceState,
+    Event,
+    JobFinished,
+    JobProgress,
+    JobStarted,
+    LinesChanged,
+    LogLine,
+    StateChanged,
+)
 from uniprog.errors import ProfileError
 from uniprog.gui import texts
+from uniprog.gui.bridge import EventBridge
 from uniprog.gui.pages.connection import ConnectionPage
+from uniprog.gui.pages.log_page import LogPage
+from uniprog.gui.pages.operations import OperationsPage
 from uniprog.gui.widgets.target_panel import TargetPanel
-from uniprog.storage import presets
+from uniprog.hw import pins
+from uniprog.hw.board import BoardProvider
+from uniprog.hw.sim import SimProvider
+from uniprog.storage import joblog, presets
 from uniprog.storage import settings as settings_store
 from uniprog.storage.settings import Settings
 from uniprog.targets.model import Preset, Profile
+from uniprog.tools import locate
 
 log = logging.getLogger(__name__)
+tool_log = logging.getLogger("uniprog.tool")
 
 
 class MainWindow(QMainWindow):
@@ -40,6 +63,7 @@ class MainWindow(QMainWindow):
         settings_path: Path | None = None,
         simulated: bool = False,
         profile_errors: int = 0,
+        provider: BoardProvider | None = None,
     ) -> None:
         super().__init__()
         self.simulated = simulated
@@ -48,10 +72,15 @@ class MainWindow(QMainWindow):
         self.preset: Preset | None = None
         self.preset_modified = False
         self._loading_preset = False
+        self.provider = provider
+        self.device_state = DeviceState.NONE
+        self.device_serial = ""
+        self.lines: int | None = None
+        self.busy = False
 
-        self.device_label = QLabel(texts.DEVICE_SIMULATED if simulated else texts.DEVICE_NONE)
-        self.vref_label = QLabel(f"{texts.INDICATOR_VREF} ○ {texts.INDICATOR_UNKNOWN}")
-        self.i2c_label = QLabel(f"{texts.INDICATOR_I2C_VCC} ○ {texts.INDICATOR_UNKNOWN}")
+        self.device_label = QLabel(texts.DEVICE_NONE)
+        self.vref_label = QLabel()
+        self.i2c_label = QLabel()
         self.mode_label = QLabel()
         device_bar = QWidget()
         bar = QHBoxLayout(device_bar)
@@ -63,12 +92,12 @@ class MainWindow(QMainWindow):
 
         self.target_panel = TargetPanel(profiles)
         self.connection_page = ConnectionPage()
+        self.operations_page = OperationsPage()
+        self.log_page = LogPage()
         self.tabs = QTabWidget()
         self.tabs.addTab(self.connection_page, texts.TAB_CONNECTION)
-        for title in (texts.TAB_OPERATIONS, texts.TAB_LOG):
-            placeholder = QLabel(texts.TAB_PLACEHOLDER.format(tab=title))
-            placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            self.tabs.addTab(placeholder, title)
+        self.tabs.addTab(self.operations_page, texts.TAB_OPERATIONS)
+        self.tabs.addTab(self.log_page, texts.TAB_LOG)
 
         splitter = QSplitter()
         splitter.addWidget(self.target_panel)
@@ -84,13 +113,37 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
         self.setMinimumSize(1100, 700)
 
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 1000)
+        self.progress.setMaximumWidth(240)
+        self.progress.setTextVisible(True)
+        self.progress.hide()
+        self.cancel_button = QPushButton(texts.CANCEL)
+        self.cancel_button.hide()
+        self.cancel_button.setShortcut(QKeySequence(Qt.Key.Key_Escape))
+        self.statusBar().addPermanentWidget(self.progress)
+        self.statusBar().addPermanentWidget(self.cancel_button)
+        self.statusBar().showMessage(texts.READY)
+
+        self.bridge = EventBridge(self)
+        self.bridge.received.connect(self.handle_event)
+        self.device: DeviceService | None = None
+        if provider is not None:
+            self.device = DeviceService(provider, self.bridge.post, joblog.append)
+
         self._build_menus()
         self.target_panel.selection_changed.connect(self._on_selection_changed)
+        self.operations_page.run_requested.connect(self.run_operation)
+        self.operations_page.values_changed.connect(self._mark_modified)
+        self.cancel_button.clicked.connect(self.cancel_operation)
         if profile_errors:
             self.statusBar().showMessage(texts.PROFILES_FAILED.format(count=profile_errors))
 
         self._restore_state()
+        self._update_device_bar()
         self._update_title()
+        if self.device is not None:
+            self.device.start()
 
     # --- menus --------------------------------------------------------------------
 
@@ -117,10 +170,36 @@ class MainWindow(QMainWindow):
         menu_file.addAction(action_quit)
         self._fill_recent_menu()
 
-        for title in (texts.MENU_PROGRAMMER, texts.MENU_TOOLS):
-            menu = self.menuBar().addMenu(title)
-            placeholder = menu.addAction(texts.NOT_IN_M1)
-            placeholder.setEnabled(False)
+        menu_programmer = self.menuBar().addMenu(texts.MENU_PROGRAMMER)
+        refresh = menu_programmer.addAction(texts.ACTION_REFRESH)
+        refresh.triggered.connect(lambda: self.device.refresh() if self.device else None)
+        if isinstance(self.provider, SimProvider):
+            menu_programmer.addSeparator()
+            self.action_sim_vref = menu_programmer.addAction(texts.ACTION_SIM_VREF)
+            self.action_sim_vref.setCheckable(True)
+            self.action_sim_vref.toggled.connect(lambda on: self.set_sim_input(pins.VREF_OK, on))
+            self.action_sim_i2c = menu_programmer.addAction(texts.ACTION_SIM_I2C)
+            self.action_sim_i2c.setCheckable(True)
+            self.action_sim_i2c.toggled.connect(lambda on: self.set_sim_input(pins.I2C_VCC_OK, on))
+            scenario_menu = menu_programmer.addMenu(texts.ACTION_SIM_SCENARIO)
+            group = QActionGroup(self)
+            for value, label in texts.SIM_SCENARIOS:
+                action = scenario_menu.addAction(label)
+                action.setCheckable(True)
+                action.setChecked(value == os.environ.get("UNIPROG_FAKE_SCENARIO", "ok"))
+                action.triggered.connect(
+                    lambda _=False, v=value: os.environ.__setitem__("UNIPROG_FAKE_SCENARIO", v)
+                )
+                group.addAction(action)
+
+        menu_tools = self.menuBar().addMenu(texts.MENU_TOOLS)
+        for spec in locate.TOOLS.values():
+            action = menu_tools.addAction(texts.ACTION_TOOL_PATH.format(tool=spec.title))
+            action.triggered.connect(lambda _=False, name=spec.name: self._choose_tool(name))
+        menu_tools.addSeparator()
+        info = menu_tools.addAction(texts.ACTION_TOOLS_INFO)
+        info.triggered.connect(self._show_tools)
+
         menu_help = self.menuBar().addMenu(texts.MENU_HELP)
         about = menu_help.addAction(texts.ACTION_ABOUT)
         about.triggered.connect(
@@ -139,14 +218,157 @@ class MainWindow(QMainWindow):
             action = self.recent_menu.addAction(path_text)
             action.triggered.connect(lambda _=False, p=path_text: self.open_preset(Path(p)))
 
+    # --- tools --------------------------------------------------------------------
+
+    def resolve_tool(self, name: str) -> locate.ToolInfo | None:
+        if self.simulated:
+            return locate.find_tool(name, simulated=True)
+        return locate.find_tool(name, self.settings.tool_paths.get(name, ""))
+
+    def _choose_tool(self, name: str) -> None:
+        spec = locate.TOOLS[name]
+        path, _ = QFileDialog.getOpenFileName(
+            self, texts.ACTION_TOOL_PATH.format(tool=spec.title), "", texts.TOOL_FILTER
+        )
+        if path:
+            self.settings.tool_paths[name] = path
+            self._show_tools()
+
+    def tools_summary(self) -> str:
+        lines = []
+        for spec in locate.TOOLS.values():
+            info = self.resolve_tool(spec.name)
+            if info is None:
+                state = texts.TOOL_NOT_FOUND
+            else:
+                state = texts.TOOL_FOUND.format(
+                    version=info.version_text,
+                    source=texts.TOOL_SOURCES.get(info.source, info.source),
+                    path=info.command[-1],
+                )
+            lines.append(texts.TOOLS_INFO_LINE.format(tool=spec.title, state=state))
+        return "\n".join(lines)
+
+    def _show_tools(self) -> None:
+        QMessageBox.information(self, texts.ACTION_TOOLS_INFO, self.tools_summary())
+
+    # --- device -------------------------------------------------------------------
+
+    def set_sim_input(self, mask: int, present: bool) -> None:
+        if isinstance(self.provider, SimProvider) and self.device is not None:
+            board = self.provider.board
+            self.device.call(lambda: board.set_input(mask, present))
+
+    def handle_event(self, event: Event) -> None:
+        match event:
+            case StateChanged():
+                self.device_state = event.state
+                self.device_serial = event.serial
+                if event.state is not DeviceState.IDLE:
+                    self.lines = None if event.state is DeviceState.NONE else self.lines
+                if event.message:
+                    self.log_page.add("uniprog", event.message, "warning")
+                self._update_device_bar()
+            case LinesChanged():
+                self.lines = event.value
+                self._update_device_bar()
+            case JobStarted():
+                self.busy = True
+                self.progress.setValue(0)
+                self.progress.show()
+                self.cancel_button.show()
+                self.statusBar().showMessage(texts.JOB_RUNNING.format(title=event.title))
+                self.log_page.add("uniprog", texts.JOB_RUNNING.format(title=event.title))
+                self._update_device_bar()
+            case JobProgress():
+                self.progress.setValue(int(event.fraction * 1000))
+                if event.text:
+                    self.progress.setFormat(f"{event.text} %p%")
+            case LogLine():
+                self.log_page.add(event.source, event.text, event.level)
+                tool_log.log(
+                    getattr(logging, event.level.upper(), logging.INFO),
+                    "[%s] %s",
+                    event.source,
+                    event.text,
+                )
+            case JobFinished():
+                self.busy = False
+                self.progress.hide()
+                self.cancel_button.hide()
+                if event.ok:
+                    text = texts.JOB_OK.format(title=event.title, duration=event.duration_s)
+                elif event.cancelled:
+                    text = texts.JOB_CANCELLED.format(title=event.title)
+                else:
+                    text = texts.JOB_FAILED.format(title=event.title, message=event.message)
+                    self.tabs.setCurrentWidget(self.log_page)
+                self.statusBar().showMessage(text)
+                self._update_device_bar()
+
+    def _update_device_bar(self) -> None:
+        state_text = texts.DEVICE_STATES[self.device_state.value]
+        text = state_text.format(serial=self.device_serial)
+        if self.simulated:
+            text += texts.SIM_SUFFIX
+        self.device_label.setText(text)
+        for label, name, mask in (
+            (self.vref_label, texts.INDICATOR_VREF, pins.VREF_OK),
+            (self.i2c_label, texts.INDICATOR_I2C_VCC, pins.I2C_VCC_OK),
+        ):
+            if self.lines is None:
+                label.setText(f"{name} {texts.INDICATOR_OFF} {texts.INDICATOR_UNKNOWN}")
+                label.setStyleSheet("")
+            elif self.lines & mask:
+                label.setText(f"{name} {texts.INDICATOR_ON} {texts.INDICATOR_PRESENT}")
+                label.setStyleSheet("color: #2e7d32; font-weight: bold;")
+            else:
+                label.setText(f"{name} {texts.INDICATOR_OFF} {texts.INDICATOR_ABSENT}")
+                label.setStyleSheet("color: #757575;")
+        ready = self.device_state is DeviceState.IDLE
+        self.operations_page.set_device(ready, self.busy, self.lines)
+
+    def run_operation(self, request: operations.OperationRequest) -> bool:
+        if self.device is None:
+            return False
+        try:
+            job = operations.build_job(request, self.resolve_tool)
+        except ProfileError as exc:
+            QMessageBox.warning(self, texts.OP_ERROR_TITLE, exc.message)
+            return False
+        if not self.device.submit(job):
+            self.statusBar().showMessage(texts.JOB_REJECTED)
+            return False
+        self.busy = True
+        self._update_device_bar()
+        return True
+
+    def cancel_operation(self) -> None:
+        if self.device is not None and self.busy:
+            self.device.cancel()
+
     # --- selection ----------------------------------------------------------------
 
     def _on_selection_changed(self) -> None:
         profile = self.target_panel.profile()
         connector_id = self.target_panel.connector_id()
         self.connection_page.show_target(profile, connector_id)
+        family = profile.family(self.target_panel.family_id()) if profile else None
+        engine = self._engine(profile)
+        self.operations_page.set_target(profile, family, connector_id, engine)
         mode = texts.MODE_NAMES.get(profile.interface.value, "") if profile else ""
         self.mode_label.setText(texts.MODE_LABEL.format(mode=mode) if mode else "")
+        self._mark_modified()
+        self._update_device_bar()
+
+    def _engine(self, profile: Profile | None) -> str:
+        if profile is None:
+            return ""
+        if self.preset is not None and self.preset.engine in profile.engines:
+            return self.preset.engine
+        return profile.engines[0]
+
+    def _mark_modified(self) -> None:
         if self.preset is not None and not self._loading_preset:
             self.preset_modified = True
         self._update_title()
@@ -157,6 +379,7 @@ class MainWindow(QMainWindow):
             texts.window_title(__version__, self.simulated, name, self.preset_modified)
         )
         self.target_panel.set_preset_name(name, self.preset_modified)
+        self.operations_page.preset_name = str(self.preset.path or "") if self.preset else ""
 
     # --- presets ------------------------------------------------------------------
 
@@ -179,18 +402,26 @@ class MainWindow(QMainWindow):
             self._fill_recent_menu()
             return False
         self._loading_preset = True
+        previous = self.preset
+        self.preset = preset
         try:
             found = self.target_panel.select(preset.profile, preset.family, preset.connector)
+            if found:
+                values = dict(preset.options)
+                for key in ("file", "target_cfg"):
+                    if key in preset.files:
+                        values[key] = str(presets.resolve_file(preset, key))
+                self.operations_page.apply_values(values)
         finally:
             self._loading_preset = False
         if not found:
+            self.preset = previous
             QMessageBox.warning(
                 self,
                 texts.PRESET_LOAD_FAILED,
                 texts.PRESET_UNKNOWN_PROFILE.format(profile=preset.profile),
             )
             return False
-        self.preset = preset
         self.preset_modified = False
         self.settings.add_recent(path)
         self._fill_recent_menu()
@@ -203,14 +434,25 @@ class MainWindow(QMainWindow):
         target = path or self.preset.path
         if target is None:
             return False
+        preset = self.preset
         profile = self.target_panel.profile()
         if profile is not None:
-            if self.preset.profile != profile.id or self.preset.engine not in profile.engines:
-                self.preset.engine = profile.engines[0]
-            self.preset.profile = profile.id
-        self.preset.family = self.target_panel.family_id()
-        self.preset.connector = self.target_panel.connector_id()
-        presets.save(self.preset, target)
+            if preset.profile != profile.id or preset.engine not in profile.engines:
+                preset.engine = profile.engines[0]
+            preset.profile = profile.id
+        preset.family = self.target_panel.family_id()
+        preset.connector = self.target_panel.connector_id()
+        values = self.operations_page.values()
+        if preset.path is None or path is not None:
+            preset.path = target
+        for key in ("file", "target_cfg"):
+            value = values.pop(key)
+            if value:
+                presets.set_file(preset, key, Path(value))
+            else:
+                preset.files.pop(key, None)
+        preset.options.update(values)
+        presets.save(preset, target)
         self.preset_modified = False
         self.settings.add_recent(target)
         self._fill_recent_menu()
@@ -272,6 +514,13 @@ class MainWindow(QMainWindow):
         except OSError as exc:
             log.warning("Settings not saved: %s", exc)
 
+    def shutdown(self) -> None:
+        """Stop the device thread; the programmer returns to the default state (WN-04)."""
+        if self.device is not None:
+            self.device.cancel()
+            self.device.stop()
+            self.device = None
+
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.preset is not None and self.preset_modified:
             answer = QMessageBox.question(
@@ -288,4 +537,5 @@ class MainWindow(QMainWindow):
             if answer == QMessageBox.StandardButton.Save:
                 self._save_preset_interactive()
         self.store_state()
+        self.shutdown()
         event.accept()

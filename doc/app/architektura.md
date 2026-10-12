@@ -30,7 +30,8 @@ app/src/uniprog/
 │   ├── process.py     uruchamianie procesu, strumień linii, przerwanie, timeout
 │   ├── openocd.py     generator konfiguracji adaptera, polecenia, parser postępu
 │   ├── fpga.py        openFPGALoader: polecenia, parser postępu
-│   ├── flashrom.py    flashrom: polecenia, parser
+│   ├── flashrom.py    flashrom: polecenia, parser (v1.x)
+│   ├── fakes/         atrapy OpenOCD i openFPGALoadera (testy, tryb --sim)
 │   └── manager.py     menedżer narzędzi: wydania, pobieranie, SHA-256, instalacja
 ├── errors.py    hierarchia wyjątków — wspólna dla wszystkich warstw
 ├── core/        logika operacji, niezależna od GUI
@@ -44,15 +45,16 @@ app/src/uniprog/
 │   ├── paths.py       katalogi %LocalAppData%\Uniprog
 │   ├── settings.py    ustawienia programu (TOML)
 │   ├── presets.py     presety projektów (.uniprog.toml)
-│   └── joblog.py      log operacji
+│   ├── joblog.py      log operacji
+│   └── applog.py      log programu: plik dzienny, 30 dni
 ├── update/      aktualizacje programu
 │   └── velopack.py    App().run(), UpdateManager, źródło GitHub
 └── gui/         PySide6 — jedyna warstwa importująca Qt
     ├── app.py         QApplication, start, motyw
-    ├── bridge.py      adapter zdarzeń core → sygnały Qt
+    ├── bridge.py      adapter zdarzeń core → sygnał Qt `received`
     ├── texts.py       wszystkie teksty interfejsu (PL)
     ├── main_window.py
-    ├── pages/         connection.py (Podłączenie), operacje, log
+    ├── pages/         connection.py (Podłączenie), operations.py (Operacje), log_page.py (Log)
     ├── widgets/       connector_view.py, target_panel.py, HexView, StatusBar
     └── dialogs/       pierwsze uruchomienie, narzędzia, EEPROM, test płytki, presety, O programie
 ```

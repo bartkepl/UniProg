@@ -4,7 +4,7 @@ Uniprog nie ma własnego mikrokontrolera. Katalog zawiera pliki dla narzędzi ho
 
 | Plik / katalog | Zawartość |
 |---|---|
-| `openocd/` | konfiguracje adaptera OpenOCD (`uniprog-swd.cfg`, `uniprog-jtag.cfg`) |
+| `openocd/` | konfiguracje adaptera OpenOCD (`uniprog-swd.cfg`, `uniprog-jtag.cfg`) — generowane z `app/src/uniprog/hw/pins.py` (`uniprog.tools.openocd.write_fw_configs`); test programu porównuje je z generatorem |
 | `eeprom/` | konfiguracja `ftdi_eeprom` (opis „Uniprog”, numer seryjny) |
 | `i2c/` | skrypty pyftdi do odczytu i zapisu pamięci 24Cxx przez port J4 |
 

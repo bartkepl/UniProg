@@ -59,9 +59,9 @@ Wywołanie: `openocd -f {adapter.cfg} -f {target_cfg} -c "{polecenia}"`, `target
 | odczyt | `init; reset halt; flash read_bank 0 {plik}; reset run; shutdown` |
 | reset | `init; reset run; shutdown` |
 | zdjęcie RDP (STM32) | `init; reset halt; {rodzina} unlock 0; reset halt; shutdown` — kasuje cały flash; po operacji wymagane odłączenie zasilania targetu (power cycle) |
-| option bytes (STM32) | odczyt i zapis poleceniami sterownika rodziny (`options_read` / `options_write` w `stm32f1x`, `stm32f2x`; `option_read` / `option_write` w `stm32l4x`, `stm32h7x`); profil rodziny określa sterownik, polecenia i mapę pól |
+| option bytes (STM32) | odczyt (etap M2) i zapis (etap M5, po weryfikacji map pól na sprzęcie) poleceniami sterownika rodziny (`options_read` / `options_write` w `stm32f1x`, `stm32f2x`; `option_read` / `option_write` w `stm32l4x`, `stm32h7x`); profil rodziny określa sterownik (`flash_driver`) i rejestr odczytu (`option_reg`, domyślnie 0x20 dla `stm32l4x`, 0x1C dla `stm32h7x`); sterownik `stm32lx` (L0) nie udostępnia odczytu option bytes — przycisk nieaktywny |
 
-Adres jest wymagany dla plików BIN (WF-21); dla ELF i HEX pomijany.
+Adres jest wymagany dla plików BIN (WF-21); dla ELF i HEX pomijany. Bez pliku konfiguracji celu (profil „Urządzenie JTAG” bez wskazanego pliku) dostępna jest tylko identyfikacja: `init; scan_chain; shutdown`.
 
 ### 2.3 Wynik i postęp
 
@@ -76,6 +76,10 @@ Adres jest wymagany dla plików BIN (WF-21); dla ELF i HEX pomijany.
 | `checksum mismatch`, `Verify Failed` | `VerifyError` |
 
 Sukces = kod wyjścia 0 i brak błędu weryfikacji. Wersja minimalna: 0.12.0.
+
+### 2.4 Atrapy narzędzi (`tools/fakes/`)
+
+Moduły `uniprog.tools.fakes.openocd` i `uniprog.tools.fakes.openfpgaloader` odtwarzają zapisane wyjście narzędzi (wersja, połączenie, postęp, wynik). Służą testom (ADR 0013) i trybowi demonstracyjnemu `--sim`; w programie spakowanym uruchamiane jako `uniprog.exe --fake-tool {nazwa}`. Scenariusz wybiera zmienna `UNIPROG_FAKE_SCENARIO`: `ok`, `error`, `verify-fail`, `slow` (w trybie `--sim` także z menu Programator).
 
 ## 3. openFPGALoader (`tools/fpga.py`)
 

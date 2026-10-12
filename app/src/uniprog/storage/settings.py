@@ -30,6 +30,8 @@ class Settings:
     next_serial: int = 1
     check_updates_on_start: bool = True
     log_level_file: str = "DEBUG"
+    tool_paths: dict[str, str] = field(default_factory=dict)
+    """User-selected tool executables by tool id (doc/app/narzedzia.md 5.3)."""
     raw: dict[str, Any] = field(default_factory=dict)
 
     def add_recent(self, preset_path: Path) -> None:
@@ -67,6 +69,7 @@ def load(path: Path | None = None) -> Settings:
     updates = _table(data, "updates")
     log_table = _table(data, "log")
     recent = [p for p in _get(presets, "recent", list, []) if isinstance(p, str)]
+    tools = {k: v for k, v in _table(data, "tools").items() if isinstance(v, str)}
     return Settings(
         geometry=_get(ui, "geometry", str, ""),
         last_profile=_get(ui, "last_profile", str, ""),
@@ -76,6 +79,7 @@ def load(path: Path | None = None) -> Settings:
         next_serial=_get(eeprom, "next_serial", int, 1),
         check_updates_on_start=_get(updates, "check_on_start", bool, True),
         log_level_file=_get(log_table, "level_file", str, "DEBUG"),
+        tool_paths=tools,
         raw=data,
     )
 
@@ -97,6 +101,7 @@ def save(settings: Settings, path: Path | None = None) -> None:
         "check_on_start": settings.check_updates_on_start,
     }
     data["log"] = {**_table(data, "log"), "level_file": settings.log_level_file}
+    data["tools"] = {**_table(data, "tools"), **settings.tool_paths}
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(tomli_w.dumps(data), encoding="utf-8")

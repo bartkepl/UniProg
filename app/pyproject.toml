@@ -69,4 +69,4 @@ addopts = "-ra"
 
 [tool.coverage.run]
 source = ["uniprog"]
-omit = ["src/uniprog/gui/*"]
+omit = ["src/uniprog/gui/*", "src/uniprog/tools/fakes/*"]

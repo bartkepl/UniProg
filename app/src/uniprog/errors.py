@@ -38,3 +38,10 @@ class VerifyError(UniprogError):
 
 class ProfileError(UniprogError):
     """Invalid target profile or project preset file."""
+
+
+class CancelledError(UniprogError):
+    """Operation cancelled by the user."""
+
+    def __init__(self) -> None:
+        super().__init__("Operacja przerwana przez użytkownika.")

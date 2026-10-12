@@ -1,0 +1,282 @@
+"""Tab "Operacje" for tool engines: OpenOCD and openFPGALoader (doc/app/interfejs.md 3)."""
+
+from pathlib import Path
+from typing import Any
+
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QFileDialog,
+    QFormLayout,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
+)
+
+from uniprog.core import interlocks, operations
+from uniprog.errors import ProfileError
+from uniprog.gui import texts
+from uniprog.targets.connectors import CONNECTORS
+from uniprog.targets.model import Family, Profile
+from uniprog.tools import openocd
+
+TOOL_ENGINES = ("openocd", "openfpgaloader")
+
+
+class OperationsPage(QWidget):
+    run_requested = Signal(object)
+    """Emitted with an ``OperationRequest`` after the user confirmed the operation."""
+    values_changed = Signal()
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.profile: Profile | None = None
+        self.family: Family | None = None
+        self.connector = ""
+        self.engine = ""
+        self.preset_name = ""
+        self._ready = False
+        self._busy = False
+        self._lines: int | None = None
+        self._acknowledged: set[tuple[str, str]] = set()
+        self.buttons: dict[str, QPushButton] = {}
+
+        self.info = QLabel()
+        self.info.setWordWrap(True)
+        self.file_edit = QLineEdit()
+        self.file_edit.setPlaceholderText(texts.OP_FILE_HINT)
+        file_button = QPushButton(texts.OP_BROWSE)
+        file_row = QHBoxLayout()
+        file_row.addWidget(self.file_edit, 1)
+        file_row.addWidget(file_button)
+        self.address_edit = QLineEdit()
+        self.address_edit.setPlaceholderText("0x08000000")
+        self.cfg_edit = QLineEdit()
+        self.cfg_edit.setPlaceholderText(texts.OP_TARGET_CFG_HINT)
+        cfg_button = QPushButton(texts.OP_BROWSE)
+        self.cfg_row = QWidget()
+        cfg_row = QHBoxLayout(self.cfg_row)
+        cfg_row.setContentsMargins(0, 0, 0, 0)
+        cfg_row.addWidget(self.cfg_edit, 1)
+        cfg_row.addWidget(cfg_button)
+        self.speed = QSpinBox()
+        self.speed.setRange(1, 60000)
+        self.speed.setSuffix(" kHz")
+        self.verify = QCheckBox(texts.OP_VERIFY)
+        self.verify.setChecked(True)
+
+        self.form = QFormLayout()
+        self.form.addRow(texts.OP_FILE, file_row)
+        self.form.addRow(texts.OP_ADDRESS, self.address_edit)
+        self.form.addRow(texts.OP_TARGET_CFG, self.cfg_row)
+        self.form.addRow(texts.OP_SPEED, self.speed)
+        self.form.addRow("", self.verify)
+        self.form_box = QWidget()
+        self.form_box.setLayout(self.form)
+
+        self.button_grid = QGridLayout()
+        self.reason = QLabel()
+        self.reason.setWordWrap(True)
+        self.reason.setStyleSheet("color: #e65100;")
+
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.info)
+        layout.addWidget(self.form_box)
+        layout.addLayout(self.button_grid)
+        layout.addWidget(self.reason)
+        layout.addStretch(1)
+
+        file_button.clicked.connect(self._choose_file)
+        cfg_button.clicked.connect(self._choose_cfg)
+        for widget in (self.file_edit, self.address_edit, self.cfg_edit):
+            widget.textEdited.connect(lambda _=None: self.values_changed.emit())
+        self.speed.valueChanged.connect(lambda _=None: self.values_changed.emit())
+        self.verify.toggled.connect(lambda _=None: self.values_changed.emit())
+        self.set_target(None, None, "", "")
+
+    # --- target -------------------------------------------------------------------
+
+    def set_target(
+        self, profile: Profile | None, family: Family | None, connector: str, engine: str
+    ) -> None:
+        self.profile, self.family, self.connector, self.engine = profile, family, connector, engine
+        for button in self.buttons.values():
+            self.button_grid.removeWidget(button)
+            button.hide()
+            button.setParent(None)
+            button.deleteLater()
+        self.buttons = {}
+        tool_engine = profile is not None and engine in TOOL_ENGINES
+        self.form_box.setVisible(tool_engine)
+        if profile is None:
+            self.info.setText(texts.NO_TARGET)
+            self._refresh()
+            return
+        if not tool_engine:
+            self.info.setText(texts.OP_ENGINE_LATER.format(engine=engine))
+            self._refresh()
+            return
+        assert profile is not None
+        tool = "OpenOCD" if engine == "openocd" else "openFPGALoader"
+        self.info.setText(texts.OP_INFO.format(tool=tool, profile=profile.name))
+        params = family.params if family else {}
+        openocd_engine = engine == "openocd"
+        self._set_row_visible(self.address_edit, openocd_engine)
+        needs_cfg = openocd_engine and not params.get("target_cfg")
+        self._set_row_visible(self.cfg_row, needs_cfg)
+        self.verify.setVisible(not openocd_engine)
+        base = params.get("flash_base")
+        if openocd_engine and isinstance(base, int) and not self.address_edit.text():
+            self.address_edit.setText(f"0x{base:08X}")
+        if profile.speed_max:
+            self.speed.setMaximum(profile.speed_max)
+        if profile.speed_default:
+            self.speed.setValue(profile.speed_default)
+        for index, operation in enumerate(profile.operations):
+            button = QPushButton(texts.OP_BUTTONS.get(operation, operation))
+            button.clicked.connect(lambda _=False, op=operation: self.request(op))
+            self.button_grid.addWidget(button, index // 4, index % 4)
+            self.buttons[operation] = button
+        self._refresh()
+
+    def _set_row_visible(self, field: QWidget, visible: bool) -> None:
+        self.form.setRowVisible(field, visible)
+
+    def set_device(self, ready: bool, busy: bool, lines: int | None) -> None:
+        self._ready, self._busy, self._lines = ready, busy, lines
+        self._refresh()
+
+    def _refresh(self) -> None:
+        reason = ""
+        if self.profile is not None and self.engine in TOOL_ENGINES:
+            if not self._ready:
+                reason = texts.OP_NOT_READY
+            elif self._busy:
+                reason = texts.OP_BUSY
+            else:
+                requirements = interlocks.requirements_for(self.profile.interface)
+                reason = interlocks.blocking_reason(requirements, self._lines)
+        params = self.family.params if self.family else {}
+        for operation, button in self.buttons.items():
+            unsupported = self.engine == "openocd" and not openocd.supports(operation, params)
+            button.setEnabled(not reason and not unsupported)
+            button.setToolTip(texts.OP_UNSUPPORTED if unsupported else reason)
+        self.reason.setText(reason)
+
+    # --- values (presets) -----------------------------------------------------------
+
+    def values(self) -> dict[str, Any]:
+        return {
+            "file": self.file_edit.text().strip(),
+            "address": self.address_edit.text().strip(),
+            "target_cfg": self.cfg_edit.text().strip(),
+            "speed_khz": self.speed.value(),
+            "verify": self.verify.isChecked(),
+        }
+
+    def apply_values(self, values: dict[str, Any]) -> None:
+        self.file_edit.setText(str(values.get("file", "")))
+        self.address_edit.setText(str(values.get("address", "")))
+        self.cfg_edit.setText(str(values.get("target_cfg", "")))
+        speed = values.get("speed_khz")
+        if isinstance(speed, int):
+            self.speed.setValue(speed)
+        verify = values.get("verify")
+        if isinstance(verify, bool):
+            self.verify.setChecked(verify)
+
+    # --- running ------------------------------------------------------------------
+
+    def _choose_file(self) -> None:
+        name, _ = QFileDialog.getOpenFileName(
+            self, texts.OP_FILE, self.file_edit.text(), texts.OP_FILE_FILTER
+        )
+        if name:
+            self.file_edit.setText(name)
+            self.values_changed.emit()
+
+    def _choose_cfg(self) -> None:
+        name, _ = QFileDialog.getOpenFileName(self, texts.OP_TARGET_CFG, "", "*.cfg")
+        if name:
+            self.cfg_edit.setText(name)
+            self.values_changed.emit()
+
+    def build_request(
+        self, operation: str, output: Path | None = None
+    ) -> operations.OperationRequest:
+        assert self.profile is not None
+        file_text = self.file_edit.text().strip()
+        file = output if output is not None else (Path(file_text) if file_text else None)
+        if (
+            operation not in operations.FILE_OPERATIONS
+            and operation not in operations.OUTPUT_OPERATIONS
+        ):
+            file = None
+        cfg = self.cfg_edit.text().strip()
+        return operations.OperationRequest(
+            profile=self.profile,
+            family=self.family,
+            connector=self.connector,
+            engine=self.engine,
+            operation=operation,
+            file=file,
+            address=operations.parse_address(self.address_edit.text()),
+            speed_khz=self.speed.value(),
+            verify=self.verify.isChecked(),
+            target_cfg=Path(cfg) if cfg else None,
+            preset=self.preset_name,
+        )
+
+    def _warnings(self) -> list[str]:
+        assert self.profile is not None
+        result = []
+        for warning in self.profile.warnings:
+            prefix = warning.split(":", 1)[0].lower()
+            if prefix in CONNECTORS and prefix != self.connector:
+                continue
+            result.append(warning)
+        return result
+
+    def confirm(self, operation: str) -> bool:
+        """Session warning (WF-14, BL-8) and confirmation of destructive operations."""
+        assert self.profile is not None
+        key = (self.profile.id, self.connector)
+        warnings = self._warnings()
+        if warnings and key not in self._acknowledged:
+            answer = QMessageBox.warning(
+                self,
+                texts.OP_WARNING_TITLE,
+                "\n\n".join(warnings) + "\n\n" + texts.OP_WARNING_CONFIRM,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return False
+            self._acknowledged.add(key)
+        if operation in operations.DESTRUCTIVE:
+            text = texts.OP_CONFIRM.get(operation, texts.OP_CONFIRM_DEFAULT)
+            answer = QMessageBox.question(self, texts.OP_CONFIRM_TITLE, text)
+            if answer != QMessageBox.StandardButton.Yes:
+                return False
+        return True
+
+    def request(self, operation: str) -> None:
+        output = None
+        if operation in operations.OUTPUT_OPERATIONS:
+            name, _ = QFileDialog.getSaveFileName(self, texts.OP_READ_TO, "odczyt.bin", "*.bin")
+            if not name:
+                return
+            output = Path(name)
+        if not self.confirm(operation):
+            return
+        try:
+            request = self.build_request(operation, output)
+        except ProfileError as exc:
+            QMessageBox.warning(self, texts.OP_ERROR_TITLE, exc.message)
+            return
+        self.run_requested.emit(request)
