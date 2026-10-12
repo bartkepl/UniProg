@@ -2,9 +2,9 @@ name: app-ci
 
 on:
   push:
-    paths: ["app/**", ".github/workflows/app-ci.yml"]
+    paths: ["app/**", "doc/uniprog.md", "doc/app/**", ".github/workflows/app-ci.yml"]
   pull_request:
-    paths: ["app/**", ".github/workflows/app-ci.yml"]
+    paths: ["app/**", "doc/uniprog.md", "doc/app/**", ".github/workflows/app-ci.yml"]
 
 jobs:
   test:
