@@ -23,7 +23,7 @@ Wariant 3:
 |---|---|---|
 | ACBUS0 | 0 | `MODE_SWD` = 0, tryb JTAG (pożądany) |
 | ACBUS1 | 0 | `AUX_DATA`, połączony przez 1 kΩ |
-| ACBUS2 | wejście | `AUX_DIR` z pull-downem, T6 jako wejście |
+| ACBUS2 | wejście | `AUX_DIR` z pull-downem, U11 jako wejście |
 | ACBUS3 | 1 | `LED_ACT`, dioda ACT świeci w czasie pracy |
 | ACBUS4, ACBUS5 | wejście | `VREF_OK`, `I2C_VCC_OK` (przez 1 kΩ) |
 | ACBUS6, ACBUS7 | wejście | `I2C_PWR_EN`, `I2C_WP_LO` z pull-downem, wyłączone |

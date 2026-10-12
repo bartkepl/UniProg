@@ -10,12 +10,12 @@ Tryb MPSSE jest włączany programowo przez narzędzie (OpenOCD, flashrom, openF
 - UART: ADBUS0 (TXD), ADBUS2 (RTS#) i ADBUS4 (DTR#) są wyjściami,
 - 245 FIFO: ACBUS0 (RXF#) i ACBUS1 (TXE#) są wyjściami, a przy niskim RD# (ACBUS2) układ steruje całą szyną ADBUS.
 
-ADBUS2 jest połączony przez mux z wyjściem translatora T3 (TDO/MISO). Przy podłączonym VREF oba wyjścia pracowałyby przeciwko sobie bez ograniczenia prądu.
+ADBUS2 jest połączony przez mux z wyjściem translatora U8 (TDO/MISO). Przy podłączonym VREF oba wyjścia pracowałyby przeciwko sobie bez ograniczenia prądu.
 
 ## Rozważane warianty
 
 1. **245 FIFO.** ACBUS0 sterowałby `MODE_SWD`, a pull-down na ACBUS2 (`AUX_DIR`) aktywowałby RD#; kolizje na wielu liniach.
-2. **UART bez zmian w układzie.** Kolizja ADBUS2 z T3 bez ograniczenia prądu.
+2. **UART bez zmian w układzie.** Kolizja ADBUS2 z U8 bez ograniczenia prądu.
 3. **UART i rezystor szeregowy 330 Ω między ADBUS2 a mux ch2.A.**
 
 ## Decyzja
@@ -24,7 +24,7 @@ Wariant 3. EEPROM w trybie UART, ACBUS0–6 i 8–9 jako TriSt-PU, VCP wyłączo
 
 ## Konsekwencje
 
-- Prąd kolizji ADBUS2 z T3 ograniczony do ok. 10 mA przy 3.3 V.
+- Prąd kolizji ADBUS2 z U8 ograniczony do ok. 10 mA przy 3.3 V.
 - ADBUS2 jest wejściem w MPSSE, więc R9 tworzy jedynie filtr RC z pojemnością wejścia i muxa (ok. 15 pF, τ ≈ 5 ns), pomijalny przy zegarze do 30 MHz.
 - ADBUS0 (TXD = 1) ustawia TCK w stanie wysokim; ADBUS4 (DTR# nieaktywny = 1) pokrywa się ze stanem pull-upu `DIO_DIR`.
 - EEPROM jest obowiązkowy. Bez niego obowiązują ustawienia fabryczne (UART, ACBUS0–6 TriSt-PU, ACBUS7 TriSt-PD), zgodne z tą decyzją, ale bez opisu urządzenia.

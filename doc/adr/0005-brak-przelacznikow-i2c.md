@@ -7,7 +7,7 @@
 
 Wstępny projekt przewidywał czteropozycyjny przełącznik DIP: zasilanie pamięci z programatora, pull-upy SDA/SCL, WP do GND, rezerwa. Taki układ ma wady:
 
-- włączenie zasilania z programatora przy zasilonym targecie 1.8 V wymusza ok. 3.0 V na jego szynie (dioda D11 chroni tylko szynę programatora),
+- włączenie zasilania z programatora przy zasilonym targecie 1.8 V wymusza ok. 3.0 V na jego szynie (dioda D4 chroni tylko szynę programatora),
 - jeden styk dla dwóch pull-upów łączy SDA i SCL przez 9.4 kΩ w pozycji OFF,
 - WP zwierany bezpośrednio do GND zwiera zasilanie płytki, która ma WP podłączony do VCC,
 - każde ustawienie ręczne wymaga instrukcji i jest źródłem pomyłek.
@@ -24,7 +24,7 @@ Program konfiguracyjny steruje programatorem i może sprawdzić stan napięć pr
 Wariant 2:
 
 - klucz Q1 (P-MOSFET) sterowany `I2C_PWR_EN` (ACBUS6) przez Q2, domyślnie wyłączony,
-- komparator U6B wykrywa `I2C_VCC` powyżej ok. 0.57 V (`I2C_VCC_OK`, ACBUS5); program włącza Q1 tylko przy braku napięcia z targetu,
+- komparator IC2B wykrywa `I2C_VCC` powyżej ok. 0.57 V (`I2C_VCC_OK`, ACBUS5); program włącza Q1 tylko przy braku napięcia z targetu,
 - pull-upy 4.7 kΩ do `I2C_VCC` zamontowane na stałe,
 - WP: 100 kΩ do GND oraz Q3 (2N7002) z rezystorem 1 kΩ, sterowany `I2C_WP_LO` (ACBUS7).
 

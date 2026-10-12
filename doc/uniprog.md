@@ -136,23 +136,23 @@ USB-C ─ PTC ─ FB ─ 5V_USB ─┬─ FT232H VREGIN ─ (VCCD) 3V3_FT ─┬
                                        └─ PTC ─ Q1 (I2C_PWR_EN) ─ Schottky ─ I2C_VCC
 
 FT232H                               MUX (S=MODE_SWD)          TRANSLATORY (VCCB=VREF)
-ADBUS0 MP_TCK ──┬─────────────────────────────────────────────► T1 ──► TGT_CLK  (J1.6, J2.4)
-                └───────────────────────────────► U9.SCLB  (I2C, SCL)
-ADBUS1 MP_TDI ──┬─────────────────────────────────────────────► T4 ──► TGT_TDI  (J2.8)
+ADBUS0 MP_TCK ──┬─────────────────────────────────────────────► U6 ──► TGT_CLK  (J1.6, J2.4)
+                └───────────────────────────────► IC1.SCLB  (I2C, SCL)
+ADBUS1 MP_TDI ──┬─────────────────────────────────────────────► U9 ──► TGT_TDI  (J2.8)
                 ├──► ch3.B1 ─┐
-                │            └─ ch3.A = P3_A ─────────────────► T7 ◄─► TGT_P3   (J1.3)
+                │            └─ ch3.A = P3_A ─────────────────► U12 ◄─► TGT_P3   (J1.3)
 RST_A6 ─────────┼──► ch3.B2 ─┘
                 └─ 330Ω ─ SWDIO_OUT ─► ch1.B2 ─┐
-ADBUS3 MP_TMS ────────────────────────► ch1.B1 ─┴─ ch1.A = DIO_A ─► T2 ◄─► TGT_DIO (J1.2, J2.2)
-                                                       └──────► U9.SDAB  (I2C, SDA)
-ADBUS2 MP_TDO ─ 330Ω ─ TDO_MUX ◄── ch2.A ── ch2.B1 = TDO_A ◄──── T3 ◄── TGT_TDO  (J1.4, J2.6)
+ADBUS3 MP_TMS ────────────────────────► ch1.B1 ─┴─ ch1.A = DIO_A ─► U7 ◄─► TGT_DIO (J1.2, J2.2)
+                                                       └──────► IC1.SDAB  (I2C, SDA)
+ADBUS2 MP_TDO ─ 330Ω ─ TDO_MUX ◄── ch2.A ── ch2.B1 = TDO_A ◄──── U8 ◄── TGT_TDO  (J1.4, J2.6)
                                         └── ch2.B2 = DIO_A
-RST_A10 ──────────────────────────────────────────────────────► T5 ◄─► TGT_RST  (J2.10)
-ACBUS1 AUX_DATA ─ 1k ─ AUX_A ─────────────────────────────────► T6 ◄─► TGT_AUX  (J2.7)
-ADBUS7 I2C_EN ───────────────────────────► U9.EN
-U9 (TCA9617A): SCLA/SDAA ◄─► I2C_SCL / I2C_SDA (J4), VCCA = I2C_VCC, VCCB = 3V3
+RST_A10 ──────────────────────────────────────────────────────► U10 ◄─► TGT_RST  (J2.10)
+ACBUS1 AUX_DATA ─ 1k ─ AUX_A ─────────────────────────────────► U11 ◄─► TGT_AUX  (J2.7)
+ADBUS7 I2C_EN ───────────────────────────► IC1.EN
+IC1 (TCA9617A): SCLA/SDAA ◄─► I2C_SCL / I2C_SDA (J4), VCCA = I2C_VCC, VCCB = 3V3
 ACBUS6 I2C_PWR_EN ─► Q2 ─► Q1 (klucz I2C_VCC)      ACBUS7 I2C_WP_LO ─► Q3 ─► I2C_WP
-U6A: VREF/2 > 0.43 V ─► VREF_OK (ACBUS4)           U6B: I2C_VCC/2 > 0.29 V ─► I2C_VCC_OK (ACBUS5)
+IC2A: VREF/2 > 0.43 V ─► VREF_OK (ACBUS4)           IC2B: I2C_VCC/2 > 0.29 V ─► I2C_VCC_OK (ACBUS5)
 ```
 
 **Jak działa I2C na wspólnych pinach MPSSE:** silnik I2C w FT232H wymaga SCL na ADBUS0 oraz SDA na zwartych ADBUS1 (wyjście) i ADBUS2 (wejście). Ustawienie `MODE_SWD = 1` robi to samo co w SWD: ADBUS1 przez 330 Ω trafia na węzeł `DIO_A`, a ADBUS2 czyta `DIO_A` przez mux. Do tego węzła podłączony jest SDAB bufora TCA9617A. Bufor jest aktywny tylko przy `I2C_EN = 1`. W pozostałych trybach jego wyprowadzenia B są w Hi-Z.
@@ -172,36 +172,36 @@ Obie szyny mają to samo napięcie nominalne. Piny I/O FT232H tolerują 5 V, wi�
 | Element | Ref | Wartość / część | Uwagi |
 |---|---|---|---|
 | Złącze USB | J3 | USB-C 16-pin (USB 2.0) | |
-| Rezystory CC | R1, R2 | 5.1 kΩ do GND | CC1, CC2 |
+| Rezystory CC | R4, R5 | 5.1 kΩ do GND | CC1, CC2 |
 | SBU1, SBU2 | – | niepodłączone | używane wyłącznie w trybach alternatywnych i akcesoriach USB-C; urządzenie USB 2.0 pozostawia je otwarte |
 | Bezpiecznik | F1 | PTC 500 mA, 1206 | VBUS → `VBUS_F` |
 | Ferryt | FB1 | 600 Ω @100 MHz, ≥ 1 A, 0603 | `VBUS_F` → `5V_USB` |
 | Bulk 5 V | C1, C2 | 10 µF + 100 nF | przy LDO |
-| LDO | U4 | TLV75533PDBVR (500 mA) | `5V_USB` → `3V3` |
-| Wyjście LDO | C3, C4 | 10 µF + 100 nF | |
-| Ekran USB | R3, C5 | 1 MΩ ‖ 4.7 nF do GND | SHIELD |
-| VREGIN FT232H | C10, C11 | 4.7 µF + 100 nF | `5V_USB` |
-| VCCD FT232H (wyjście 3.3 V) | C12, C13 | 4.7 µF + 100 nF | szyna `3V3_FT` |
+| LDO | U2 | TLV75533PDBVR (500 mA) | `5V_USB` → `3V3` |
+| Wyjście LDO | C4, C5 | 10 µF + 100 nF | |
+| Ekran USB | R6, C3 | 1 MΩ ‖ 4.7 nF do GND | SHIELD |
+| VREGIN FT232H | C6, C7 | 4.7 µF + 100 nF | `5V_USB` |
+| VCCD FT232H (wyjście 3.3 V) | C8, C9 | 4.7 µF + 100 nF | szyna `3V3_FT` |
 
 ### 4.3 Zasilanie pamięci I2C (`I2C_VCC`)
 
-Tor: `3V3` → F2 (PTC 200 mA) → Q1 (P-MOSFET, klucz) → `I2C_PWR_SW` → D11 (Schottky) → `I2C_VCC`.
+Tor: `3V3` → F2 (PTC 200 mA) → Q1 (P-MOSFET, klucz) → `I2C_PWR_SW` → D4 (Schottky) → `I2C_VCC`.
 
 | Element | Ref | Wartość / część | Funkcja |
 |---|---|---|---|
 | Bezpiecznik | F2 | PTC 200 mA, 0805/1206 | ograniczenie prądu przy zwarciu na klipsie lub zasilaniu całej płytki |
 | Klucz | Q1 | AO3401A (P-MOSFET, SOT-23) | source = wyjście F2, drain = `I2C_PWR_SW` |
-| Pull-up bramki | R69 | 100 kΩ, bramka Q1 → source Q1 | Q1 wyłączony domyślnie |
+| Pull-up bramki | R27 | 100 kΩ, bramka Q1 → source Q1 | Q1 wyłączony domyślnie |
 | Sterowanie | Q2 | 2N7002 (SOT-23) | bramka = `I2C_PWR_EN` (ACBUS6), drain → bramka Q1 |
-| Dioda | D11 | BAT54WS / PMEG2010 | blokuje prąd z targetu do `3V3` |
-| LED | D4 + R71 | 1 kΩ z `I2C_PWR_SW` do GND | świeci, gdy programator zasila pamięć |
-| Odsprzęganie | C40, C41 | 1 µF + 100 nF na `I2C_VCC` przy U9 | |
+| Dioda | D4 | BAT54WS / PMEG2010 | blokuje prąd z targetu do `3V3` |
+| LED | D5 + R15 | 1 kΩ z `I2C_PWR_SW` do GND | świeci, gdy programator zasila pamięć |
+| Odsprzęganie | C24, C23 | 1 µF + 100 nF na `I2C_VCC` przy IC1 | |
 
 Zasady:
-- `I2C_PWR_EN` ma pull-down R58 4.7 kΩ: bez oprogramowania klucz jest wyłączony.
+- `I2C_PWR_EN` ma pull-down R25 4.7 kΩ: bez oprogramowania klucz jest wyłączony.
 - Przed włączeniem klucza oprogramowanie sprawdza `I2C_VCC_OK` (rozdz. 10). Stan wysoki oznacza zasilanie z targetu; klucz pozostaje wtedy wyłączony. Wymuszenie 3.0 V na szynie targetu 1.8 V jest w ten sposób blokowane programowo.
 - Napięcie wyjściowe ok. 3.0–3.1 V wystarcza pamięciom 24Cxx (zwykle 1.7–5.5 V).
-- D4 jest zasilana sprzed D11, więc nie pobiera prądu z targetu i świeci wyłącznie przy zasilaniu z programatora.
+- D5 jest zasilana sprzed D4, więc nie pobiera prądu z targetu i świeci wyłącznie przy zasilaniu z programatora.
 
 ### 4.4 Budżet prądowy (orientacyjnie)
 
@@ -226,8 +226,8 @@ Obudowa FT232HL (LQFP-48). Numery pinów według DS_FT232H v1.81, rys. 3.1 i tab
 
 | Pin | Nr | Połączenie | Odsprzęganie |
 |---|---|---|---|
-| VREGIN | 40 | `5V_USB` | C10 4.7 µF + C11 100 nF (te same co w rozdz. 4.2) |
-| VCCD | 39 | wyjście 3.3 V → szyna `3V3_FT` | C12 4.7 µF + C13 100 nF (te same co w rozdz. 4.2) |
+| VREGIN | 40 | `5V_USB` | C6 4.7 µF + C7 100 nF (te same co w rozdz. 4.2) |
+| VCCD | 39 | wyjście 3.3 V → szyna `3V3_FT` | C8 4.7 µF + C9 100 nF (te same co w rozdz. 4.2) |
 | VCCIO | 12, 24, 46 | `3V3_FT` (wszystkie trzy piny obowiązkowo) | 100 nF przy każdym pinie |
 | VPHY | 3 | `3V3_FT` przez ferryt FB2 600 Ω | 100 nF (+ 4.7 µF opcjonalnie, DNP) |
 | VPLL | 8 | `3V3_FT` przez ferryt FB3 600 Ω | 100 nF (+ 4.7 µF opcjonalnie, DNP) |
@@ -242,23 +242,23 @@ Obudowa FT232HL (LQFP-48). Numery pinów według DS_FT232H v1.81, rys. 3.1 i tab
 |---|---|---|---|
 | DM | 6 | USB D− (oba piny D− złącza USB-C zwarte) | bez rezystorów szeregowych, różnicowo 90 Ω |
 | DP | 7 | USB D+ (oba piny D+ zwarte) | jw. |
-| REF | 5 | 12 kΩ 1 % do AGND (R4) | DS tab. 3.2 |
-| XCSI (OSCI) | 1 | kwarc 12 MHz Y1 + C6 do GND | |
-| XCSO (OSCO) | 2 | kwarc 12 MHz Y1 + C7 do GND | |
-| RESET# | 34 | 10 kΩ do `3V3_FT` (R5) + pad testowy | |
+| REF | 5 | 12 kΩ 1 % do AGND (R13) | DS tab. 3.2 |
+| XCSI (OSCI) | 1 | kwarc 12 MHz Y1 + C20 do GND | |
+| XCSO (OSCO) | 2 | kwarc 12 MHz Y1 + C21 do GND | |
+| RESET# | 34 | 10 kΩ do `3V3_FT` (R14) + pad testowy | |
 | TEST | 42 | `GND` bezpośrednio | |
 
-**Kwarc:** YXC X322512MSB4SI (LCSC C9002): 12 MHz, fundamentalny, równoległy, SMD 3225-4P, CL = 20 pF, tolerancja ±10 ppm, stabilność ±20 ppm (łącznie ±30 ppm, wymaganie DS tab. 6.1), ESR ≤ 80 Ω. Pojemności C6 = C7 = 2·(CL − Cstray); dla CL = 20 pF i Cstray ≈ 5 pF wychodzi 30 pF: FH 0402CG300J500NT (C0G, LCSC C1570). Kwarc o CL = 20 pF jest mniej czuły na niepewność pojemności pasożytniczej niż wariant 12 pF, co pozwala zmieścić się w ±30 ppm. Piny 2 i 4 obudowy 3225-4P do GND.
+**Kwarc:** YXC X322512MSB4SI (LCSC C9002): 12 MHz, fundamentalny, równoległy, SMD 3225-4P, CL = 20 pF, tolerancja ±10 ppm, stabilność ±20 ppm (łącznie ±30 ppm, wymaganie DS tab. 6.1), ESR ≤ 80 Ω. Pojemności C20 = C21 = 2·(CL − Cstray); dla CL = 20 pF i Cstray ≈ 5 pF wychodzi 30 pF: FH 0402CG300J500NT (C0G, LCSC C1570). Kwarc o CL = 20 pF jest mniej czuły na niepewność pojemności pasożytniczej niż wariant 12 pF, co pozwala zmieścić się w ±30 ppm. Piny 2 i 4 obudowy 3225-4P do GND.
 
-**ESD USB:** USBLC6-2SC6 (U5) na DP/DM, bezpośrednio za punktem zwarcia par pinów D+/D− złącza, przed jakimkolwiek odgałęzieniem do FT232H. Pin 5 (VBUS) U5 do `VBUS_F` (za F1): impuls ESD trwa nanosekundy, więc rezystancja PTC nie ogranicza skuteczności, a uszkodzenie U5 w stanie zwarcia wyzwala F1 zamiast obciążać port hosta. F1 leży tuż przy złączu, więc węzeł `VBUS_F` pozostaje blisko U5. Pin 2 (GND) przelotką bezpośrednio do płaszczyzny GND.
+**ESD USB:** USBLC6-2SC6 (U3) na DP/DM, bezpośrednio za punktem zwarcia par pinów D+/D− złącza, przed jakimkolwiek odgałęzieniem do FT232H. Pin 5 (VBUS) U3 do `VBUS_F` (za F1): impuls ESD trwa nanosekundy, więc rezystancja PTC nie ogranicza skuteczności, a uszkodzenie U3 w stanie zwarcia wyzwala F1 zamiast obciążać port hosta. F1 leży tuż przy złączu, więc węzeł `VBUS_F` pozostaje blisko U3. Pin 2 (GND) przelotką bezpośrednio do płaszczyzny GND.
 
 ### 5.3 EEPROM (szczegóły w rozdziale 6)
 
 | Pin | Nr | Połączenie |
 |---|---|---|
-| EECS | 45 | U2.CS |
-| EECLK | 44 | U2.CLK |
-| EEDATA | 43 | U2.DI bezpośrednio, U2.DO przez 2.2 kΩ (R6) |
+| EECS | 45 | U4.CS |
+| EECLK | 44 | U4.CLK |
+| EEDATA | 43 | U4.DI bezpośrednio, U4.DO przez 2.2 kΩ (R7) |
 
 ### 5.4 Interfejs MPSSE i GPIO
 
@@ -266,27 +266,27 @@ Tabela obejmuje wszystkie elementy dołączone do pinów ADBUS/ACBUS. Mapa bitó
 
 | Pin FT232H | Nr | Net | Kierunek | Element szeregowy / dokąd | Rezystor podciągający (stan domyślny, rozdz. 13) |
 |---|---|---|---|---|---|
-| ADBUS0 | 13 | `MP_TCK` | out | T1.A, U9.SCLB | R16 10 kΩ do `3V3` (pull-up SCL strony B U9, rozdz. 9) |
-| ADBUS1 | 14 | `MP_TDI` | out | T4.A, MUX ch3.B1; R10 330 Ω → `SWDIO_OUT` → MUX ch1.B2 | – |
+| ADBUS0 | 13 | `MP_TCK` | out | U6.A, IC1.SCLB | R16 10 kΩ do `3V3` (pull-up SCL strony B IC1, rozdz. 9) |
+| ADBUS1 | 14 | `MP_TDI` | out | U9.A, MUX ch3.B1; R10 330 Ω → `SWDIO_OUT` → MUX ch1.B2 | – |
 | ADBUS2 | 15 | `MP_TDO` | in | R9 330 Ω → `TDO_MUX` → MUX ch2.A | – |
 | ADBUS3 | 16 | `MP_TMS` | out | MUX ch1.B1 | – |
-| ADBUS4 | 17 | `DIO_DIR` | out | T2.DIR | R51 10 kΩ do `3V3` |
-| ADBUS5 | 18 | `J1P3_DIR` | out | T7.DIR | R52 10 kΩ do `3V3` |
-| ADBUS6 | 19 | `RST10_DIR` | out | T5.DIR | R53 4.7 kΩ do GND |
-| ADBUS7 | 20 | `I2C_EN` | out | U9.EN | R54 4.7 kΩ do GND |
-| ACBUS0 | 21 | `MODE_SWD` | out | MUX.S | R55 4.7 kΩ do GND |
-| ACBUS1 | 25 | `AUX_DATA` | io | R11 1 kΩ → `AUX_A` → T6.A | R56 4.7 kΩ do GND, po stronie FT232H (przed R11) |
-| ACBUS2 | 26 | `AUX_DIR` | out | T6.DIR | R57 4.7 kΩ do GND |
-| ACBUS3 | 27 | `LED_ACT` | out | R12 1 kΩ → LED D2 → GND | – |
-| ACBUS4 | 28 | `VREF_OK` | in | R45 1 kΩ ← `VREF_CMP` (wyjście U6A, rozdz. 10) | – (sterowany przez komparator) |
-| ACBUS5 | 29 | `I2C_VCC_OK` | in | R50 1 kΩ ← `I2C_VCC_CMP` (wyjście U6B, rozdz. 10) | – (sterowany przez komparator) |
-| ACBUS6 | 30 | `I2C_PWR_EN` | out | bramka Q2 (klucz `I2C_VCC`, rozdz. 4.3) | R58 4.7 kΩ do GND |
-| ACBUS7 | 31 | `I2C_WP_LO` | out | bramka Q3 (wymuszenie WP = 0, rozdz. 9) | R59 4.7 kΩ do GND |
+| ADBUS4 | 17 | `DIO_DIR` | out | U7.DIR | R18 10 kΩ do `3V3` |
+| ADBUS5 | 18 | `J1P3_DIR` | out | U12.DIR | R19 10 kΩ do `3V3` |
+| ADBUS6 | 19 | `RST10_DIR` | out | U10.DIR | R20 4.7 kΩ do GND |
+| ADBUS7 | 20 | `I2C_EN` | out | IC1.EN | R21 4.7 kΩ do GND |
+| ACBUS0 | 21 | `MODE_SWD` | out | MUX.S | R22 4.7 kΩ do GND |
+| ACBUS1 | 25 | `AUX_DATA` | io | R11 1 kΩ → `AUX_A` → U11.A | R23 4.7 kΩ do GND, po stronie FT232H (przed R11) |
+| ACBUS2 | 26 | `AUX_DIR` | out | U11.DIR | R24 4.7 kΩ do GND |
+| ACBUS3 | 27 | `LED_ACT` | out | R12 1 kΩ → LED D1 → GND | – |
+| ACBUS4 | 28 | `VREF_OK` | in | R45 1 kΩ ← `VREF_CMP` (wyjście IC2A, rozdz. 10) | – (sterowany przez komparator) |
+| ACBUS5 | 29 | `I2C_VCC_OK` | in | R50 1 kΩ ← `I2C_VCC_CMP` (wyjście IC2B, rozdz. 10) | – (sterowany przez komparator) |
+| ACBUS6 | 30 | `I2C_PWR_EN` | out | bramka Q2 (klucz `I2C_VCC`, rozdz. 4.3) | R25 4.7 kΩ do GND |
+| ACBUS7 | 31 | `I2C_WP_LO` | out | bramka Q3 (wymuszenie WP = 0, rozdz. 9) | R26 4.7 kΩ do GND |
 | ACBUS8, ACBUS9 | 32, 33 | NC | – | opcjonalne pady testowe (poza MPSSE, tylko CBUS bit-bang) | – |
 
-**Szyna rezystorów podciągających:** wszystkie pull-upy linii GPIO są podłączone do `3V3` (wyjście LDO U4), ponieważ ustalają stan wejść układów zasilanych z `3V3` (mux, translatory, TCA9617A). Do `3V3_FT` podłączone są wyłącznie RESET# (R5) i EEPROM z pull-upem R7 (rozdz. 5.2, 6). Uzasadnienie podziału szyn: ADR 0001. Wartości rezystorów podciągających wynikają z wewnętrznych pull-upów FT232H (rozdz. 13).
+**Szyna rezystorów podciągających:** wszystkie pull-upy linii GPIO są podłączone do `3V3` (wyjście LDO U2), ponieważ ustalają stan wejść układów zasilanych z `3V3` (mux, translatory, TCA9617A). Do `3V3_FT` podłączone są wyłącznie RESET# (R14) i EEPROM z pull-upem R17 (rozdz. 5.2, 6). Uzasadnienie podziału szyn: ADR 0001. Wartości rezystorów podciągających wynikają z wewnętrznych pull-upów FT232H (rozdz. 13).
 
-Przydział ACBUS3 i ACBUS4 wynika z kabla `ft232` w openFPGALoader, który ustawia ACBUS0, ACBUS1 i ACBUS3 jako wyjścia o wartości 0, 0, 1 (rozdz. 13, ADR 0003). R9 ogranicza prąd kolizji ADBUS2 z wyjściem T3, gdy FT232H pracuje w trybie UART między sesjami narzędzi (rozdz. 6, ADR 0002).
+Przydział ACBUS3 i ACBUS4 wynika z kabla `ft232` w openFPGALoader, który ustawia ACBUS0, ACBUS1 i ACBUS3 jako wyjścia o wartości 0, 0, 1 (rozdz. 13, ADR 0003). R9 ogranicza prąd kolizji ADBUS2 z wyjściem U8, gdy FT232H pracuje w trybie UART między sesjami narzędzi (rozdz. 6, ADR 0002).
 
 ---
 
@@ -294,12 +294,12 @@ Przydział ACBUS3 i ACBUS4 wynika z kabla `ft232` w openFPGALoader, który ustaw
 
 93LC56BT-I/OT (2 kbit, organizacja 16-bit, SOT-23-6), zasilanie `3V3_FT`, 100 nF.
 
-| Pin U2 | Połączenie |
+| Pin U4 | Połączenie |
 |---|---|
 | CS | FT232H EECS |
 | CLK | FT232H EECLK |
 | DI | FT232H EEDATA |
-| DO | przez R6 2.2 kΩ do EEDATA, pull-up R7 10 kΩ do `3V3_FT` |
+| DO | przez R7 2.2 kΩ do EEDATA, pull-up R17 10 kΩ do `3V3_FT` |
 | VCC | `3V3_FT` |
 | GND | `GND` |
 
@@ -321,72 +321,73 @@ Ustawienia EEPROM:
 
 ---
 
-## 7. Mux trybu (SN74CBTLV3257, U3)
+## 7. Mux trybu (SN74CBTLV3257, U5)
 
-Zasilanie `3V3` + 100 nF. OE# na `GND` (mux zawsze aktywny). S = `MODE_SWD`. S = L łączy A z B1, S = H łączy A z B2 (DS tab. 7-1). Próg wejścia S: VIL ≤ 0.7–0.8 V `[DS]`, stąd pull-down R55 4.7 kΩ na `MODE_SWD` wobec wewnętrznego pull-upu FT232H (min. 40 kΩ); element ujęty w rozdz. 5.4 i 13.
+Zasilanie `3V3` + C28 100 nF. OE# na `GND` (mux zawsze aktywny). S = `MODE_SWD`. S = L łączy A z B1, S = H łączy A z B2 (DS tab. 7-1). Próg wejścia S: VIL ≤ 0.7–0.8 V `[DS]`, stąd pull-down R22 4.7 kΩ na `MODE_SWD` wobec wewnętrznego pull-upu FT232H (min. 40 kΩ); element ujęty w rozdz. 5.4 i 13.
 
 Pinout TSSOP-16: 1 S, 2 1B1, 3 1B2, 4 1A, 5 2B1, 6 2B2, 7 2A, 8 GND, 9 3A, 10 3B2, 11 3B1, 12 4A, 13 4B2, 14 4B1, 15 OE#, 16 VCC.
 
 | Kanał | A (wspólny) | B1 (S=0, JTAG/SPI) | B2 (S=1, SWD / I2C) |
 |---|---|---|---|
-| ch1 | `DIO_A` (T2.A, U9.SDAB) | `MP_TMS` | `SWDIO_OUT` (ADBUS1 przez 330 Ω) |
-| ch2 | `TDO_MUX` (ADBUS2 przez R9) | `TDO_A` (T3.A) | `DIO_A` (SWDIO in / SDA in) |
-| ch3 | `P3_A` (T7.A) | `MP_TDI` | `RST_A6` (10 kΩ do GND, R13) |
-| ch4 | 10 kΩ do GND | NC | NC |
+| ch1 | `DIO_A` (U7.A, IC1.SDAB) | `MP_TMS` | `SWDIO_OUT` (ADBUS1 przez 330 Ω) |
+| ch2 | `TDO_MUX` (ADBUS2 przez R9) | `TDO_A` (U8.A) | `DIO_A` (SWDIO in / SDA in) |
+| ch3 | `P3_A` (U12.A) | `MP_TDI` | `RST_A6` (10 kΩ do GND, R55) |
+| ch4 | R43 10 kΩ do GND | NC | NC |
 
-Rezystor 330 Ω (R10) to klasyczne rozwiązanie SWD na FTDI: gdy T2 jest w kierunku B→A, translator wygrywa z ADBUS1. W trybie I2C ten sam rezystor łączy wyjście SDA (ADBUS1) z węzłem SDA (`DIO_A`).
+Rezystor 330 Ω (R10) to klasyczne rozwiązanie SWD na FTDI: gdy U7 jest w kierunku B→A, translator wygrywa z ADBUS1. W trybie I2C ten sam rezystor łączy wyjście SDA (ADBUS1) z węzłem SDA (`DIO_A`).
 
-**Pull-up R15 10 kΩ z `DIO_A` do `3V3`** pełni rolę pull-upu SDA po stronie B bufora TCA9617A. W trybach JTAG/SWD nie przeszkadza, bo węzeł jest zawsze sterowany przeciwsobnie.
+**Pull-up R57 10 kΩ z `DIO_A` do `3V3`** pełni rolę pull-upu SDA po stronie B bufora TCA9617A. W trybach JTAG/SWD nie przeszkadza, bo węzeł jest zawsze sterowany przeciwsobnie.
 
 ---
 
-## 8. Translatory poziomów (SN74LXC1T45, T1–T7)
+## 8. Translatory poziomów (SN74LXC1T45, U6–U12)
 
 Pinout SOT-23-6 (DBV), DS tab. 5-1: 1 VCCA, 2 GND, 3 A, 4 B, 5 DIR, 6 VCCB.
 - VCCA = `3V3`, VCCB = `VREF`, 100 nF na każdym zasilaniu.
 - DIR = H oznacza kierunek A→B (do targetu). DIR = L oznacza B→A, czyli strona B jest wejściem w Hi-Z, ale strona A jest wtedy sterowana przez translator.
-- DIR jest odniesiony do VCCA i ma wewnętrzny słaby pull-down. Rezystory zewnętrzne na netach DIR mają pierwszeństwo: R51 (`DIO_DIR`), R52 (`J1P3_DIR`), R53 (`RST10_DIR`), R57 (`AUX_DIR`) — rozdz. 5.4 i 13.
+- DIR jest odniesiony do VCCA i ma wewnętrzny słaby pull-down. Rezystory zewnętrzne na netach DIR mają pierwszeństwo: R18 (`DIO_DIR`), R19 (`J1P3_DIR`), R20 (`RST10_DIR`), R24 (`AUX_DIR`) — rozdz. 5.4 i 13.
 - Gdy VREF < 100 mV lub VREF jest odłączony, wszystkie I/O przechodzą w Hi-Z, a obwody Ioff-float nie pobierają prądu z linii (VCC isolation, DS rozdz. 8.3).
 - Prąd wyjściowy ciągły: maks. ±50 mA (DS tab. 6.1).
 
 | Ref | A | B (przez rezystor) | DIR | Funkcja |
 |---|---|---|---|---|
-| T1 | `MP_TCK` | R20 33 Ω → `TGT_CLK` | `3V3` (stale wyjście) | zegar |
-| T2 | `DIO_A` | R21 33 Ω → `TGT_DIO` | `DIO_DIR` | TMS / CS / SWDIO |
-| T3 | `TDO_A` | R22 33 Ω ← `TGT_TDO` | `GND` (stale wejście) | TDO / MISO |
-| T4 | `MP_TDI` | R23 33 Ω → `TGT_TDI` | `3V3` (stale wyjście) | TDI / MOSI (10-pin) |
-| T5 | `RST_A10` (10 kΩ do GND, R14) | R24 33 Ω → `TGT_RST` | `RST10_DIR` | reset open-drain (10-pin) |
-| T6 | `AUX_A` | R25 33 Ω → `TGT_AUX` | `AUX_DIR` | AUX (10-pin) |
-| T7 | `P3_A` | R26 220 Ω → `TGT_P3` | `J1P3_DIR` | TDI/MOSI lub nRESET (6-pin) |
+| U6 | `MP_TCK` | R44 33 Ω → `TGT_CLK` | `3V3` (stale wyjście) | zegar |
+| U7 | `DIO_A` | R48 33 Ω → `TGT_DIO` | `DIO_DIR` | TMS / CS / SWDIO |
+| U8 | `TDO_A` | R49 33 Ω ← `TGT_TDO` | `GND` (stale wejście) | TDO / MISO |
+| U9 | `MP_TDI` | R51 33 Ω → `TGT_TDI` | `3V3` (stale wyjście) | TDI / MOSI (10-pin) |
+| U10 | `RST_A10` (10 kΩ do GND, R56) | R52 33 Ω → `TGT_RST` | `RST10_DIR` | reset open-drain (10-pin) |
+| U11 | `AUX_A` | R53 33 Ω → `TGT_AUX` | `AUX_DIR` | AUX (10-pin) |
+| U12 | `P3_A` | R54 220 Ω → `TGT_P3` | `J1P3_DIR` | TDI/MOSI lub nRESET (6-pin) |
 
-- **T1 i T4 mają DIR na stałe w stanie wysokim.** Kierunek B→A sterowałby wtedy bezpośrednio wyjścia ADBUS0/ADBUS1 i powodował kolizję. Hi-Z na tych liniach zapewnia brak VREF.
-- **Open-drain (T5, T7 w SWD):** strona A jest ściągnięta do GND przez 10 kΩ. DIR = H ciągnie linię do 0, DIR = L zwalnia ją (Hi-Z, pull-up na targecie).
-- **Pull-up wejścia:** R27 100 kΩ z `TGT_TDO` do `VREF` (stan spoczynkowy MISO/TDO).
-- **R26 = 220 Ω** ogranicza prąd kolizji na pinie 3 do ok. 15 mA przy 3.3 V i 25 mA przy 5 V (rozdz. 13, ADR 0004). Przy obciążeniu ok. 30 pF stała czasowa wynosi ok. 7 ns, co wystarcza dla TDI/MOSI do 15 MHz.
+- **U6 i U9 mają DIR na stałe w stanie wysokim.** Kierunek B→A sterowałby wtedy bezpośrednio wyjścia ADBUS0/ADBUS1 i powodował kolizję. Hi-Z na tych liniach zapewnia brak VREF.
+- **Open-drain (U10, U12 w SWD):** strona A jest ściągnięta do GND przez 10 kΩ. DIR = H ciągnie linię do 0, DIR = L zwalnia ją (Hi-Z, pull-up na targecie).
+- **Pull-up wejścia:** R58 100 kΩ z `TGT_TDO` do `VREF` (stan spoczynkowy MISO/TDO).
+- **R54 = 220 Ω** ogranicza prąd kolizji na pinie 3 do ok. 15 mA przy 3.3 V i 25 mA przy 5 V (rozdz. 13, ADR 0004). Przy obciążeniu ok. 30 pF stała czasowa wynosi ok. 7 ns, co wystarcza dla TDI/MOSI do 15 MHz.
 
 ### Zasilanie VREF
 
 | Element | Ref | Wartość |
 |---|---|---|
-| Rezystor szeregowy | R30 | 10 Ω, `VREF_IN` → `VREF` |
-| Bulk | C30 | 1 µF |
-| TVS | D10 | standoff 6 V (np. SMF6.0A) na `VREF_IN` |
-| Odsprzęganie VCCB | C31–C37 | 100 nF przy każdym translatorze |
+| Rezystor szeregowy | R42 | 10 Ω, `VREF_IN` → `VREF` |
+| Bulk | C27 | 1 µF |
+| TVS | D2 | standoff 6 V (np. SMF6.0A) na `VREF_IN`, arkusz EXT_CONN |
+| Odsprzęganie VCCB | C29, C31, C33, C35, C37, C39, C41 | 100 nF przy każdym translatorze |
+| Odsprzęganie VCCA | C26, C30, C32, C34, C36, C38, C40 | 100 nF przy każdym translatorze |
 
 ---
 
-## 9. Port I2C (TCA9617A, U9)
+## 9. Port I2C (TCA9617A, IC1)
 
 TCA9617A to dwukanałowy bufor I2C z translacją poziomów i wejściem EN. Strona A pracuje od 0.8 do 5.5 V, strona B od 2.2 do 5.5 V, przy ograniczeniu VCCA ≤ VCCB. Obsługuje do 1 MHz (Fm+). Strona B ma static voltage offset: niski poziom wyjścia 0.48–0.58 V, a sygnał zewnętrzny jest rozpoznawany jako niski poniżej 0.4 V. Strona A steruje „twardym” zerem, próg wejścia 0.3·VCCA (DS tab. 5.5, rozdz. 6.1).
 
-| Pin U9 | Połączenie | Uwagi |
+| Pin IC1 | Połączenie | Uwagi |
 |---|---|---|
 | 1 VCCA | `I2C_VCC` | 100 nF |
-| 2 SCLA | R60 33 Ω → `I2C_SCL` (J4.6) | pull-up R63 4.7 kΩ do `I2C_VCC` |
-| 3 SDAA | R61 33 Ω → `I2C_SDA` (J4.5) | pull-up R62 4.7 kΩ do `I2C_VCC` |
+| 2 SCLA | R47 33 Ω → `I2C_SCL` (J4.6) | pull-up R28 4.7 kΩ do `I2C_VCC` |
+| 3 SDAA | R46 33 Ω → `I2C_SDA` (J4.5) | pull-up R29 4.7 kΩ do `I2C_VCC` |
 | 4 GND | `GND` | |
-| 5 EN | `I2C_EN` (ADBUS7) | pull-down R54 4.7 kΩ; wewnętrzny słaby pull-up do VCCB |
-| 6 SDAB | `DIO_A` | pull-up R15 10 kΩ do `3V3` |
+| 5 EN | `I2C_EN` (ADBUS7) | pull-down R21 4.7 kΩ; wewnętrzny słaby pull-up do VCCB |
+| 6 SDAB | `DIO_A` | pull-up R57 10 kΩ do `3V3` |
 | 7 SCLB | `MP_TCK` | pull-up R16 10 kΩ do `3V3` |
 | 8 VCCB | `3V3` | 100 nF |
 
@@ -399,35 +400,35 @@ TCA9617A to dwukanałowy bufor I2C z translacją poziomów i wejściem EN. Stron
 
 ### Podciągnięcia i WP
 
-- **Pull-upy SDA i SCL (R62, R63, 4.7 kΩ do `I2C_VCC`) są zamontowane na stałe.** Równolegle z typowymi pull-upami płytki (2.2–10 kΩ) wypadkowa rezystancja nie schodzi poniżej ok. 1.5 kΩ, co przy 3.3 V daje ok. 2.2 mA, w granicy 3 mA dla Standard/Fast mode.
-- **WP:** R67 100 kΩ do GND utrzymuje WP = 0 (zapis odblokowany) dla pamięci w klipsie lub podstawce. Gdy płytka targetu podciąga WP do VCC, oprogramowanie wymusza WP = 0 przez Q3 (2N7002) i R68 1 kΩ (`I2C_WP_LO = 1`). WP podłączony na stałe do VCC na płytce nie może zostać nadpisany; zapis jest wtedy niemożliwy z założenia konstrukcyjnego tej płytki.
+- **Pull-upy SDA i SCL (R29, R28, 4.7 kΩ do `I2C_VCC`) są zamontowane na stałe.** Równolegle z typowymi pull-upami płytki (2.2–10 kΩ) wypadkowa rezystancja nie schodzi poniżej ok. 1.5 kΩ, co przy 3.3 V daje ok. 2.2 mA, w granicy 3 mA dla Standard/Fast mode.
+- **WP:** R30 100 kΩ do GND utrzymuje WP = 0 (zapis odblokowany) dla pamięci w klipsie lub podstawce. Gdy płytka targetu podciąga WP do VCC, oprogramowanie wymusza WP = 0 przez Q3 (2N7002) i R31 1 kΩ (`I2C_WP_LO = 1`). WP podłączony na stałe do VCC na płytce nie może zostać nadpisany; zapis jest wtedy niemożliwy z założenia konstrukcyjnego tej płytki.
 
 ---
 
 ## 10. Detekcja napięć i LED
 
-**Komparator U6:** TLV7032DDFR (dwukanałowy, push-pull, SOT-23-8, histereza wewnętrzna ok. 7 mV), zasilanie `3V3`. Pinout: 1 OUTA, 2 INA−, 3 INA+, 4 VEE, 5 INB+, 6 INB−, 7 OUTB, 8 VCC.
+**Komparator IC2:** TLV7032DDFR (dwukanałowy, push-pull, SOT-23-8, histereza wewnętrzna ok. 7 mV), zasilanie `3V3`. Pinout: 1 OUTA, 2 INA−, 3 INA+, 4 VEE, 5 INB+, 6 INB−, 7 OUTB, 8 VCC.
 
-Napięcia progowe z dzielnika `3V3` → R42 100 kΩ → `VTH_A` → R43 5.1 kΩ → `VTH_B` → R44 10 kΩ → GND: `VTH_A` ≈ 0.43 V, `VTH_B` ≈ 0.29 V.
+Napięcia progowe z dzielnika `3V3` → R33 100 kΩ → `VTH_A` → R35 5.1 kΩ → `VTH_B` → R34 10 kΩ → GND: `VTH_A` ≈ 0.43 V, `VTH_B` ≈ 0.29 V.
 
 | Kanał | IN+ | IN− | Próg | Wyjście |
 |---|---|---|---|---|
-| U6A | `VREF` przez R40/R41 = 100 kΩ/100 kΩ | `VTH_A` | VREF > ok. 0.87 V | OUTA = `VREF_CMP` → R45 1 kΩ → `VREF_OK` (ACBUS4); `VREF_CMP` → R46 1 kΩ → D3 → GND |
-| U6B | `I2C_VCC` przez R48/R49 = 100 kΩ/100 kΩ | `VTH_B` | I2C_VCC > ok. 0.57 V | OUTB = `I2C_VCC_CMP` → R50 1 kΩ → `I2C_VCC_OK` (ACBUS5) |
+| IC2A | `VREF` przez R38/R39 = 100 kΩ/100 kΩ | `VTH_A` | VREF > ok. 0.87 V | OUTA = `VREF_CMP` → R45 1 kΩ → `VREF_OK` (ACBUS4); `VREF_CMP` → R40 1 kΩ → D7 → GND |
+| IC2B | `I2C_VCC` przez R36/R37 = 100 kΩ/100 kΩ | `VTH_B` | I2C_VCC > ok. 0.57 V | OUTB = `I2C_VCC_CMP` → R50 1 kΩ → `I2C_VCC_OK` (ACBUS5) |
 
-D3 jest zasilana z `VREF_CMP` (wyjście komparatora), a nie z `VREF_OK`, aby rezystor R45 nie ograniczał prądu diody i aby dioda świeciła niezależnie od stanu pinu FT232H.
+D7 jest zasilana z `VREF_CMP` (wyjście komparatora), a nie z `VREF_OK`, aby rezystor R45 nie ograniczał prądu diody i aby dioda świeciła niezależnie od stanu pinu FT232H.
 
 - Dzielniki 1:2 utrzymują wejścia poniżej napięcia zasilania przy VREF do 5.5 V.
-- Opcjonalna dodatkowa histereza U6A: R47 1 MΩ z OUTA do INA+ (DNP).
+- Opcjonalna dodatkowa histereza IC2A: R41 1 MΩ z OUTA do INA+ (DNP).
 - R45 i R50 ograniczają prąd, gdyby narzędzie ustawiło ACBUS4/ACBUS5 jako wyjścia.
-- Próg U6A leży poniżej minimalnego napięcia pracy translatorów (1.1 V); oprogramowanie traktuje `VREF_OK` jako „target podłączony”, a nie jako gwarancję poprawnego zakresu.
+- Próg IC2A leży poniżej minimalnego napięcia pracy translatorów (1.1 V); oprogramowanie traktuje `VREF_OK` jako „target podłączony”, a nie jako gwarancję poprawnego zakresu.
 
 | LED | Kolor | Sterowanie |
 |---|---|---|
-| D1 PWR | czerwony | `3V3` → R70 1 kΩ |
-| D2 ACT | żółty | ACBUS3 (`LED_ACT`) → R12 1 kΩ |
-| D3 TARGET | żółtozielony (570 nm) | `VREF_CMP` (U6A OUTA) → R46 1 kΩ |
-| D4 I2C PWR | pomarańczowy | `I2C_PWR_SW` → R71 1 kΩ |
+| D6 PWR | czerwony | `3V3` → R32 1 kΩ |
+| D1 ACT | żółty | ACBUS3 (`LED_ACT`) → R12 1 kΩ |
+| D7 TARGET | żółtozielony (570 nm) | `VREF_CMP` (IC2A OUTA) → R40 1 kΩ |
+| D5 I2C PWR | pomarańczowy | `I2C_PWR_SW` → R15 1 kΩ |
 
 Diody AlGaInP o napięciu przewodzenia ok. 2.2–2.4 V; przy 3.3 V i 1 kΩ prąd wynosi ok. 1 mA, wystarczający dla diod sygnalizacyjnych. Diody niebieskie, białe i „szmaragdowo zielone” (InGaN, ok. 525 nm) mają napięcie przewodzenia ok. 3 V i przy 3.3 V świeciłyby słabo lub wcale; kolor zielony realizuje dioda żółtozielona (ok. 570 nm). Wszystkie cztery diody z jednej serii XINGLIGHT XL-1608 (0603), co wyrównuje jasność.
 
@@ -447,8 +448,8 @@ Obudowy z kluczem wymuszają orientację wtyków IDC. Sitodruk: nazwa złącza, 
 **Połączenia J1 i J2:** `TGT_CLK`, `TGT_DIO` i `TGT_TDO` idą równolegle do obu złączy. W danej chwili używane jest tylko jedno złącze Tag-Connect.
 
 **ESD:**
-- 2× TPD4E05U06 (U7, U8) na netach `TGT_CLK`, `TGT_DIO`, `TGT_TDO`, `TGT_TDI`, `TGT_RST`, `TGT_AUX` i `TGT_P3`, przy złączach. Kanał ósmy zostaje wolny.
-- Dwukanałowa ochrona (U10, np. PESD5V0S2BT) na `I2C_SDA` i `I2C_SCL` przy J4.
+- 2× TPD4E05U06 (U13, U14) na netach `TGT_CLK`, `TGT_DIO`, `TGT_TDO`, `TGT_TDI`, `TGT_RST`, `TGT_AUX` i `TGT_P3`, przy złączach. Kanał ósmy zostaje wolny.
+- Dwukanałowa ochrona (D3, np. PESD5V0S2BT) na `I2C_SDA` i `I2C_SCL` przy J4.
 
 ---
 
@@ -458,7 +459,7 @@ Obudowy z kluczem wymuszają orientację wtyków IDC. Sitodruk: nazwa złącza, 
 |---|---|
 | `VBUS`, `VBUS_F`, `5V_USB` | zasilanie USB przed i za PTC/ferrytem |
 | `3V3_FT` | wyjście VCCD FT232H: VCCIO, VPHY, VPLL, EEPROM |
-| `3V3` | wyjście LDO U4: logika programatora |
+| `3V3` | wyjście LDO U2: logika programatora |
 | `GND` | masa |
 | `USB_DP`, `USB_DM` | USB HS |
 | `MP_TCK`, `MP_TDI`, `MP_TDO`, `MP_TMS` | MPSSE ADBUS0–3 |
@@ -470,9 +471,9 @@ Obudowy z kluczem wymuszają orientację wtyków IDC. Sitodruk: nazwa złącza, 
 | `TGT_CLK`, `TGT_DIO`, `TGT_TDO`, `TGT_TDI`, `TGT_RST`, `TGT_AUX`, `TGT_P3` | strona targetu Tag-Connect |
 | `VREF_IN`, `VREF` | VREF z targetu, przed i za 10 Ω |
 | `VTH_A`, `VTH_B` | napięcia progowe komparatora |
-| `VREF_CMP`, `I2C_VCC_CMP` | wyjścia komparatora U6A / U6B przed rezystorami R45 / R50 |
+| `VREF_CMP`, `I2C_VCC_CMP` | wyjścia komparatora IC2A / IC2B przed rezystorami R45 / R50 |
 | `I2C_VCC`, `I2C_SDA`, `I2C_SCL`, `I2C_WP`, `I2C_A0..A2` | port I2C (J4) |
-| `I2C_PWR_SW` | wyjście klucza Q1 przed D11 |
+| `I2C_PWR_SW` | wyjście klucza Q1 przed D4 |
 
 ---
 
@@ -487,18 +488,18 @@ Rezystory z tabeli poniżej są tymi samymi elementami co w kolumnie „Rezystor
 | Pin | Bit | Net | Rezystor | Stan domyślny |
 |---|---|---|---|---|
 | ADBUS0–3 | 0x000F | MPSSE | R16 pull-up na ADBUS0 | – |
-| ADBUS4 | 0x0010 | `DIO_DIR` | R51 10 kΩ pull-up | T2 wyjście (TMS/CS) |
-| ADBUS5 | 0x0020 | `J1P3_DIR` | R52 10 kΩ pull-up | T7 wyjście (TDI) |
-| ADBUS6 | 0x0040 | `RST10_DIR` | R53 4.7 kΩ pull-down | reset zwolniony |
-| ADBUS7 | 0x0080 | `I2C_EN` | R54 4.7 kΩ pull-down | bufor I2C wyłączony |
-| ACBUS0 | 0x0100 | `MODE_SWD` | R55 4.7 kΩ pull-down | mux JTAG/SPI |
-| ACBUS1 | 0x0200 | `AUX_DATA` | R56 4.7 kΩ pull-down | 0 |
-| ACBUS2 | 0x0400 | `AUX_DIR` | R57 4.7 kΩ pull-down | T6 wejście |
+| ADBUS4 | 0x0010 | `DIO_DIR` | R18 10 kΩ pull-up | U7 wyjście (TMS/CS) |
+| ADBUS5 | 0x0020 | `J1P3_DIR` | R19 10 kΩ pull-up | U12 wyjście (TDI) |
+| ADBUS6 | 0x0040 | `RST10_DIR` | R20 4.7 kΩ pull-down | reset zwolniony |
+| ADBUS7 | 0x0080 | `I2C_EN` | R21 4.7 kΩ pull-down | bufor I2C wyłączony |
+| ACBUS0 | 0x0100 | `MODE_SWD` | R22 4.7 kΩ pull-down | mux JTAG/SPI |
+| ACBUS1 | 0x0200 | `AUX_DATA` | R23 4.7 kΩ pull-down | 0 |
+| ACBUS2 | 0x0400 | `AUX_DIR` | R24 4.7 kΩ pull-down | U11 wejście |
 | ACBUS3 | 0x0800 | `LED_ACT` | – | LED zgaszona |
-| ACBUS4 | 0x1000 | `VREF_OK` | (wyjście U6A) | wejście |
-| ACBUS5 | 0x2000 | `I2C_VCC_OK` | (wyjście U6B) | wejście |
-| ACBUS6 | 0x4000 | `I2C_PWR_EN` | R58 4.7 kΩ pull-down | zasilanie I2C wyłączone |
-| ACBUS7 | 0x8000 | `I2C_WP_LO` | R59 4.7 kΩ pull-down (+ wewn. pull-down) | WP niewymuszany |
+| ACBUS4 | 0x1000 | `VREF_OK` | (wyjście IC2A) | wejście |
+| ACBUS5 | 0x2000 | `I2C_VCC_OK` | (wyjście IC2B) | wejście |
+| ACBUS6 | 0x4000 | `I2C_PWR_EN` | R25 4.7 kΩ pull-down | zasilanie I2C wyłączone |
+| ACBUS7 | 0x8000 | `I2C_WP_LO` | R26 4.7 kΩ pull-down (+ wewn. pull-down) | WP niewymuszany |
 
 ### Zachowanie narzędzi wobec pinów
 
@@ -508,9 +509,9 @@ Rezystory z tabeli poniżej są tymi samymi elementami co w kolumnie „Rezystor
 | flashrom `type=232H` | CS=ADBUS3, kierunek 0x0B + `gpiolX` | nieużywane (wejścia) | stan domyślny + jawnie ustawione GPIOL |
 | OpenOCD (rozdz. 17) | pełna kontrola | pełna kontrola | wg konfiguracji |
 | pyftdi I2C (program) | ADBUS0–2 I2C, reszta GPIO | GPIO | wg rozdz. 14 |
-| FT232H w trybie UART | TXD (ADBUS0) = 1, RTS# (ADBUS2) i DTR# (ADBUS4) = wyjścia | wejścia z pull-upem | R9 ogranicza kolizję ADBUS2 z T3; DTR# nieaktywny = 1 = stan pull-upu `DIO_DIR` |
+| FT232H w trybie UART | TXD (ADBUS0) = 1, RTS# (ADBUS2) i DTR# (ADBUS4) = wyjścia | wejścia z pull-upem | R9 ogranicza kolizję ADBUS2 z U8; DTR# nieaktywny = 1 = stan pull-upu `DIO_DIR` |
 
-**Pin 3 złącza 6-pin w stanie domyślnym:** T7 jest wyjściem, a `P3_A` = `MP_TDI` (stan wysoki z pull-upu wejścia RXD w trybie UART). Na płytce SWD pin 3 to nRESET, więc bezczynny programator z podłączonym kablem trzyma nRESET w stanie wysokim przez R26 = 220 Ω. Wciśnięcie przycisku reset na targecie daje prąd kolizji ok. 15 mA (3.3 V), dopuszczalny dla T7 (maks. ±50 mA) i typowego przycisku. OpenOCD po starcie przełącza pin 3 na open-drain. Wariant z pull-downem na `J1P3_DIR` jest wykluczony: T7 w kierunku B→A sterowałby wtedy `MP_TDI` przez mux ch3 przeciw wyjściu ADBUS1 (ADR 0004).
+**Pin 3 złącza 6-pin w stanie domyślnym:** U12 jest wyjściem, a `P3_A` = `MP_TDI` (stan wysoki z pull-upu wejścia RXD w trybie UART). Na płytce SWD pin 3 to nRESET, więc bezczynny programator z podłączonym kablem trzyma nRESET w stanie wysokim przez R54 = 220 Ω. Wciśnięcie przycisku reset na targecie daje prąd kolizji ok. 15 mA (3.3 V), dopuszczalny dla U12 (maks. ±50 mA) i typowego przycisku. OpenOCD po starcie przełącza pin 3 na open-drain. Wariant z pull-downem na `J1P3_DIR` jest wykluczony: U12 w kierunku B→A sterowałby wtedy `MP_TDI` przez mux ch3 przeciw wyjściu ADBUS1 (ADR 0004).
 
 ---
 
@@ -536,41 +537,55 @@ Numery LCSC podane tylko tam, gdzie zostały sprawdzone (dokładna zgodność MP
 | Ref | Ilość | Część | Obudowa | LCSC |
 |---|---|---|---|---|
 | U1 | 1 | FT232HL | LQFP-48 | C51997 |
-| U2 | 1 | 93LC56BT-I/OT | SOT-23-6 | C190271 |
-| U3 | 1 | SN74CBTLV3257PWR | TSSOP-16 | – |
-| U4 | 1 | TLV75533PDBVR | SOT-23-5 | C404027 |
-| U5 | 1 | USBLC6-2SC6 | SOT-23-6 | – |
-| U6 | 1 | TLV7032DDFR | SOT-23-8 | – |
-| U7, U8 | 2 | TPD4E05U06 | USON-10 | – |
-| U9 | 1 | TCA9617ADGKR | VSSOP-8 | – |
-| U10 | 1 | PESD5V0S2BT (lub inna dwukanałowa ESD) | SOT-23 | – |
-| T1–T7 | 7 | SN74LXC1T45DBVR | SOT-23-6 | – |
+| U2 | 1 | TLV75533PDBVR | SOT-23-5 | C404027 |
+| U3 | 1 | USBLC6-2SC6 | SOT-23-6 | – |
+| U4 | 1 | 93LC56BT-I/OT | SOT-23-6 | C190271 |
+| U5 | 1 | SN74CBTLV3257PWR | TSSOP-16 | – |
+| U6–U12 | 7 | SN74LXC1T45DBVR | SOT-23-6 | – |
+| U13, U14 | 2 | TPD4E05U06DQAR | USON-10 | – |
+| IC1 | 1 | TCA9617ADGKR | VSSOP-8 | – |
+| IC2 | 1 | TLV7032DDFR | SOT-23-8 | – |
 | Q1 | 1 | AO3401A (P-MOSFET) | SOT-23 | – |
 | Q2, Q3 | 2 | 2N7002 | SOT-23 | – |
 | Y1 | 1 | Kwarc 12 MHz, CL 20 pF, ±10/±20 ppm (YXC X322512MSB4SI) | SMD3225-4P | C9002 |
-| C6, C7 | 2 | 30 pF C0G 50 V (FH 0402CG300J500NT) | 0402 | C1570 |
 | F1 | 1 | PTC 500 mA | 1206 | – |
-| F2 | 1 | PTC 200 mA | 0805/1206 | – |
+| F2 | 1 | PTC 200 mA | 1206 | – |
 | FB1 | 1 | Ferryt 600 Ω @100 MHz, ≥ 1 A | 0603 | – |
 | FB2, FB3 | 2 | Ferryt 600 Ω @100 MHz | 0603 | – |
-| D1 | 1 | LED czerwony 625 nm, XL-1608SURC-06 | 0603 | C965799 |
-| D2 | 1 | LED żółty 590 nm, XL-1608UYC-06 | 0603 | C965802 |
-| D3 | 1 | LED żółtozielony 575 nm, XL-1608SYGC-06 | 0603 | C965805 |
-| D4 | 1 | LED pomarańczowy 605 nm, XL-1608UOC-06 | 0603 | C965800 |
-| D10 | 1 | TVS standoff 6 V (SMF6.0A) | SOD-123F | – |
-| D11 | 1 | Schottky (BAT54WS / PMEG2010) | SOD-323 | – |
+| D1 | 1 | LED żółty 590 nm (ACT), XL-1608UYC-06 | 0603 | C965802 |
+| D2 | 1 | TVS jednokierunkowa, standoff 6 V (SMF6.0A) | SOD-123F (SMF) | – |
+| D3 | 1 | PESD5V0S2BT (lub inna dwukanałowa ESD) | SOT-23 | – |
+| D4 | 1 | Schottky BAT54WS | SOD-323 | – |
+| D5 | 1 | LED pomarańczowy 605 nm (I2C PWR), XL-1608UOC-06 | 0603 | C965800 |
+| D6 | 1 | LED czerwony 625 nm (PWR), XL-1608SURC-06 | 0603 | C965799 |
+| D7 | 1 | LED żółtozielony 575 nm (TARGET), XL-1608SYGC-06 | 0603 | C965805 |
 | J1 | 1 | Box header 2×3, 2.54 mm | THT | – |
 | J2 | 1 | Box header 2×5, 2.54 mm | THT | – |
-| J3 | 1 | USB-C 16-pin | SMD | – |
+| J3 | 1 | USB-C 16-pin (HRO TYPE-C-31-M-12) | SMD | – |
 | J4 | 1 | Box header 2×4, 2.54 mm | THT | – |
-| R4 | 1 | 12 kΩ 1 % | 0402 | – |
-| R9, R10 | 2 | 330 Ω | 0402 | – |
-| R20–R25, R60, R61 | 8 | 33 Ω | 0402 | – |
-| R26 | 1 | 220 Ω | 0402 | – |
-| R30 | 1 | 10 Ω | 0603 | – |
-| R43 | 1 | 5.1 kΩ 1 % | 0402 | – |
-| pozostałe R | – | 1 k, 2.2 k, 4.7 k, 5.1 k, 10 k, 100 k, 1 M (R47 DNP) | 0402 | – |
-| C | – | 100 nF ×~30, 1 µF ×2, 4.7 µF ×4 (+2 DNP), 10 µF ×2, 4.7 nF | 0402/0603/0805 | – |
+| R1, R2, R3, R14, R16, R17, R18, R19, R34, R43, R55, R56, R57 | 13 | 10 kΩ | 0603 | – |
+| R20–R26, R28, R29 | 9 | 4.7 kΩ | 0603 | – |
+| R27, R30, R33, R36, R37, R38, R39, R58 | 8 | 100 kΩ | 0603 | – |
+| R11, R12, R15, R31, R32, R40, R45, R50 | 8 | 1 kΩ | 0603 | – |
+| R44, R46, R47, R48, R49, R51, R52, R53 | 8 | 33 Ω | 0603 | – |
+| R9, R10 | 2 | 330 Ω | 0603 | – |
+| R54 | 1 | 220 Ω | 0603 | – |
+| R42 | 1 | 10 Ω | 0603 | – |
+| R4, R5 | 2 | 5.1 kΩ (CC) | 0603 | – |
+| R35 | 1 | 5.1 kΩ 1 % | 0603 | – |
+| R13 | 1 | 12 kΩ 1 % | 0603 | – |
+| R7 | 1 | 2.2 kΩ | 0603 | – |
+| R6 | 1 | 1 MΩ | 1206 | – |
+| R41 | 1 | 1 MΩ (DNP) | 0603 | – |
+| C2, C5, C7, C9, C11, C13–C19, C22, C23, C25, C26, C28–C41 | 30 | 100 nF | 0603 | – |
+| C1, C4 | 2 | 10 µF | 0603 | – |
+| C6, C8 | 2 | 4.7 µF | 0603 | – |
+| C10, C12 | 2 | 4.7 µF (DNP) | 0603 | – |
+| C24, C27 | 2 | 1 µF | 0603 | – |
+| C3 | 1 | 4.7 nF | 0603 | – |
+| C20, C21 | 2 | 30 pF C0G 50 V (FH 0402CG300J500NT) | 0402 | C1570 |
+
+Oznaczenia elementów odpowiadają schematowi (`pcb/`). Rezystory i kondensatory w obudowie 0603, z wyjątkiem C20/C21 (0402) i R6 (1206).
 
 ---
 
@@ -584,7 +599,7 @@ Numery LCSC podane tylko tam, gdzie zostały sprawdzone (dokładna zgodność MP
 - **Translatory:** przy złączach. Strona B jak najkrótsza do J1/J2, rezystory szeregowe przy translatorach.
 - **ESD:** diody bezpośrednio przy złączach, przed translatorami i buforem I2C (od strony złącza).
 - **J1/J2:** linie wspólne (`TGT_CLK`, `TGT_DIO`, `TGT_TDO`) prowadzić w topologii gwiazdy od translatora, możliwie krótkie odgałęzienia.
-- **I2C:** U9 przy J4. Q1, F2, D11 przy J4.
+- **I2C:** IC1 przy J4. Q1, F2, D4 przy J4.
 - **Masa:** jedna płaszczyzna, AGND FT232H łączyć z nią przelotkami bezpośrednio przy pinach.
 - **Sitodruk:** oznaczenia złączy, pin 1, skróty pinoutów, nazwy LED, numer rewizji.
 - **Pady testowe:** `3V3`, `3V3_FT`, `5V_USB`, `VREF`, `I2C_VCC`, RESET#, ACBUS8, ACBUS9, GND.
@@ -605,8 +620,8 @@ ftdi channel 0
 #                 value   direction
 ftdi layout_init  0x0110  0xcdfb
 ftdi layout_signal SWD_EN   -data 0x0100     ;# MODE_SWD -> mux na SWD
-ftdi layout_signal SWDIO_OE -data 0x0010     ;# DIR T2
-ftdi layout_signal nSRST    -oe   0x0060     ;# DIR T7 + T5, open-drain
+ftdi layout_signal SWDIO_OE -data 0x0010     ;# DIR U7
+ftdi layout_signal nSRST    -oe   0x0060     ;# DIR U12 + U10, open-drain
 ftdi layout_signal LED      -data 0x0800
 transport select swd
 adapter speed 4000
@@ -620,7 +635,7 @@ ftdi vid_pid 0x0403 0x6014
 ftdi device_desc "Uniprog"
 ftdi channel 0
 ftdi layout_init  0x0038  0xcdfb
-ftdi layout_signal nSRST -oe 0x0040          ;# tylko 10-pin (T5)
+ftdi layout_signal nSRST -oe 0x0040          ;# tylko 10-pin (U10)
 ftdi layout_signal LED   -data 0x0800
 transport select jtag
 adapter speed 6000
@@ -629,11 +644,11 @@ adapter speed 6000
 Wyliczenie `layout_init`:
 - **JTAG:** TMS=1 (0x08), DIO_DIR=1 (0x10), J1P3_DIR=1 (0x20), I2C_EN=0, czyli 0x0038.
 - **SWD:** DIO_DIR=1 (0x10), MODE_SWD=1 (0x0100), czyli 0x0110.
-- **Kierunek:** ADBUS0, 1, 3–7 wyjścia (0xFB); ACBUS0, 2, 3, 6, 7 wyjścia (0xCD), ACBUS1 wejście (brak kolizji z T6 w kierunku B→A), ACBUS4 i 5 wejścia.
+- **Kierunek:** ADBUS0, 1, 3–7 wyjścia (0xFB); ACBUS0, 2, 3, 6, 7 wyjścia (0xCD), ACBUS1 wejście (brak kolizji z U11 w kierunku B→A), ACBUS4 i 5 wejścia.
 
 **Sygnał `nSRST` z samą maską `-oe`:** w sterowniku `ftdi` (funkcja `ftdi_set_signal`) maska `-oe` różna od `-data` działa jak zewnętrzny pin OE: aktywacja resetu ustawia bity 0x0060 na 1 (DIR = H, translator ciągnie linię do 0), zwolnienie ustawia je na 0 (Hi-Z). Kierunek pinów FT232H się nie zmienia. Przy domyślnym `srst_open_drain` zwolnienie odpowiada stanowi `z`.
 
-**AUX (BOOT0) w SWD/JTAG:** konfiguracja z linią AUX ustawia ACBUS1 jako wyjście (kierunek 0xCFFB) i definiuje `ftdi layout_signal AUX -data 0x0200 -oe 0x0400`; `ftdi set_signal AUX 1` wystawia stan wysoki, `z` przełącza T6 na wejście.
+**AUX (BOOT0) w SWD/JTAG:** konfiguracja z linią AUX ustawia ACBUS1 jako wyjście (kierunek 0xCFFB) i definiuje `ftdi layout_signal AUX -data 0x0200 -oe 0x0400`; `ftdi set_signal AUX 1` wystawia stan wysoki, `z` przełącza U11 na wejście.
 
 ### 17.3 openFPGALoader (JTAG, 6- lub 10-pin)
 
@@ -726,7 +741,7 @@ Architektura i wymagania szczegółowe programu: [`konfigurator.md`](konfigurato
 8. **SWD:** płytka STM32 z obecnym pinoutem, OpenOCD `uniprog-swd.cfg`, odczyt IDCODE, reset, zapis flash.
 9. **JTAG:** FPGA (np. ECP5 / Artix-7), `openFPGALoader -c ft232 --detect`; LED ACT świeci w trakcie pracy.
 10. **SPI:** samodzielny W25Qxx, flashrom odczyt/zapis/weryfikacja.
-11. **I2C, zasilanie z programatora:** 24C02 w klipsie, `I2C_PWR_EN = 1`, napięcie na J4.8 ok. 3.0 V, LED D4, skan adresów, odczyt i zapis.
+11. **I2C, zasilanie z programatora:** 24C02 w klipsie, `I2C_PWR_EN = 1`, napięcie na J4.8 ok. 3.0 V, LED D5, skan adresów, odczyt i zapis.
 12. **I2C, zasilanie z targetu:** płytka zasilana 1.8 V i 3.3 V, `I2C_VCC_OK = 1`, program nie włącza Q1; odczyt/zapis; WP podciągnięty na płytce i wymuszony przez Q3.
 13. **Prędkość:** maksymalny stabilny zegar na kablu Tag-Connect przy 1.8 V.
 
@@ -748,6 +763,6 @@ Architektura i wymagania szczegółowe programu: [`konfigurator.md`](konfigurato
 1. Mapowanie kabla klipsa SOIC-8 na J4 `[HW]` (zależne od producenta kabla).
 2. Maksymalny stabilny zegar na kablu Tag-Connect przy 1.8 V `[HW]` (oczekiwane ok. 10–15 MHz JTAG, ok. 4–8 MHz SWD).
 3. Numery LCSC pozostałych części i dostępność u JLCPCB (przy kompletowaniu BOM).
-4. Przełączanie DIR T2 w trakcie fazy turnaround SWD przy najwyższych prędkościach `[HW]`.
+4. Przełączanie DIR U7 w trakcie fazy turnaround SWD przy najwyższych prędkościach `[HW]`.
 
 Rozstrzygnięte (źródła): numery pinów FT232H (DS_FT232H v1.81, rys. 3.1); mapowanie kabli Tag-Connect 1:1 (rysunki TC2030-IDC-NL, TC2050-IDC-NL); zachowanie LXC1T45 przy VCCB = 0 (DS SN74LXC1T45, VCC isolation i Ioff-float); `-oe` w OpenOCD (`src/jtag/drivers/ftdi.c`, `ftdi_set_signal`); drive-zero w pyftdi (`pyftdi/i2c.py`, `configure`); poziomy strony B i EN TCA9617A (DS TCA9617A tab. 5.5, rozdz. 6.1); stany pinów openFPGALoader (`src/cable.hpp`) i flashrom (`programmers/ft2232_spi.c`).
