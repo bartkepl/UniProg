@@ -1,0 +1,19 @@
+(version 1)
+# SFP-xSPI Bridge - custom design rules
+# Fabrication: JLCPCB 4-layer, stackup JLC04161H-7628, 1.6 mm, HASL,
+# lowest price tier: via hole >= 0.3 mm, no via-in-pad filling/capping.
+# Rationale and dimensions: doc/sfp-xspi-bridge-plan.md, section 5.3.
+# Later rules take precedence over earlier ones.
+
+# ---- JLCPCB lowest-price-tier limits ------------------------------------------
+(rule "JLC via hole min 0.3 mm (no extra cost)"
+  (condition "A.Type == 'Via'")
+  (constraint hole_size (min 0.3mm))
+  (constraint via_diameter (min 0.45mm)))
+
+(rule "JLC copper to edge"
+  (constraint edge_clearance (min 0.3mm)))
+
+(rule "JLC hole to hole"
+  (constraint hole_to_hole (min 0.25mm)))
+
