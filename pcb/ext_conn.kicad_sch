@@ -2379,6 +2379,12 @@
 		(uuid "02213f01-d9ae-4ff3-ad81-7b4187889e1f")
 	)
 	(junction
+		(at 64.77 54.61)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "38fb0722-df32-4e22-979f-3001f6ecf2a4")
+	)
+	(junction
 		(at 147.32 49.53)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2395,12 +2401,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "c4d96954-a2f0-4154-94e9-d35896d2acc3")
-	)
-	(junction
-		(at 64.77 54.61)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "c6429f66-7f46-4339-be66-4985109f5c4e")
 	)
 	(junction
 		(at 218.44 39.37)
@@ -2596,7 +2596,7 @@
 	)
 	(wire
 		(pts
-			(xy 64.77 55.88) (xy 64.77 54.61)
+			(xy 64.77 57.15) (xy 64.77 54.61)
 		)
 		(stroke
 			(width 0)
@@ -3846,7 +3846,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 64.77 55.88 0)
+		(at 64.77 57.15 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3857,7 +3857,7 @@
 		(fields_autoplaced yes)
 		(uuid "4c78f00e-b5da-450e-b8a5-d65d32b6383e")
 		(property "Reference" "#PWR02"
-			(at 64.77 62.23 0)
+			(at 64.77 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3868,7 +3868,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 64.77 60.96 0)
+			(at 64.77 62.23 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3878,7 +3878,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 64.77 55.88 0)
+			(at 64.77 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3889,7 +3889,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 64.77 55.88 0)
+			(at 64.77 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3900,7 +3900,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 64.77 55.88 0)
+			(at 64.77 57.15 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
