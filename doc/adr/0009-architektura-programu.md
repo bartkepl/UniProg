@@ -1,6 +1,6 @@
 # 0009. Architektura programu: rdzeń bez Qt, wątek urządzenia, model zadań
 
-**Stan:** proponowana · **Data:** 2026-10-12
+**Stan:** przyjęta · **Data:** 2026-10-12
 **Dotyczy:** app
 
 ## Kontekst

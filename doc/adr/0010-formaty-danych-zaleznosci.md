@@ -1,6 +1,6 @@
 # 0010. Formaty danych (TOML) i lista zależności programu
 
-**Stan:** proponowana · **Data:** 2026-10-12
+**Stan:** przyjęta · **Data:** 2026-10-12
 **Dotyczy:** app
 
 ## Kontekst

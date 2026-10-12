@@ -1,6 +1,6 @@
 # 0012. openFPGALoader: statyczny build w CI i definicja kabla `uniprog`
 
-**Stan:** proponowana · **Data:** 2026-10-12
+**Stan:** przyjęta · **Data:** 2026-10-12
 **Dotyczy:** app
 
 ## Kontekst

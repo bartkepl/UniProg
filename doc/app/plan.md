@@ -24,9 +24,9 @@ Etapy M1–M3 można realizować w trakcie projektowania i produkcji PCB. M4 mo�
 | Zadanie | Wykonuje | Uwagi |
 |---|---|---|
 | kod programu, testy, symulatory, atrapy narzędzi | autor | etapami M0–M6, commit + push po każdym etapie |
-| dokumentacja `doc/app/`, ADR-y, aktualizacja specyfikacji przy zmianach | autor | |
+| dokumentacja `doc/app/`, aktualizacja specyfikacji przy zmianach | autor | |
+| decyzje projektowe programu i ich zapis w ADR (kontekst, warianty, uzasadnienie) | autor | decyzje zapisywane w ADR w dowolnym momencie |
 | CI (GitHub Actions), skrypty budowania, `vpk pack` | autor | |
-| akceptacja planu i ADR 0009–0013 | autor | przed M1 (M0 to wyłącznie szkielet) |
 | przegląd interfejsu po M1 i M2 (zrzuty ekranu / uruchomienie `--sim`) | autor | uwagi do ergonomii przed M3 |
 | włączenie GitHub Actions dla repozytorium prywatnego, kontrola zużycia minut | autor | ustawienia konta GitHub |
 | token GitHub (fine-grained, odczyt `bartkepl/UniProg`) do aktualizacji w okresie prywatnym | autor | wpisywany w programie, nie trafia do repozytorium |

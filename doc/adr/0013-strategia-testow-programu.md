@@ -1,6 +1,6 @@
 # 0013. Strategia testów programu: symulator programatora, atrapy narzędzi, testy sprzętowe z protokołem
 
-**Stan:** proponowana · **Data:** 2026-10-12
+**Stan:** przyjęta · **Data:** 2026-10-12
 **Dotyczy:** app
 
 ## Kontekst

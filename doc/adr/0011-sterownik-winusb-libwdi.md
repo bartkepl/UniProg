@@ -1,6 +1,6 @@
 # 0011. Sterownik USB: WinUSB instalowany przez libwdi
 
-**Stan:** proponowana · **Data:** 2026-10-12
+**Stan:** przyjęta · **Data:** 2026-10-12
 **Dotyczy:** app
 
 ## Kontekst
