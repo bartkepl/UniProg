@@ -20,7 +20,7 @@ Projekt open-hardware, tworzony hobbystycznie.
 | Poziomy logiczne | 1.1–5.5 V, translatory SN74LXC1T45 zasilane z VREF targetu; VREF **nie** zasila targetu |
 | Port I2C | bufor TCA9617A, 0.8–3.3 V; zasilanie pamięci z targetu albo z programatora (klucz sterowany programowo) |
 | Obsługa | program konfiguracyjny; płytka bez przełączników i zworek |
-| PCB | 4 warstwy, JLCPCB JLC04161H-7628, montaż JLCPCB |
+| PCB | 4 warstwy, JLCPCB JLC04161H-7628, montaż ręczny |
 | Poza zakresem | UART, SWO, zasilanie targetu przez Tag-Connect, I2C 5 V |
 | Oprogramowanie | OpenOCD (`ftdi`), openFPGALoader (`ft232`), flashrom (`ft2232_spi`, v1.x), pyftdi (I2C) |
 | Narzędzia | KiCad 10 (schemat, PCB), MkDocs (dokumentacja) |

@@ -36,7 +36,7 @@ Wykonywane na zmontowanej płytce; wynik zapisywany w logu programu i w `doc/app
 | TS-02 | zapis i weryfikacja EEPROM FT232H, ponowna enumeracja z opisem `Uniprog` | WF-04 |
 | TS-03 | test płytki: LED ACT, linie sterujące (pomiar na stronie A), komparatory (zasilacz na VREF i J4.8) | WF-06, spec. rozdz. 18 pkt 3–4 |
 | TS-04 | stan domyślny po starcie, po każdej operacji, po przerwaniu i po odłączeniu USB | WN-04 |
-| TS-05 | STM32 SWD na TC2030 i TC2050: identyfikacja, zapis, weryfikacja, kasowanie, odczyt, reset | WF-20, WF-21 |
+| TS-05 | STM32 SWD na TC2030 i TC2050: identyfikacja, zapis, weryfikacja, kasowanie, odczyt, reset, zdjęcie RDP (poziom 1 → 0), odczyt i zapis option bytes | WF-20, WF-21, WF-23 |
 | TS-06 | FPGA: GW1N-9 na TC2050 (SRAM, flash) i układ innego producenta | WF-30 |
 | TS-07 | SPI NOR (W25Qxx) silnikiem wbudowanym; reset hosta (flashrom od v1.x) | WF-40, WF-42 |
 | TS-08 | I2C 24C02 w klipsie (zasilanie z programatora) i 24C256 w układzie (zasilanie z płytki 1.8 V i 3.3 V); blokada BL-3 | WF-50–WF-52 |

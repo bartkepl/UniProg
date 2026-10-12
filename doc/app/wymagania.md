@@ -39,7 +39,7 @@ Każde wymaganie v1 ma kryterium akceptacji; testy z [testy.md](testy.md) odwoł
 | WF-20 | ARM SWD/JTAG przez OpenOCD: zapis (+ weryfikacja), weryfikacja, kasowanie, odczyt flash do pliku, reset, odczyt identyfikatora. | v1 | Na płytce STM32 z pinoutem ST-LINK operacje kończą się sukcesem; log zawiera wyjście OpenOCD. |
 | WF-21 | Formaty plików ARM: ELF, HEX, BIN (z adresem bazowym). | v1 | BIN bez adresu jest odrzucany z komunikatem. |
 | WF-22 | BOOT0 przez AUX na złączu 10-pin (wymuszenie stanu na czas operacji). | v1.x | Opcja w profilu STM32 przy TC2050. |
-| WF-23 | Zdejmowanie zabezpieczenia odczytu (RDP) i edycja option bytes STM32. | później | – |
+| WF-23 | Zdejmowanie zabezpieczenia odczytu (RDP poziom 1 → 0) oraz odczyt i zapis option bytes STM32 poleceniami sterownika rodziny w OpenOCD. | v1 | Przed zdjęciem RDP potwierdzenie z ostrzeżeniem o skasowaniu całego flash; RDP poziomu 2 rozpoznany i zgłoszony jako nieodwracalny; zapis option bytes poprzedzony odczytem i porównaniem. |
 | WF-30 | FPGA przez openFPGALoader: wykrycie układu, ładowanie SRAM, zapis flash konfiguracyjnego, weryfikacja. | v1 | Na GW1N-9 (TC2050) i jednym układzie innego producenta. |
 | WF-31 | Gowin z JTAG użytym jako GPIO: JTAGSEL_N utrzymywany przez kabel `uniprog` (ADR 0012). | v1.x | Zależne od builda openFPGALoadera z CI. |
 | WF-40 | SPI NOR wbudowane: JEDEC ID, rozmiar z SFDP, odczyt, kasowanie (sektor/całość), zapis, weryfikacja, zdjęcie ochrony bloków. | v1 | Na W25Qxx: zapis i weryfikacja pliku 1 MiB. |

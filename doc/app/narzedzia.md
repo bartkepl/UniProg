@@ -58,6 +58,8 @@ Wywołanie: `openocd -f {adapter.cfg} -f {target_cfg} -c "{polecenia}"`, `target
 | kasowanie | z profilu, domyślnie `init; reset halt; flash erase_sector 0 0 last; reset run; shutdown`; STM32: `init; reset halt; {rodzina} mass_erase 0; reset run; shutdown` |
 | odczyt | `init; reset halt; flash read_bank 0 {plik}; reset run; shutdown` |
 | reset | `init; reset run; shutdown` |
+| zdjęcie RDP (STM32) | `init; reset halt; {rodzina} unlock 0; reset halt; shutdown` — kasuje cały flash; po operacji wymagane odłączenie zasilania targetu (power cycle) |
+| option bytes (STM32) | odczyt i zapis poleceniami sterownika rodziny (`options_read` / `options_write` w `stm32f1x`, `stm32f2x`; `option_read` / `option_write` w `stm32l4x`, `stm32h7x`); profil rodziny określa sterownik, polecenia i mapę pól |
 
 Adres jest wymagany dla plików BIN (WF-21); dla ELF i HEX pomijany.
 

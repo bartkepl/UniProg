@@ -245,7 +245,7 @@ Obudowa FT232HL (LQFP-48). Numery pinów według DS_FT232H v1.81, rys. 3.1 i tab
 | REF | 5 | 12 kΩ 1 % do AGND (R13) | DS tab. 3.2 |
 | XCSI (OSCI) | 1 | kwarc 12 MHz Y1 + C20 do GND | |
 | XCSO (OSCO) | 2 | kwarc 12 MHz Y1 + C21 do GND | |
-| RESET# | 34 | 10 kΩ do `3V3_FT` (R14) + pad testowy | |
+| RESET# | 34 | 10 kΩ do `3V3_FT` (R14) | |
 | TEST | 42 | `GND` bezpośrednio | |
 
 **Kwarc:** YXC X322512MSB4SI (LCSC C9002): 12 MHz, fundamentalny, równoległy, SMD 3225-4P, CL = 20 pF, tolerancja ±10 ppm, stabilność ±20 ppm (łącznie ±30 ppm, wymaganie DS tab. 6.1), ESR ≤ 80 Ω. Pojemności C20 = C21 = 2·(CL − Cstray); dla CL = 20 pF i Cstray ≈ 5 pF wychodzi 30 pF: FH 0402CG300J500NT (C0G, LCSC C1570). Kwarc o CL = 20 pF jest mniej czuły na niepewność pojemności pasożytniczej niż wariant 12 pF, co pozwala zmieścić się w ±30 ppm. Piny 2 i 4 obudowy 3225-4P do GND.
@@ -282,7 +282,7 @@ Tabela obejmuje wszystkie elementy dołączone do pinów ADBUS/ACBUS. Mapa bitó
 | ACBUS5 | 29 | `I2C_VCC_OK` | in | R50 1 kΩ ← `I2C_VCC_CMP` (wyjście IC2B, rozdz. 10) | – (sterowany przez komparator) |
 | ACBUS6 | 30 | `I2C_PWR_EN` | out | bramka Q2 (klucz `I2C_VCC`, rozdz. 4.3) | R25 4.7 kΩ do GND |
 | ACBUS7 | 31 | `I2C_WP_LO` | out | bramka Q3 (wymuszenie WP = 0, rozdz. 9) | R26 4.7 kΩ do GND |
-| ACBUS8, ACBUS9 | 32, 33 | NC | – | opcjonalne pady testowe (poza MPSSE, tylko CBUS bit-bang) | – |
+| ACBUS8, ACBUS9 | 32, 33 | NC | – | nieużywane (poza MPSSE, tylko CBUS bit-bang) | – |
 
 **Szyna rezystorów podciągających:** wszystkie pull-upy linii GPIO są podłączone do `3V3` (wyjście LDO U2), ponieważ ustalają stan wejść układów zasilanych z `3V3` (mux, translatory, TCA9617A). Do `3V3_FT` podłączone są wyłącznie RESET# (R14) i EEPROM z pull-upem R17 (rozdz. 5.2, 6). Uzasadnienie podziału szyn: ADR 0001. Wartości rezystorów podciągających wynikają z wewnętrznych pull-upów FT232H (rozdz. 13).
 
@@ -533,7 +533,7 @@ Rezystory z tabeli poniżej są tymi samymi elementami co w kolumnie „Rezystor
 
 ## 15. BOM
 
-Numery LCSC podane tylko tam, gdzie zostały sprawdzone (dokładna zgodność MPN). Pozostałe uzupełniane przy kompletowaniu BOM pod montaż JLCPCB.
+Montaż ręczny. Numery LCSC mają charakter informacyjny (podane tam, gdzie sprawdzono zgodność MPN); dobór dostawców i zakup części odbywa się w ramach zamówienia zbiorczego (projekt Big Order 2026).
 
 | Ref | Ilość | Część | Obudowa | LCSC |
 |---|---|---|---|---|
@@ -592,18 +592,18 @@ Oznaczenia elementów odpowiadają schematowi (`pcb/`). Rezystory i kondensatory
 
 ## 16. Wytyczne PCB
 
-- **Stackup:** 4 warstwy, JLCPCB JLC04161H-7628 (1.6 mm): L1 sygnały, L2 GND (ciągła), L3 zasilanie (`3V3`, `5V_USB`, `3V3_FT`), L4 sygnały.
-- **Wymiary:** z zapasem na rozmieszczenie wszystkich elementów; elementy SMD po jednej stronie (montaż JLCPCB jednostronny), złącza THT. 4 otwory montażowe M3.
-- **USB:** para DP/DM o impedancji 90 Ω różnicowo na L1 nad L2; szerokość i odstęp z kalkulatora impedancji JLCPCB dla JLC04161H-7628. Jak najkrótsza, bez przelotek. USBLC6 przy złączu, prowadzenie przelotowe przez pady: D+ wchodzi na pin 1 i wychodzi z pinu 6 (I/O1), D− wchodzi na pin 3 i wychodzi z pinu 4 (I/O2) — bez odgałęzień do diod.
-- **Kwarc:** tuż przy XCSI/XCSO, masa pod spodem bez innych ścieżek.
-- **Odsprzęganie:** 100 nF przy każdym pinie zasilania FT232H. VCCA i VCORE mają własne kondensatory przy pinach. Ferryty FB2/FB3 i kondensatory VPHY/VPLL przy układzie.
-- **Translatory:** przy złączach. Strona B jak najkrótsza do J1/J2, rezystory szeregowe przy translatorach.
+- **Stackup:** 4 warstwy, JLCPCB JLC04161H-7628 (1.6 mm): L1 sygnały, L2 GND (ciągła), L3 zasilanie (płaszczyzna `3V3`, ścieżki `3V3_FT` i `VREF_IN`), L4 sygnały z polem GND. `5V_USB` na warstwach zewnętrznych, aby nie dzielić płaszczyzny `3V3` pod FT232H.
+- **Wymiary:** z zapasem na rozmieszczenie wszystkich elementów; elementy SMD po jednej stronie (montaż ręczny), złącza THT. Otwory montażowe: do ustalenia (zależne od obudowy, rozdz. 20). Front gniazda USB-C wysunięty ok. 1 mm poza krawędź płytki pod ściankę obudowy.
+- **USB:** para DP/DM o impedancji 90 Ω różnicowo na L1 nad L2; szerokość 0.30 mm, odstęp 0.20 mm (ok. 90 Ω z obliczenia polowego 2D dla JLC04161H-7628: prepreg 7628 0.2104 mm, εr 4.4, miedź 35 µm, maska 15 µm), klasa netów `USB`. Jak najkrótsza, bez przelotek. USBLC6 przy złączu, prowadzenie przelotowe przez pady: D+ wchodzi na pin 1 i wychodzi z pinu 6 (I/O1), D− wchodzi na pin 3 i wychodzi z pinu 4 (I/O2) — bez odgałęzień do diod.
+- **Kwarc:** jak najbliżej XCSI/XCSO, masa pod spodem bez innych ścieżek. Rev A: ok. 5 mm od pinów (ścieżki 6.9/7.8 mm) ze względu na prowadzenie pozostałych ścieżek.
+- **Odsprzęganie:** 100 nF przy każdym pinie zasilania FT232H. VCCA i VCORE mają własne kondensatory przy pinach. Ferryty FB2/FB3 i kondensatory VPHY/VPLL przy układzie. Rev A: kondensatory VPLL, VPHY, VCCD i VREGIN 3.5–5 mm od pinów ze względu na prowadzenie ścieżek; ocena przy uruchomieniu (rozdz. 18).
+- **Translatory:** przy złączach (rev A: U6 `TCK` i U9 `TDI` przy FT232H ze względu na prowadzenie ścieżek). Strona B jak najkrótsza do J1/J2, rezystory szeregowe przy translatorach.
 - **ESD:** diody bezpośrednio przy złączach, przed translatorami i buforem I2C (od strony złącza).
 - **J1/J2:** linie wspólne (`TGT_CLK`, `TGT_DIO`, `TGT_TDO`) prowadzić w topologii gwiazdy od translatora, możliwie krótkie odgałęzienia.
 - **I2C:** IC1 przy J4. Q1, F2, D4 przy J4.
 - **Masa:** jedna płaszczyzna, AGND FT232H łączyć z nią przelotkami bezpośrednio przy pinach.
 - **Sitodruk:** oznaczenia złączy, pin 1, skróty pinoutów, nazwy LED, numer rewizji.
-- **Pady testowe:** `3V3`, `3V3_FT`, `5V_USB`, `VREF`, `I2C_VCC`, RESET#, ACBUS8, ACBUS9, GND.
+- **Pady testowe:** brak (rev A: pojedynczy egzemplarz montowany ręcznie); pomiary na wyprowadzeniach kondensatorów odsprzęgających i złączy.
 
 ---
 
@@ -765,7 +765,8 @@ Dokumentacja programu (wymagania, architektura, obsługa programatora, plan): [`
 
 1. Mapowanie kabla klipsa SOIC-8 na J4 `[HW]` (zależne od producenta kabla).
 2. Maksymalny stabilny zegar na kablu Tag-Connect przy 1.8 V `[HW]` (oczekiwane ok. 10–15 MHz JTAG, ok. 4–8 MHz SWD).
-3. Numery LCSC pozostałych części i dostępność u JLCPCB (przy kompletowaniu BOM).
+3. Dobór dostawców i zakup części (zamówienie zbiorcze Big Order 2026).
 4. Przełączanie DIR U7 w trakcie fazy turnaround SWD przy najwyższych prędkościach `[HW]`.
+5. Otwory montażowe (liczba, rozmiar, położenie) — zależne od obudowy.
 
 Rozstrzygnięte (źródła): numery pinów FT232H (DS_FT232H v1.81, rys. 3.1); mapowanie kabli Tag-Connect 1:1 (rysunki TC2030-IDC-NL, TC2050-IDC-NL); zachowanie LXC1T45 przy VCCB = 0 (DS SN74LXC1T45, VCC isolation i Ioff-float); `-oe` w OpenOCD (`src/jtag/drivers/ftdi.c`, `ftdi_set_signal`); drive-zero w pyftdi (`pyftdi/i2c.py`, `configure`); poziomy strony B i EN TCA9617A (DS TCA9617A tab. 5.5, rozdz. 6.1); stany pinów openFPGALoader (`src/cable.hpp`) i flashrom (`programmers/ft2232_spi.c`).
