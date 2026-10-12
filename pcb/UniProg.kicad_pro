@@ -263,7 +263,16 @@
     "equivalence_files": []
   },
   "erc": {
-    "erc_exclusions": [],
+    "erc_exclusions": [
+      [
+        "pin_not_driven|1016000|1028700|a59cdf03-85a0-4b1f-ab37-0934c650729a|00000000-0000-0000-0000-000000000000|/01610d6a-8b2b-436d-a0da-419b886f792d/a329bd94-1a7d-42c9-adfd-ad863f80763c|/01610d6a-8b2b-436d-a0da-419b886f792d/a329bd94-1a7d-42c9-adfd-ad863f80763c|",
+        ""
+      ],
+      [
+        "pin_not_driven|1016000|1054100|b6b46c19-48d7-48e9-9b6b-5282117ba47a|00000000-0000-0000-0000-000000000000|/01610d6a-8b2b-436d-a0da-419b886f792d/a329bd94-1a7d-42c9-adfd-ad863f80763c|/01610d6a-8b2b-436d-a0da-419b886f792d/a329bd94-1a7d-42c9-adfd-ad863f80763c|",
+        ""
+      ]
+    ],
     "meta": {
       "version": 0
     },
@@ -520,8 +529,8 @@
     "meta": {
       "version": 5
     },
-    "net_colors": null,
-    "netclass_assignments": null,
+    "net_colors": {},
+    "netclass_assignments": {},
     "netclass_patterns": []
   },
   "pcbnew": {
@@ -707,7 +716,7 @@
         "uuid": "01610d6a-8b2b-436d-a0da-419b886f792d"
       }
     ],
-    "used_designators": "#PWR1-87,D1-7,C1-41,F1-2,FB1-3,IC1-2,J1-4,Q1-3,#FLG1-7,R1-15,R17-44,R46-49,R51-58,U1-14,Y1",
+    "used_designators": "#FLG1-7,#PWR1-87,C1-41,D1-8,F1-2,FB1-3,IC1-2,J1-4,Q1-3,R1-15,R17-44,R46-49,R51-58,U1-14,Y1",
     "variants": []
   },
   "sheets": [
