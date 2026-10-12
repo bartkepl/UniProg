@@ -47,11 +47,11 @@ mkdocs.yml  — konfiguracja serwisu dokumentacji
 
 | Część | Stan |
 |---|---|
-| Specyfikacja | gotowa do rysowania schematu; piny i parametry potwierdzone w datasheetach, decyzje w ADR 0001–0006 |
-| Schemat | nierozpoczęty |
+| Specyfikacja | zgodna ze schematem (oznaczenia, BOM); piny i parametry potwierdzone w datasheetach, decyzje w ADR 0001–0007 |
+| Schemat | gotowy, netlista sprawdzona ze specyfikacją pin po pinie, ERC bez błędów |
 | PCB | nierozpoczęte |
 | Konfiguracje i skrypty | wzorce w specyfikacji (rozdz. 17), do weryfikacji na sprzęcie |
-| Program konfiguracyjny | projekt: [`doc/konfigurator.md`](doc/konfigurator.md); realizacja po przeglądzie schematu, równolegle z PCB |
+| Program konfiguracyjny | projekt: [`doc/konfigurator.md`](doc/konfigurator.md); realizacja równolegle z PCB |
 
 Otwarte punkty: rozdział 20 specyfikacji.
 
