@@ -57,7 +57,9 @@ Częstotliwość: 100 kHz (domyślnie), 400 kHz (opcja); 1 MHz tylko po weryfika
 | adres 4-bajtowy | dla > 16 MiB: komendy 4-bajtowe z SFDP (`0x13`, `0x12`, `0x21`, `0xDC`) lub `0xB7`/`0xE9` |
 | weryfikacja | odczyt i porównanie (jak I2C) |
 
-Zapis pliku: kasowanie tylko obszarów różniących się od pliku (porównanie z odczytem) — opcja „szybki zapis”; domyślnie kasowanie całego obszaru pliku.
+Zapis pliku: kasowanie bloków obejmujących obszar pliku (największe wyrównane typy kasowania z SFDP), zapis stronami z pominięciem stron 0xFF, weryfikacja (opcja). Zapis i kasowanie przy włączonych bitach BP kończą się komunikatem z zaleceniem „Zdejmij ochronę”. Opcja „szybki zapis” (kasowanie tylko obszarów różniących się od pliku) — v1.x.
+
+Plik HEX jest zapisywany od adresu z pliku; plik BIN od adresu 0.
 
 Częstotliwość SCK z presetu, domyślnie 6 MHz; maksymalna zależna od pomiaru na sprzęcie (otwarty punkt 2 specyfikacji).
 
@@ -66,4 +68,14 @@ Częstotliwość SCK z presetu, domyślnie 6 MHz; maksymalna zależna od pomiaru
 - widok 16 B na wiersz, adres, hex, ASCII; tylko odczyt,
 - porównanie z plikiem: różnice podświetlone, licznik różnic, „następna/poprzednia różnica”,
 - dane z ostatniego odczytu trzymane w pamięci; zapis do pliku BIN lub Intel HEX,
-- model danych niezależny od widżetu (`gui/widgets/hex_view.py` korzysta z `bytes` i listy zakresów różnic z `memories/compare.py`).
+- model danych niezależny od widżetu (`gui/widgets/hex_view.py` korzysta z `bytes` i listy zakresów różnic z `memories/compare.py`); widżet rysuje tylko widoczne wiersze,
+- porównanie obejmuje obszar pliku (od adresu bazowego pliku HEX lub od 0 dla BIN).
+
+## 4. Opcje w presecie
+
+| Klucz `[options]` | Znaczenie |
+|---|---|
+| `i2c_address` | adres pamięci 0x50–0x57 |
+| `allow_power` | zasilanie pamięci z programatora przy braku napięcia na J4.8 (BL-5) |
+| `host_reset` | SPI na TC2050: host w resecie (WF-42) |
+| `speed_khz`, `verify` | prędkość magistrali, weryfikacja po zapisie |

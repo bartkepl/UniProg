@@ -53,6 +53,7 @@ class DeviceService:
         self._thread: threading.Thread | None = None
         self._board: Board | None = None
         self._session: Session | None = None
+        self._bus_session: Session | None = None
         self._last_lines: int | None = None
         self._last_scan = 0.0
         self.devices: list[DeviceInfo] = []
@@ -247,7 +248,13 @@ class DeviceService:
                 self._close_session()
                 released = True
                 self._set_state(DeviceState.RELEASED)
+            elif job.bus:
+                self._close_session()
+                released = True
+                self._open_bus(job, ctx)
+                self._set_state(DeviceState.BUSY_INTERNAL)
             else:
+                ctx.control = self._session.control
                 self._set_state(DeviceState.BUSY_INTERNAL)
             run_steps(job, ctx)
             ok = True
@@ -265,6 +272,7 @@ class DeviceService:
             log.exception("Job failed")
             message = f"Błąd wewnętrzny: {exc}"
         finally:
+            self._close_bus()
             self._finish_job(released)
             shutil.rmtree(workdir, ignore_errors=True)
         duration = time.monotonic() - start
@@ -284,6 +292,30 @@ class DeviceService:
             )
         self.busy = False
         self._emit(JobFinished(job.title, ok, cancelled, message, duration))
+
+    def _open_bus(self, job: Job, ctx: JobContext) -> None:
+        """MPSSE allows one mode at a time: the bus session replaces the GPIO session."""
+        assert self._board is not None
+        if job.bus == "i2c":
+            session, i2c = self._board.open_i2c(job.bus_hz)
+            ctx.i2c = i2c
+        else:
+            session, spi = self._board.open_spi(job.bus_hz)
+            ctx.spi = spi
+        self._bus_session = session
+        ctx.control = session.control
+        session.control.write(pins.DEFAULT, pins.CONTROL_OUT)
+
+    def _close_bus(self) -> None:
+        session = self._bus_session
+        self._bus_session = None
+        if session is None:
+            return
+        try:
+            session.control.write(pins.DEFAULT, pins.CONTROL_OUT)
+            session.close()
+        except DeviceError as exc:
+            log.warning("Bus session close failed: %s", exc.message)
 
     def _finish_job(self, released: bool) -> None:
         """Return to the idle state with the default GPIO state (WN-04)."""

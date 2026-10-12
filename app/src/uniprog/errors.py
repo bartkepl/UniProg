@@ -45,3 +45,7 @@ class CancelledError(UniprogError):
 
     def __init__(self) -> None:
         super().__init__("Operacja przerwana przez użytkownika.")
+
+
+class NackError(UniprogError):
+    """I2C device did not acknowledge (absent, busy or wrong address)."""

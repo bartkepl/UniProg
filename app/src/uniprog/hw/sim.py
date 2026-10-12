@@ -2,17 +2,25 @@
 
 Used by tests and by the demonstration mode (``--sim``). The input lines ``VREF_OK``
 and ``I2C_VCC_OK`` are set from outside; every GPIO write is recorded so tests can
-check the order of mode transitions (doc/app/sprzet.md, chapter 3).
+check the order of mode transitions (doc/app/sprzet.md, chapter 3). The memory
+models answer only when the control lines route the bus to them, like the real
+board (mux, I2C buffer, memory supply).
 """
 
 import threading
 from dataclasses import dataclass, field
 
-from uniprog.errors import DeviceError
+from uniprog.errors import DeviceError, NackError
 from uniprog.hw import pins
 from uniprog.hw.board import DeviceInfo
+from uniprog.hw.sim_memories import Sim24Cxx, SimSpiNor
 
 SIM_SERIAL = "UP000000"
+
+I2C_SESSION_MASK = 0xFFF8
+"""Control lines available in an I2C session (ADBUS0-2 belong to the bus)."""
+SPI_SESSION_MASK = 0xFFF0
+"""Control lines available in an SPI session (ADBUS0-3 belong to the bus)."""
 
 
 @dataclass
@@ -27,26 +35,26 @@ class SimLines:
 
 
 class SimControlPort:
-    def __init__(self, board: "SimBoard") -> None:
+    def __init__(self, board: "SimBoard", mask: int = 0xFFFF) -> None:
         self._board = board
+        self._mask = mask
 
     def read(self) -> int:
         self._board.check_alive()
-        lines = self._board.lines
-        inputs_mask = pins.VREF_OK | pins.I2C_VCC_OK
-        return (lines.value & ~inputs_mask) | (lines.inputs & inputs_mask)
+        return self._board.read_lines() & self._mask
 
     def write(self, value: int, mask: int) -> None:
         self._board.check_alive()
+        mask &= self._mask
         lines = self._board.lines
         lines.value = (lines.value & ~mask) | (value & mask)
         lines.history.append((value & mask, mask))
 
 
 class SimSession:
-    def __init__(self, board: "SimBoard") -> None:
+    def __init__(self, board: "SimBoard", mask: int = 0xFFFF) -> None:
         self._board = board
-        self.control = SimControlPort(board)
+        self.control = SimControlPort(board, mask)
         self.closed = False
 
     def close(self) -> None:
@@ -55,21 +63,82 @@ class SimSession:
             self._board.session_closed()
 
 
+class SimI2cBus:
+    def __init__(self, board: "SimBoard") -> None:
+        self._board = board
+
+    def _device(self, address: int) -> Sim24Cxx | None:
+        self._board.check_alive()
+        if not self._board.i2c_routed():
+            return None
+        return next((d for d in self._board.i2c_devices if d.handles(address)), None)
+
+    def probe(self, address: int) -> bool:
+        device = self._device(address)
+        return device is not None and not device.busy()
+
+    def write(self, address: int, data: bytes) -> None:
+        device = self._device(address)
+        wp_low = bool(self._board.lines.value & pins.I2C_WP_LO)
+        if device is None or not device.write(address, data, wp_low):
+            raise NackError(f"Brak potwierdzenia (NACK) od adresu 0x{address:02X}.")
+
+    def write_read(self, address: int, data: bytes, length: int) -> bytes:
+        self.write(address, data)
+        device = self._device(address)
+        assert device is not None
+        return device.read(length)
+
+
+class SimSpiBus:
+    def __init__(self, board: "SimBoard") -> None:
+        self._board = board
+        self.frequency = 6e6
+
+    def exchange(self, out: bytes, read_length: int = 0) -> bytes:
+        self._board.check_alive()
+        device = self._board.spi_device
+        if device is None or not self._board.spi_routed():
+            return b"\xff" * read_length
+        return device.exchange(bytes(out), read_length)
+
+    def set_frequency(self, hz: float) -> float:
+        self.frequency = hz
+        return hz
+
+
 class SimBoard:
     def __init__(self, serial: str = SIM_SERIAL) -> None:
         self.serial = serial
         self.lines = SimLines(value=pins.resistor_default())
         self.lost = False
+        self.i2c_devices: list[Sim24Cxx] = []
+        self.spi_device: SimSpiNor | None = None
+        self.i2c_short = False
+        """Fault injection: J4.8 shorted, the programmer supply does not rise (BL-4)."""
         self._lock = threading.Lock()
         self._open_sessions = 0
 
-    def open_gpio(self) -> SimSession:
+    # --- sessions ---------------------------------------------------------------
+
+    def _open(self, mask: int) -> SimSession:
         self.check_alive()
         with self._lock:
             if self._open_sessions:
                 raise DeviceError("Programator jest już otwarty.", self.serial)
             self._open_sessions += 1
-        return SimSession(self)
+        return SimSession(self, mask)
+
+    def open_gpio(self) -> SimSession:
+        return self._open(0xFFFF)
+
+    def open_i2c(self, frequency_hz: float) -> tuple[SimSession, SimI2cBus]:
+        return self._open(I2C_SESSION_MASK), SimI2cBus(self)
+
+    def open_spi(self, frequency_hz: float) -> tuple[SimSession, SimSpiBus]:
+        bus = SimSpiBus(self)
+        bus.set_frequency(frequency_hz)
+        return self._open(SPI_SESSION_MASK), bus
 
     def session_closed(self) -> None:
         with self._lock:
@@ -85,19 +154,40 @@ class SimBoard:
         if self.lost:
             raise DeviceError("Utracono połączenie z programatorem.", self.serial)
 
+    # --- lines ------------------------------------------------------------------
+
     def set_input(self, mask: int, present: bool) -> None:
         if present:
             self.lines.inputs |= mask
         else:
             self.lines.inputs &= ~mask
 
+    def read_lines(self) -> int:
+        inputs = self.lines.inputs
+        if self.lines.value & pins.I2C_PWR_EN and not self.i2c_short:
+            inputs |= pins.I2C_VCC_OK  # programmer supplies the memory (Q1)
+        mask = pins.VREF_OK | pins.I2C_VCC_OK
+        return (self.lines.value & ~mask) | (inputs & mask)
+
+    def i2c_routed(self) -> bool:
+        lines = self.read_lines()
+        needed = pins.MODE_SWD | pins.I2C_EN | pins.I2C_VCC_OK
+        return lines & needed == needed
+
+    def spi_routed(self) -> bool:
+        lines = self.read_lines()
+        return not lines & pins.MODE_SWD and bool(lines & pins.VREF_OK)
+
 
 class SimProvider:
-    """Provides one simulated programmer."""
+    """Provides one simulated programmer with demo memories attached."""
 
-    def __init__(self, board: SimBoard | None = None) -> None:
+    def __init__(self, board: SimBoard | None = None, demo_memories: bool = True) -> None:
         self.board = board or SimBoard()
         self.connected = True
+        if demo_memories and board is None:
+            self.board.i2c_devices.append(Sim24Cxx(256, 8, 1, 0))
+            self.board.spi_device = SimSpiNor()
 
     def scan(self) -> list[DeviceInfo]:
         if not self.connected or self.board.lost:

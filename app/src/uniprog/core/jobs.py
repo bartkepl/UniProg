@@ -13,6 +13,7 @@ from typing import Any, Protocol
 
 from uniprog.core.interlocks import Requirements
 from uniprog.errors import CancelledError
+from uniprog.hw.board import ControlPort, I2cBus, SpiBus
 
 
 class JobContext:
@@ -31,6 +32,10 @@ class JobContext:
         self.workdir = workdir
         self.results: dict[str, Any] = {}
         """Values passed between steps and to the job log (e.g. file SHA-256)."""
+        self.control: ControlPort | None = None
+        """Control lines of the bus session (jobs with ``bus``)."""
+        self.i2c: I2cBus | None = None
+        self.spi: SpiBus | None = None
 
     def progress(self, fraction: float, text: str = "") -> None:
         self._progress(max(0.0, min(1.0, fraction)), text)
@@ -56,6 +61,9 @@ class Job:
     requires: Requirements = field(default_factory=Requirements)
     uses_tool: bool = False
     """True: the device is released for an external tool while the job runs."""
+    bus: str = ""
+    """"i2c" or "spi": the job runs in a bus session instead of the GPIO session."""
+    bus_hz: float = 100e3
     log_record: dict[str, Any] = field(default_factory=dict)
     """Fields of the operation log entry (profile, operation, file, ...)."""
 
@@ -77,6 +85,9 @@ class ScaledContext(JobContext):
             parent.serial, parent._progress, parent._log, parent.cancelled, parent.workdir
         )
         self.results = parent.results
+        self.control = parent.control
+        self.i2c = parent.i2c
+        self.spi = parent.spi
         self._start = start
         self._span = span
         self._title = title

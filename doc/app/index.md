@@ -26,7 +26,7 @@ Decyzje: ADR 0007 (technologia), 0008 (instalator i narzędzia), 0009 (architekt
 | M0 szkielet | struktura `app/`, konfiguracja narzędzi deweloperskich, CI |
 | M1 model i podłączenie | `hw/pins.py`, model złączy i profili, 8 profili wbudowanych, presety, ustawienia, okno główne z zakładką „Podłączenie”; testy zgodności z dokumentacją |
 | M2 rdzeń i narzędzia | `DeviceService` (wątek, automat stanów, odpytywanie 2 Hz), zadania i blokady BL-1/BL-2, symulator programatora, OpenOCD i openFPGALoader (generator konfiguracji, polecenia, parsery), atrapy narzędzi, zakładki „Operacje” i „Log”, log operacji JSON Lines, log programu do pliku; `fw/openocd/*.cfg` z generatora |
-| M3 pamięci wbudowane | – |
+| M3 pamięci wbudowane | sterowniki 24Cxx i SPI NOR (JEDEC, SFDP, BP, adres 4-bajtowy), przejścia trybów I2C/SPI z blokadami BL-3…BL-5, BL-7, sesje magistral w `DeviceService`, modele pamięci w symulatorze (błędy wstrzykiwane), BIN/Intel HEX, podgląd hex z porównaniem |
 | M4 menedżer narzędzi i instalator | – |
 | M5 sprzęt | – (wymaga zmontowanej płytki) |
 | M6 wydanie v1 | – |

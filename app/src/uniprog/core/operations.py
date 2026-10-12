@@ -23,11 +23,12 @@ ToolResolver = Callable[[str], ToolInfo | None]
 FILE_OPERATIONS = {"program", "verify", "load-sram", "program-flash"}
 """Operations reading a user file."""
 OUTPUT_OPERATIONS = {"read"}
-"""Operations writing a user file."""
-DESTRUCTIVE = {"erase", "rdp-unlock", "program-flash"}
+"""Operations writing a user file (optional for the memory engines: hex view)."""
+DESTRUCTIVE = {"erase", "rdp-unlock", "program-flash", "unprotect"}
 """Operations that need a confirmation in the GUI."""
 
 ENGINE_TOOL = {"openocd": "openocd", "openfpgaloader": "openfpgaloader"}
+MEMORY_ENGINES = {"i2c-builtin", "spi-builtin"}
 
 OPERATION_TITLES = {
     "identify": "Identyfikacja",
@@ -40,6 +41,8 @@ OPERATION_TITLES = {
     "option-bytes": "Odczyt option bytes",
     "load-sram": "Ładowanie SRAM",
     "program-flash": "Zapis flash konfiguracyjnego",
+    "scan": "Skanowanie magistrali I2C",
+    "unprotect": "Zdjęcie ochrony bloków",
 }
 
 
@@ -57,6 +60,11 @@ class OperationRequest:
     target_cfg: Path | None = None
     """User OpenOCD target file when the family has no ``target_cfg``."""
     preset: str = ""
+    i2c_address: int = 0x50
+    allow_power: bool = True
+    """I2C: the programmer may supply the memory when J4.8 has no voltage (BL-5)."""
+    host_reset: bool = False
+    """SPI on the 10-pin connector: hold the host in reset (pin 10, WF-42)."""
 
 
 def parse_address(text: str) -> int | None:
@@ -174,9 +182,13 @@ def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
     operation = request.operation
     if operation not in profile.operations:
         raise ProfileError(f"Profil {profile.name} nie obsługuje operacji {operation}.")
+    if request.engine in MEMORY_ENGINES:
+        from uniprog.core.memory_ops import build_memory_job
+
+        return build_memory_job(request)
     tool = ENGINE_TOOL.get(request.engine)
     if tool is None:
-        raise ProfileError(f"Silnik {request.engine} będzie dostępny w kolejnym etapie programu.")
+        raise ProfileError(f"Silnik {request.engine} będzie dostępny w kolejnej wersji programu.")
     family = request.family.params if request.family else {}
     title = OPERATION_TITLES.get(operation, operation)
     steps: list[Step] = []

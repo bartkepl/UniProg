@@ -38,6 +38,7 @@ from uniprog.core.events import (
 from uniprog.errors import ProfileError
 from uniprog.gui import texts
 from uniprog.gui.bridge import EventBridge
+from uniprog.gui.dialogs.hex_dialog import HexDialog
 from uniprog.gui.pages.connection import ConnectionPage
 from uniprog.gui.pages.log_page import LogPage
 from uniprog.gui.pages.operations import OperationsPage
@@ -77,6 +78,8 @@ class MainWindow(QMainWindow):
         self.device_serial = ""
         self.lines: int | None = None
         self.busy = False
+        self.hex_dialogs: list[HexDialog] = []
+        self.scan_box: QMessageBox | None = None
 
         self.device_label = QLabel(texts.DEVICE_NONE)
         self.vref_label = QLabel()
@@ -305,6 +308,30 @@ class MainWindow(QMainWindow):
                     self.tabs.setCurrentWidget(self.log_page)
                 self.statusBar().showMessage(text)
                 self._update_device_bar()
+                if event.ok:
+                    self._show_results(event.title)
+
+    def _show_results(self, title: str) -> None:
+        """Hex view after a memory read, address list after an I2C scan (WF-55)."""
+        result = self.device.last_result if self.device else None
+        if result is None:
+            return
+        data = result.results.get("data")
+        if isinstance(data, bytes):
+            dialog = HexDialog(title, data, self)
+            dialog.finished.connect(lambda _=0, d=dialog: self.hex_dialogs.remove(d))
+            self.hex_dialogs.append(dialog)
+            dialog.show()
+        found = result.results.get("scan")
+        if isinstance(found, list):
+            text = (
+                texts.SCAN_RESULT.format(found=", ".join(f"0x{a:02X}" for a in found))
+                if found
+                else texts.SCAN_NONE
+            )
+            box = QMessageBox(QMessageBox.Icon.Information, texts.SCAN_TITLE, text, parent=self)
+            box.open()
+            self.scan_box = box
 
     def _update_device_bar(self) -> None:
         state_text = texts.DEVICE_STATES[self.device_state.value]

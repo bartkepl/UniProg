@@ -13,7 +13,8 @@ app/src/uniprog/
 │   ├── usb.py         backend libusb, enumeracja, diagnoza sterownika
 │   ├── board.py       sesje MPSSE: GpioSession, I2cSession, SpiSession; ControlPort
 │   ├── ft_eeprom.py   obraz EEPROM FT232H: budowa, zapis, weryfikacja
-│   └── sim.py         symulowany programator (ControlPort, magistrale I2C/SPI, modele pamięci)
+│   ├── sim.py         symulowany programator (ControlPort, magistrale I2C/SPI)
+│   └── sim_memories.py  modele 24Cxx i SPI NOR, generator SFDP
 ├── memories/    sterowniki pamięci na abstrakcyjnej magistrali
 │   ├── i2c_eeprom.py  24C01…24CM01
 │   ├── spi_nor.py     SPI NOR (JEDEC, SFDP, odczyt, kasowanie, zapis)
@@ -38,6 +39,8 @@ app/src/uniprog/
 │   ├── events.py      typy zdarzeń
 │   ├── device.py      DeviceService: właściciel urządzenia, automat stanów, odpytywanie
 │   ├── interlocks.py  blokady bezpieczeństwa (sprzet.md, rozdz. 5)
+│   ├── modes.py       przejścia trybów I2C/SPI (sprzet.md, rozdz. 3), BL-3…BL-5, BL-7
+│   ├── memory_ops.py  zadania silników wbudowanych (I2C EEPROM, SPI NOR)
 │   ├── jobs.py        Job, Step, JobRunner, JobResult
 │   ├── operations.py  fabryka zadań: profil + preset + operacja → Job
 │   └── serial.py      tryb seryjny (v1.x; interfejs od v1)
@@ -55,8 +58,8 @@ app/src/uniprog/
     ├── texts.py       wszystkie teksty interfejsu (PL)
     ├── main_window.py
     ├── pages/         connection.py (Podłączenie), operations.py (Operacje), log_page.py (Log)
-    ├── widgets/       connector_view.py, target_panel.py, HexView, StatusBar
-    └── dialogs/       pierwsze uruchomienie, narzędzia, EEPROM, test płytki, presety, O programie
+    ├── widgets/       connector_view.py, target_panel.py, hex_view.py
+    └── dialogs/       hex_dialog.py; pierwsze uruchomienie, narzędzia, EEPROM, test płytki
 ```
 
 Zależności między warstwami (strzałka = „importuje”):
@@ -160,6 +163,8 @@ Implementacje `Board`: `hw/board.py` (pyftdi) i `hw/sim.py` (symulator). Testy i
 
 ## 5. Model zadań
 
+Zadania z polem `bus` (`i2c`, `spi`) wykonują się w sesji magistrali: `DeviceService` zamyka sesję GPIO (MPSSE obsługuje jeden tryb naraz), otwiera sesję I2C lub SPI i po zadaniu wraca do sesji GPIO ze stanem domyślnym.
+
 Operacja z interfejsu (np. „Zapisz” dla STM32) jest tłumaczona przez `core/operations.py` na `Job` — listę kroków. Przykład dla zapisu STM32 przez OpenOCD:
 
 | Krok | Działanie |
@@ -182,6 +187,8 @@ UniprogError
 ├── DeviceError          utrata urządzenia, błąd USB
 │   └── DriverError      urządzenie bez WinUSB
 ├── InterlockError       naruszenie blokady (komunikat dla użytkownika)
+├── NackError            brak potwierdzenia I2C (pamięć nieobecna, zajęta, zły adres)
+├── CancelledError       przerwanie przez użytkownika
 ├── ToolError            brak narzędzia, kod wyjścia ≠ 0, timeout
 ├── VerifyError          niezgodność danych (adres pierwszej różnicy)
 └── ProfileError         błąd w pliku profilu/presetu

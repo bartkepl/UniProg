@@ -231,7 +231,7 @@ def test_build_job_validation(tmp_path: Path) -> None:
     with pytest.raises(UniprogError):
         operations.build_job(request("stm32-swd", "program"), resolver)  # no file
     with pytest.raises(UniprogError):
-        operations.build_job(request("spi-nor", "read", file=image), resolver)  # M3 engine
+        operations.build_job(request("spi-nor", "scan"), resolver)  # I2C-only operation
     with pytest.raises(UniprogError):
         operations.build_job(request("stm32-swd", "load-sram", file=image), resolver)
     user = PROFILES["jtag-device"]

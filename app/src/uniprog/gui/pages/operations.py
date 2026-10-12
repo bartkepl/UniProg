@@ -6,6 +6,7 @@ from typing import Any
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QFileDialog,
     QFormLayout,
     QGridLayout,
@@ -27,6 +28,8 @@ from uniprog.targets.model import Family, Profile
 from uniprog.tools import openocd
 
 TOOL_ENGINES = ("openocd", "openfpgaloader")
+MEMORY_ENGINES = ("i2c-builtin", "spi-builtin")
+ENGINES = TOOL_ENGINES + MEMORY_ENGINES
 
 
 class OperationsPage(QWidget):
@@ -70,6 +73,12 @@ class OperationsPage(QWidget):
         self.speed.setSuffix(" kHz")
         self.verify = QCheckBox(texts.OP_VERIFY)
         self.verify.setChecked(True)
+        self.i2c_address = QComboBox()
+        for address in range(0x50, 0x58):
+            self.i2c_address.addItem(f"0x{address:02X}", address)
+        self.i2c_power = QCheckBox(texts.OP_I2C_POWER)
+        self.i2c_power.setChecked(True)
+        self.host_reset = QCheckBox(texts.OP_HOST_RESET)
 
         self.form = QFormLayout()
         self.form.addRow(texts.OP_FILE, file_row)
@@ -77,6 +86,9 @@ class OperationsPage(QWidget):
         self.form.addRow(texts.OP_TARGET_CFG, self.cfg_row)
         self.form.addRow(texts.OP_SPEED, self.speed)
         self.form.addRow("", self.verify)
+        self.form.addRow(texts.OP_I2C_ADDRESS, self.i2c_address)
+        self.form.addRow("", self.i2c_power)
+        self.form.addRow("", self.host_reset)
         self.form_box = QWidget()
         self.form_box.setLayout(self.form)
 
@@ -97,7 +109,9 @@ class OperationsPage(QWidget):
         for widget in (self.file_edit, self.address_edit, self.cfg_edit):
             widget.textEdited.connect(lambda _=None: self.values_changed.emit())
         self.speed.valueChanged.connect(lambda _=None: self.values_changed.emit())
-        self.verify.toggled.connect(lambda _=None: self.values_changed.emit())
+        for check in (self.verify, self.i2c_power, self.host_reset):
+            check.toggled.connect(lambda _=None: self.values_changed.emit())
+        self.i2c_address.currentIndexChanged.connect(lambda _=None: self.values_changed.emit())
         self.set_target(None, None, "", "")
 
     # --- target -------------------------------------------------------------------
@@ -112,25 +126,40 @@ class OperationsPage(QWidget):
             button.setParent(None)
             button.deleteLater()
         self.buttons = {}
-        tool_engine = profile is not None and engine in TOOL_ENGINES
-        self.form_box.setVisible(tool_engine)
+        supported = profile is not None and engine in ENGINES
+        self.form_box.setVisible(supported)
         if profile is None:
             self.info.setText(texts.NO_TARGET)
             self._refresh()
             return
-        if not tool_engine:
+        if not supported:
             self.info.setText(texts.OP_ENGINE_LATER.format(engine=engine))
             self._refresh()
             return
         assert profile is not None
-        tool = "OpenOCD" if engine == "openocd" else "openFPGALoader"
-        self.info.setText(texts.OP_INFO.format(tool=tool, profile=profile.name))
         params = family.params if family else {}
+        memory = engine in MEMORY_ENGINES
+        if memory:
+            bus = "I2C" if engine == "i2c-builtin" else "SPI"
+            self.info.setText(texts.OP_INFO_MEMORY.format(bus=bus, profile=profile.name))
+            self.file_edit.setPlaceholderText(texts.OP_MEMORY_FILE_HINT)
+        else:
+            tool = "OpenOCD" if engine == "openocd" else "openFPGALoader"
+            self.info.setText(texts.OP_INFO.format(tool=tool, profile=profile.name))
+            self.file_edit.setPlaceholderText(texts.OP_FILE_HINT)
         openocd_engine = engine == "openocd"
         self._set_row_visible(self.address_edit, openocd_engine)
         needs_cfg = openocd_engine and not params.get("target_cfg")
         self._set_row_visible(self.cfg_row, needs_cfg)
-        self.verify.setVisible(not openocd_engine)
+        self._set_row_visible(self.verify, not openocd_engine)
+        self._set_row_visible(self.i2c_address, engine == "i2c-builtin")
+        self._set_row_visible(self.i2c_power, engine == "i2c-builtin")
+        self._set_row_visible(
+            self.host_reset,
+            engine == "spi-builtin" and connector == "tc2050" and profile.host_reset,
+        )
+        if not (engine == "spi-builtin" and connector == "tc2050"):
+            self.host_reset.setChecked(False)
         base = params.get("flash_base")
         if openocd_engine and isinstance(base, int) and not self.address_edit.text():
             self.address_edit.setText(f"0x{base:08X}")
@@ -154,7 +183,7 @@ class OperationsPage(QWidget):
 
     def _refresh(self) -> None:
         reason = ""
-        if self.profile is not None and self.engine in TOOL_ENGINES:
+        if self.profile is not None and self.engine in ENGINES:
             if not self._ready:
                 reason = texts.OP_NOT_READY
             elif self._busy:
@@ -178,6 +207,9 @@ class OperationsPage(QWidget):
             "target_cfg": self.cfg_edit.text().strip(),
             "speed_khz": self.speed.value(),
             "verify": self.verify.isChecked(),
+            "i2c_address": self.i2c_address.currentData(),
+            "allow_power": self.i2c_power.isChecked(),
+            "host_reset": self.host_reset.isChecked(),
         }
 
     def apply_values(self, values: dict[str, Any]) -> None:
@@ -187,9 +219,19 @@ class OperationsPage(QWidget):
         speed = values.get("speed_khz")
         if isinstance(speed, int):
             self.speed.setValue(speed)
-        verify = values.get("verify")
-        if isinstance(verify, bool):
-            self.verify.setChecked(verify)
+        for key, check in (
+            ("verify", self.verify),
+            ("allow_power", self.i2c_power),
+            ("host_reset", self.host_reset),
+        ):
+            value = values.get(key)
+            if isinstance(value, bool):
+                check.setChecked(value)
+        address = values.get("i2c_address")
+        if isinstance(address, int):
+            index = self.i2c_address.findData(address)
+            if index >= 0:
+                self.i2c_address.setCurrentIndex(index)
 
     # --- running ------------------------------------------------------------------
 
@@ -231,6 +273,9 @@ class OperationsPage(QWidget):
             verify=self.verify.isChecked(),
             target_cfg=Path(cfg) if cfg else None,
             preset=self.preset_name,
+            i2c_address=int(self.i2c_address.currentData()),
+            allow_power=self.i2c_power.isChecked(),
+            host_reset=self.host_reset.isChecked() and self.host_reset.isVisibleTo(self),
         )
 
     def _warnings(self) -> list[str]:
@@ -267,7 +312,7 @@ class OperationsPage(QWidget):
 
     def request(self, operation: str) -> None:
         output = None
-        if operation in operations.OUTPUT_OPERATIONS:
+        if operation in operations.OUTPUT_OPERATIONS and self.engine in TOOL_ENGINES:
             name, _ = QFileDialog.getSaveFileName(self, texts.OP_READ_TO, "odczyt.bin", "*.bin")
             if not name:
                 return
