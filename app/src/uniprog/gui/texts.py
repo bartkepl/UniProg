@@ -33,7 +33,8 @@ PRESET_UNKNOWN_PROFILE = "Preset wskazuje nieznany profil „{profile}”."
 NOT_IN_M1 = "Funkcja dostępna w kolejnych etapach programu."
 ABOUT_TEXT = (
     "<b>Uniprog {version}</b><br>Program konfiguracyjny programatora Uniprog "
-    "(FT232H, JTAG/SWD/SPI/I2C).<br>Licencja MIT."
+    "(FT232H, JTAG/SWD/SPI/I2C).<br>Autor: bartkepl<br>Licencja MIT<br>"
+    '<a href="https://github.com/bartkepl/UniProg">github.com/bartkepl/UniProg</a>'
 )
 
 # --- device bar -----------------------------------------------------------------
@@ -68,9 +69,12 @@ STEP_DRAWINGS = "<b>2.</b> Rozmieszczenie sygnałów (widok od strony elementów
 HEADER_CAPTION = "Programator {ref} (widok z góry)"
 FOOTPRINT_CAPTION_TAG = "Płytka targetu — stopka {title}"
 FOOTPRINT_CAPTION_SOIC = "Pamięć w obudowie SOIC-8 (widok z góry)"
-STEP_REQUIREMENTS = "<b>3.</b> Wymagania wobec płytki:"
+STEP_REQUIREMENTS = (
+    "<b>3.</b> Lista kontrolna płytki targetu — warunki, które płytka musi spełniać, "
+    "aby programowanie działało. Zaznaczenie służy tylko do odhaczenia sprawdzonych "
+    "punktów (pamiętane do zamknięcia programu) i nie blokuje operacji."
+)
 REQUIREMENTS_NONE = "brak"
-STEP_MANUAL = "<b>4.</b> Ustawienia ręczne: brak (płytka bez zworek)."
 WARNING_PREFIX = "⚠ "
 TABLE_HEADERS = ("Pin", "Sygnał", "Net", "Funkcja")
 PIN_TOOLTIP = "Pin {pin}: {signal}\nNet: {net}\nFunkcja: {role}"

@@ -49,15 +49,14 @@ Ekrany, przepływy i zasady prezentacji. Teksty w języku polskim, w jednym modu
         │ 5 GND    6 SWCLK│                 ●        ●       ●        ◯
         └─────────────────┘                 1 VREF   3 nRESET 5 GND
 
- 3. Wymagania wobec płytki:
-    ☐ pin 3 = nRESET (płytka SWD)
+ 3. Lista kontrolna płytki targetu (zaznaczenie nie blokuje operacji):
     ☐ VREF z szyny I/O mikrokontrolera (1.1–5.5 V)
- 4. Ustawienia ręczne: brak.
 ```
 
 - Rysunki rysowane przez `ConnectorView` (QPainter) z modelu `targets/connectors.py`; kolory ról pinów jak w koncepcji (rozdz. 3).
 - Najechanie na pin: net, funkcja, kierunek.
-- Lista wymagań z `notes` profilu; pozycje do odhaczenia nie blokują operacji (pamiętane w sesji).
+- Lista kontrolna z `notes` profilu: warunki, które płytka targetu musi spełniać; zaznaczenie służy do odhaczenia sprawdzonych punktów (pamiętane w sesji) i nie blokuje operacji. Ostrzeżenia (`warnings`) są wyróżnione nad rysunkami.
+- Płytka programatora nie ma zworek (ADR 0005), więc instrukcja nie zawiera ustawień ręcznych.
 
 ## 3. Zakładka „Operacje”
 

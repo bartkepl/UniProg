@@ -57,8 +57,8 @@ class ConnectionPage(QScrollArea):
         self.table.horizontalHeader().setStretchLastSection(True)
 
         self.requirements_label = QLabel(texts.STEP_REQUIREMENTS)
+        self.requirements_label.setWordWrap(True)
         self.requirements_box = QVBoxLayout()
-        self.manual_label = QLabel(texts.STEP_MANUAL)
         self._checks: list[QCheckBox] = []
         self._checked: set[tuple[str, str]] = set()
         """Ticked requirements per (profile, note); remembered for the session."""
@@ -72,7 +72,6 @@ class ConnectionPage(QScrollArea):
         layout.addWidget(self.table)
         layout.addWidget(self.requirements_label)
         layout.addLayout(self.requirements_box)
-        layout.addWidget(self.manual_label)
         layout.addStretch(1)
         self._content = [
             self.cable_label,
@@ -84,7 +83,6 @@ class ConnectionPage(QScrollArea):
             self.footprint_view,
             self.table,
             self.requirements_label,
-            self.manual_label,
         ]
         self.show_target(None, "")
 

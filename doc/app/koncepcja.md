@@ -108,11 +108,11 @@ Układ okna (szkic):
 │ Rodzina: [STM32F4 ▼] │    └─────────┘                    VREF nRESET GND     │
 │ Złącze:  ● TC2030    │                                                       │
 │          ○ TC2050    │  2. Płytka: pin 3 = nRESET, VREF z szyny I/O MCU.     │
-│                      │  ⚠ Ustawienia ręczne: brak (płytka bez zworek).       │
+│                      │                                                       │
 └──────────────────────┴───────────────────────────────────────────────────────┘
 ```
 
-Pozycja „Ustawienia ręczne” jest stałym elementem instrukcji. Dla obecnej konstrukcji zawsze brzmi „brak” (ADR 0005); gdyby kolejna rewizja płytki wprowadziła zworki, profil celu podaje ich wymagane położenie.
+Płytka programatora nie ma zworek (ADR 0005), więc instrukcja nie zawiera ustawień ręcznych; gdyby kolejna rewizja płytki wprowadziła zworki, profil celu poda ich wymagane położenie.
 
 ---
 
