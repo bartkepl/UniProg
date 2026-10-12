@@ -47,7 +47,18 @@ markdown_extensions:
 nav:
   - Start: index.md
   - Specyfikacja: uniprog.md
-  - Program konfiguracyjny: konfigurator.md
+  - Program konfiguracyjny:
+      - app/index.md
+      - Koncepcja: app/koncepcja.md
+      - Wymagania: app/wymagania.md
+      - Architektura: app/architektura.md
+      - Obsługa programatora: app/sprzet.md
+      - Narzędzia zewnętrzne: app/narzedzia.md
+      - Pamięci: app/pamieci.md
+      - Model danych: app/dane.md
+      - Interfejs: app/interfejs.md
+      - Testy: app/testy.md
+      - Plan: app/plan.md
   - Decyzje (ADR):
       - adr/README.md
       - "0001 Zasilanie FT232H": adr/0001-zasilanie-ft232h-5v.md
@@ -57,3 +68,9 @@ nav:
       - "0005 I2C bez przełączników": adr/0005-brak-przelacznikow-i2c.md
       - "0006 Złącza 2.54 mm": adr/0006-zlacza-2-54-box-header.md
       - "0007 Program konfiguracyjny": adr/0007-program-konfiguracyjny-python-pyside6.md
+      - "0008 Velopack i narzędzia": adr/0008-instalator-velopack-menedzer-narzedzi.md
+      - "0009 Architektura programu": adr/0009-architektura-programu.md
+      - "0010 Formaty danych": adr/0010-formaty-danych-zaleznosci.md
+      - "0011 Sterownik WinUSB": adr/0011-sterownik-winusb-libwdi.md
+      - "0012 openFPGALoader": adr/0012-openfpgaloader-build-i-kabel.md
+      - "0013 Testy programu": adr/0013-strategia-testow-programu.md

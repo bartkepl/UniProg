@@ -12,7 +12,7 @@ Plik `NNNN-krotki-opis.md`, numeracja od `0001`:
 # NNNN. Tytuł decyzji
 
 **Stan:** proponowana | przyjęta | zastąpiona przez NNNN · **Data:** RRRR-MM-DD
-**Dotyczy:** pcb | fw | doc
+**Dotyczy:** pcb | fw | app | doc
 
 ## Kontekst
 ## Rozważane warianty
@@ -31,3 +31,9 @@ Plik `NNNN-krotki-opis.md`, numeracja od `0001`:
 | [0005](0005-brak-przelacznikow-i2c.md) | Port I2C bez przełączników: programowe zasilanie i WP, stałe pull-upy | przyjęta |
 | [0006](0006-zlacza-2-54-box-header.md) | Złącza Tag-Connect: obudowane 2.54 mm pod kable TC20x0-IDC-NL | przyjęta |
 | [0007](0007-program-konfiguracyjny-python-pyside6.md) | Program konfiguracyjny: Python 3 + PySide6 + pyftdi, Windows | przyjęta |
+| [0008](0008-instalator-velopack-menedzer-narzedzi.md) | Instalator i aktualizacje: Velopack; menedżer narzędzi zewnętrznych | przyjęta |
+| [0009](0009-architektura-programu.md) | Architektura programu: rdzeń bez Qt, wątek urządzenia, model zadań | proponowana |
+| [0010](0010-formaty-danych-zaleznosci.md) | Formaty danych (TOML) i lista zależności programu | proponowana |
+| [0011](0011-sterownik-winusb-libwdi.md) | Sterownik USB: WinUSB instalowany przez libwdi | proponowana |
+| [0012](0012-openfpgaloader-build-i-kabel.md) | openFPGALoader: statyczny build w CI i definicja kabla uniprog | proponowana |
+| [0013](0013-strategia-testow-programu.md) | Strategia testów programu: symulator, atrapy narzędzi, testy sprzętowe | proponowana |

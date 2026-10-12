@@ -1,0 +1,56 @@
+# Testy programu
+
+Strategia: ADR 0013. Większość logiki jest testowana bez sprzętu; testy sprzętowe obejmują to, czego nie da się zasymulować (USB, sterownik, napięcia, czasy, zachowanie narzędzi na prawdziwych układach).
+
+---
+
+## 1. Poziomy
+
+| Poziom | Zakres | Narzędzie | Uruchamianie |
+|---|---|---|---|
+| jednostkowe | `hw/pins`, `targets`, `storage`, `memories`, `tools` (generatory, parsery), `core` (zadania, blokady, automat stanów) | pytest | lokalnie i CI |
+| symulacja | zadania od początku do końca na symulowanym programatorze (`hw/sim.py`) z modelami pamięci 24Cxx i SPI NOR | pytest | lokalnie i CI |
+| narzędzia (atrapy) | `tools/process.py` i parsery na atrapach programów (skrypty Pythona odtwarzające zapisane wyjście OpenOCD, openFPGALoadera, flashroma, w tym błędy) | pytest | lokalnie i CI |
+| GUI | uruchomienie okna, wybór profilu, rysunek złącza, przebieg operacji na symulatorze | pytest-qt (platforma `offscreen`) | lokalnie i CI |
+| zgodność z dokumentacją | model złączy i stanów GPIO kontra tabele w `doc/uniprog.md` (rozdz. 2, 13, 14) i pliki `fw/` | pytest (parser tabel Markdown) | lokalnie i CI |
+| sprzętowe | procedury TS-xx (rozdz. 3) | program (dialog „Test płytki”) + lista kontrolna | ręcznie, na zmontowanej płytce |
+
+## 2. Symulator (`hw/sim.py`)
+
+| Element | Zachowanie |
+|---|---|
+| `SimBoard` | implementuje `Board`; stan 16 linii, wejścia `VREF_OK`/`I2C_VCC_OK` ustawiane z testu; rejestr historii zapisów GPIO (do sprawdzania kolejności przejść z sprzet.md, rozdz. 3) |
+| `Sim24Cxx` | pamięć o zadanym typie; zawijanie w obrębie strony; NACK przez czas cyklu zapisu (konfigurowalny); WP |
+| `SimSpiNor` | JEDEC ID, SFDP (z pliku wzorcowego), WIP z czasami, ochrona BP, kasowanie do 0xFF, zapis tylko 1→0 |
+| błędy wstrzykiwane | utrata urządzenia, brak ACK, zły odczyt (bit flip), zwarcie zasilania I2C (`I2C_VCC_OK` nie rośnie) |
+
+Symulator jest też trybem demonstracyjnym programu (`--sim`, menu Programator → Symulacja).
+
+## 3. Testy sprzętowe
+
+Wykonywane na zmontowanej płytce; wynik zapisywany w logu programu i w `doc/app/testy-sprzetowe.md` (protokół z datą, rewizją płytki, wersją programu).
+
+| Id | Test | Odpowiada |
+|---|---|---|
+| TS-01 | enumeracja, sterownik WinUSB, instalacja przez `wdi-simple` | WF-01, WF-02 |
+| TS-02 | zapis i weryfikacja EEPROM FT232H, ponowna enumeracja z opisem `Uniprog` | WF-04 |
+| TS-03 | test płytki: LED ACT, linie sterujące (pomiar na stronie A), komparatory (zasilacz na VREF i J4.8) | WF-06, spec. rozdz. 18 pkt 3–4 |
+| TS-04 | stan domyślny po starcie, po każdej operacji, po przerwaniu i po odłączeniu USB | WN-04 |
+| TS-05 | STM32 SWD na TC2030 i TC2050: identyfikacja, zapis, weryfikacja, kasowanie, odczyt, reset | WF-20, WF-21 |
+| TS-06 | FPGA: GW1N-9 na TC2050 (SRAM, flash) i układ innego producenta | WF-30 |
+| TS-07 | SPI NOR (W25Qxx) silnikiem wbudowanym i flashromem; reset hosta | WF-40, WF-41, WF-42 |
+| TS-08 | I2C 24C02 w klipsie (zasilanie z programatora) i 24C256 w układzie (zasilanie z płytki 1.8 V i 3.3 V); blokada BL-3 | WF-50–WF-52 |
+| TS-09 | blokady BL-1, BL-2 (kabel Tag-Connect podłączony przy I2C) | WN-05 |
+| TS-10 | dwa programatory jednocześnie | WF-07 |
+| TS-11 | instalacja Velopack na czystym systemie, menedżer narzędzi, aktualizacja | WF-90–WF-92 |
+| TS-12 | maksymalne stabilne częstotliwości (SWD, JTAG, SPI) przy 1.8 V i 3.3 V — wynik do profili (`speed.max`) | spec. otwarty punkt 2 |
+
+## 4. CI (GitHub Actions)
+
+| Workflow | Wyzwalacz | Kroki |
+|---|---|---|
+| `app-ci.yml` | push/PR dotyczący `app/` | Windows, Python 3.13: `ruff check`, `ruff format --check`, `mypy`, `pytest` (z pytest-qt offscreen), raport pokrycia |
+| `app-release.yml` | tag `app-v*` | PyInstaller (`--onedir`), `vpk pack`, publikacja w Releases (etap M6) |
+| `tools-openfpgaloader.yml` | ręcznie / tag `tools-openfpgaloader-v*` | kompilacja skrośna statycznego `openFPGALoader.exe`, SHA-256, publikacja (etap M6) |
+
+Uwaga: minuty GitHub Actions dla repozytorium prywatnego są limitowane w planie konta; workflow `app-ci.yml` uruchamia się tylko przy zmianach w `app/`.

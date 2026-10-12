@@ -1,0 +1,100 @@
+# Interfejs użytkownika
+
+Ekrany, przepływy i zasady prezentacji. Teksty w języku polskim, w jednym module `gui/texts.py` (WN-02).
+
+---
+
+## 1. Okno główne
+
+```
+┌ Plik  Programator  Narzędzia  Pomoc ──────────────────────────────────────────────┐
+│ [Uniprog UP000001 ▼]  VREF ● wykryte   I2C VCC ○ brak   Tryb: SWD (przy operacji) │
+├────────────────────────┬──────────────────────────────────────────────────────────┤
+│ Preset: SFP – FPGA  ✎  │ [Podłączenie] [Operacje] [Log]                           │
+│ ─────────────────────  │                                                          │
+│ ▾ ARM                  │   (zawartość zakładki)                                   │
+│   STM32 (SWD)          │                                                          │
+│   ARM Cortex-M (SWD)   │                                                          │
+│   Urządzenie JTAG      │                                                          │
+│ ▾ FPGA                 │                                                          │
+│   FPGA (JTAG)          │                                                          │
+│   Gowin GW1N           │                                                          │
+│   Lattice iCE40        │                                                          │
+│ ▾ Pamięci              │                                                          │
+│   SPI NOR              │                                                          │
+│   I2C EEPROM 24Cxx     │                                                          │
+│ ─────────────────────  │                                                          │
+│ Rodzina: [STM32F4 ▼]   │                                                          │
+│ Złącze:  ● TC2030      │                                                          │
+│          ○ TC2050      │                                                          │
+├────────────────────────┴──────────────────────────────────────────────────────────┤
+│ Gotowy                                                         ▓▓▓▓▓▓▓░░░  70 %   │
+└───────────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Pasek urządzenia:** wybór programatora (numer seryjny, opis), wskaźniki `VREF` i `I2C VCC` (zielony — obecne, szary — brak), tryb wybrany i aktualny. Przy błędzie sterownika: czerwony komunikat z przyciskiem „Zainstaluj sterownik”.
+- **Panel celu:** preset (nazwa, przycisk edycji), drzewo profili, rodzina, złącze. Zmiana wyboru po wczytaniu presetu oznacza preset jako zmieniony (`*`).
+- **Pasek stanu:** komunikat, postęp operacji, przycisk „Przerwij” w trakcie operacji.
+
+## 2. Zakładka „Podłączenie”
+
+```
+ 1. Kabel TC2030-IDC-NL → złącze J1 „TC2030 6-pin” programatora (klucz wtyku do wycięcia obudowy).
+ 2. Stopka Tag-Connect na płytce (widok od strony elementów):
+
+        Programator J1 (góra)              Płytka targetu (TC2030)
+        ┌──────┬──┬──────┐                 2 SWDIO  4 SWO   6 SWCLK
+        │ 1 VREF   2 SWDIO│                 ●        ●       ●
+        │ 3 nRESET 4 SWO  │         ◯                                 ◯
+        │ 5 GND    6 SWCLK│                 ●        ●       ●        ◯
+        └─────────────────┘                 1 VREF   3 nRESET 5 GND
+
+ 3. Wymagania wobec płytki:
+    ☐ pin 3 = nRESET (płytka SWD)
+    ☐ VREF z szyny I/O mikrokontrolera (1.1–5.5 V)
+ 4. Ustawienia ręczne: brak.
+```
+
+- Rysunki rysowane przez `ConnectorView` (QPainter) z modelu `targets/connectors.py`; kolory ról pinów jak w koncepcji (rozdz. 3).
+- Najechanie na pin: net, funkcja, kierunek.
+- Lista wymagań z `notes` profilu; pozycje do odhaczenia nie blokują operacji (pamiętane w sesji).
+
+## 3. Zakładka „Operacje”
+
+Zawartość zależy od interfejsu profilu.
+
+| Interfejs | Pola | Przyciski |
+|---|---|---|
+| SWD/JTAG (OpenOCD) | plik (ELF/HEX/BIN), adres (dla BIN), prędkość | Identyfikuj, Zapisz, Weryfikuj, Kasuj, Odczytaj, Reset |
+| FPGA (openFPGALoader) | plik bitstreamu, prędkość, weryfikacja | Wykryj, Ładuj SRAM, Zapisz flash |
+| SPI NOR | silnik (wbudowany/flashrom), plik, prędkość, reset hosta (10-pin), zakres | Identyfikuj, Odczytaj, Kasuj, Zapisz, Weryfikuj, Zdejmij ochronę |
+| I2C 24Cxx | typ, adres urządzenia, zasilanie z programatora, prędkość | Skanuj, Odczytaj, Zapisz, Weryfikuj, Kasuj |
+
+- „Wykonaj sekwencję” — operacje z `[[sequence]]` presetu jednym przyciskiem.
+- Po odczycie (SPI, I2C) otwiera się podgląd hex; przycisk „Porównaj z plikiem…”.
+- Przyciski nieaktywne z podpowiedzią przyczyny, gdy blokada (sprzet.md, rozdz. 5) uniemożliwia operację.
+
+## 4. Zakładka „Log”
+
+Wyjście narzędzi i komunikaty programu, filtr poziomu, „Kopiuj”, „Zapisz…”, „Otwórz katalog logów”. Wpis zakończonej operacji: wynik (OK/błąd), czas trwania, plik i skrót SHA-256.
+
+## 5. Dialogi
+
+| Dialog | Zawartość |
+|---|---|
+| Pierwsze uruchomienie | 1. sterownik USB (stan, instalacja), 2. konfiguracja EEPROM programatora, 3. narzędzia (instalacja OpenOCD i openFPGALoadera, wykrycie flashroma). Każdy krok można pominąć. |
+| Programator → EEPROM | odczyt bieżący, wzorzec, numer seryjny, „Zapisz”, wynik weryfikacji |
+| Programator → Test płytki | kroki z rozdz. 18 specyfikacji: LED, przełączanie linii, odczyt komparatorów z instrukcją pomiaru |
+| Narzędzia | tabela: narzędzie, wersja zainstalowana, najnowsza, źródło, akcje (Zainstaluj/Aktualizuj/Wskaż/Usuń starą) |
+| Plik → Presety | Nowy, Otwórz, Zapisz, Zapisz jako, Ostatnie |
+| Podgląd hex | dane, porównanie, nawigacja po różnicach, zapis BIN/HEX |
+| Pomoc → O programie | wersja, licencje zależności, wersje narzędzi, link do repozytorium |
+| Aktualizacja | nowa wersja, lista zmian, „Zainstaluj i uruchom ponownie” / „Później” |
+
+## 6. Zasady
+
+- Komunikaty błędów: co się stało, prawdopodobna przyczyna, co zrobić (np. „Brak napięcia VREF. Sprawdź, czy płytka jest zasilona i kabel dociśnięty.”).
+- Operacje niszczące (kasowanie, zapis EEPROM programatora) wymagają potwierdzenia.
+- Skróty: F5 — wykonaj sekwencję, Ctrl+O/Ctrl+S — preset, Esc — przerwij.
+- Motyw systemowy (jasny/ciemny); kolory ról pinów czytelne w obu.
+- Okno minimalne 1100 × 700 px; skalowanie DPI Qt.

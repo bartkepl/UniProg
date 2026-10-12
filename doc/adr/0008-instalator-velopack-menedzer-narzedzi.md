@@ -1,0 +1,29 @@
+# 0008. Instalator i aktualizacje: Velopack; menedżer narzędzi zewnętrznych
+
+**Stan:** przyjęta · **Data:** 2026-10-12
+**Dotyczy:** app
+
+## Kontekst
+
+Program ma być instalowany przez osoby bez środowiska Pythona, aktualizować się samodzielnie i zapewniać obecność narzędzi zewnętrznych (OpenOCD, openFPGALoader), które nie wchodzą w skład paczki z powodów licencyjnych i rozmiaru (ADR 0007). Dla Windows:
+
+- OpenOCD ma oficjalne samodzielne wydania xPack (ZIP z sumą SHA-256),
+- openFPGALoader publikuje dla Windows wyłącznie pakiety MSYS2 zależne od bibliotek MSYS2,
+- flashrom nie ma oficjalnych binariów dla Windows.
+
+## Rozważane warianty
+
+1. Instalator MSI/Inno Setup bez aktualizacji automatycznych; narzędzia instalowane ręcznie.
+2. **Velopack** (MIT): instalator `Setup.exe` w profilu użytkownika, aktualizacje pełne i różnicowe z GitHub Releases, pakiet Pythona `velopack` (`App().run()`, `UpdateManager`, `GithubSource` z opcjonalnym tokenem); osobny menedżer narzędzi w programie.
+3. Paczka zawierająca narzędzia zewnętrzne — wymaga dystrybucji binariów GPL razem z programem i ich aktualizacji przy każdym wydaniu programu.
+
+## Decyzja
+
+Wariant 2. Narzędzia zewnętrzne instaluje i aktualizuje menedżer w programie: OpenOCD z wydań xPack, openFPGALoader z wydań repozytorium Uniprog (statyczny build z CI, ADR 0012), flashrom wyłącznie wykrywany. Szczegóły: `doc/app/narzedzia.md`, rozdz. 5.
+
+## Konsekwencje
+
+- Instalacja bez uprawnień administratora; aktualizacja programu po potwierdzeniu użytkownika.
+- W okresie prywatnego repozytorium aktualizacje i pobieranie openFPGALoadera wymagają tokenu GitHub z prawem odczytu, przechowywanego w Menedżerze poświadczeń Windows.
+- Budowa paczek w CI wymaga .NET SDK (narzędzie `vpk`) na maszynie budującej.
+- Niepodpisany instalator wywołuje ostrzeżenie SmartScreen; decyzja o certyfikacie pozostaje otwarta.

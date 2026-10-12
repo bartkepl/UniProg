@@ -1,8 +1,8 @@
 # Program konfiguracyjny Uniprog
 
-**Stan:** projekt (propozycja). Implementacja rozpoczyna się po przeglądzie schematu, równolegle z projektem PCB, ponieważ mapa GPIO i stany trybów (`hw/pins.py`) wynikają bezpośrednio ze schematu.
+**Stan:** koncepcja — opis ogólny. Wymagania szczegółowe, architektura i plan: [index.md](index.md).
 
-Program z graficznym interfejsem do obsługi programatora Uniprog: wybór rodzaju celu, ustawienie trybu programatora, instrukcja fizycznego podłączenia z pinoutem, uruchomienie operacji. Technologia i licencje: ADR 0007. Kod: katalog `app/`.
+Program z graficznym interfejsem do obsługi programatora Uniprog: wybór rodzaju celu, ustawienie trybu programatora, instrukcja fizycznego podłączenia z pinoutem, uruchomienie operacji. Technologia i licencje: ADR 0007. Kod: katalog `app/`; szczegóły w dokumentach tego rozdziału.
 
 ---
 

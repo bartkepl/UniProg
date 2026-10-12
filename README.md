@@ -51,7 +51,7 @@ mkdocs.yml  — konfiguracja serwisu dokumentacji
 | Schemat | gotowy, netlista sprawdzona ze specyfikacją pin po pinie, ERC bez błędów |
 | PCB | nierozpoczęte |
 | Konfiguracje i skrypty | wzorce w specyfikacji (rozdz. 17), do weryfikacji na sprzęcie |
-| Program konfiguracyjny | projekt: [`doc/konfigurator.md`](doc/konfigurator.md); realizacja równolegle z PCB |
+| Program konfiguracyjny | dokumentacja: [`doc/app/`](doc/app/index.md); szkielet (etap M0) w `app/` |
 
 Otwarte punkty: rozdział 20 specyfikacji.
 

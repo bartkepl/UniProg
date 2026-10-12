@@ -1,0 +1,136 @@
+# Narzędzia zewnętrzne
+
+Integracja z OpenOCD, openFPGALoaderem i flashromem oraz menedżer narzędzi. Implementacja: `tools/`. Decyzje: ADR 0008 (menedżer, Velopack), ADR 0012 (openFPGALoader).
+
+---
+
+## 1. Uruchamianie procesów (`tools/process.py`)
+
+- `subprocess.Popen` z `stdout`/`stderr` połączonymi, odczyt linia po linii w osobnym wątku, kodowanie UTF-8 z zamianą błędnych znaków,
+- bez okna konsoli (`CREATE_NO_WINDOW`), katalog roboczy = katalog tymczasowy zadania,
+- przerwanie: `terminate()`, po 3 s `kill()`; timeout całkowity z profilu (domyślnie 300 s),
+- każda linia trafia do logu (źródło = nazwa narzędzia) i do parsera postępu,
+- wynik: kod wyjścia, zebrane linie, wynik parsera (sukces, postęp, komunikat błędu).
+
+Ścieżki plików w argumentach: absolutne; w poleceniach Tcl OpenOCD z ukośnikami `/` w nawiasach klamrowych.
+
+## 2. OpenOCD (`tools/openocd.py`)
+
+### 2.1 Konfiguracja adaptera
+
+Generowana do pliku tymczasowego z `hw/pins.py`:
+
+```tcl
+adapter driver ftdi
+ftdi vid_pid 0x0403 0x6014
+adapter serial {SERIAL}
+ftdi channel 0
+ftdi layout_init {INIT} {DIR}
+ftdi layout_signal nSRST -oe {NSRST_MASK}
+ftdi layout_signal LED -data 0x0800
+# SWD only:
+ftdi layout_signal SWD_EN -data 0x0100
+ftdi layout_signal SWDIO_OE -data 0x0010
+# AUX/BOOT0 (v1.x):
+ftdi layout_signal AUX -data 0x0200 -oe 0x0400
+transport select {swd|jtag}
+adapter speed {KHZ}
+reset_config srst_only
+```
+
+| Parametr | SWD | JTAG |
+|---|---|---|
+| `INIT` | 0x0110 | 0x0038 |
+| `DIR` | 0xCDFB (0xCFFB z AUX) | 0xCDFB |
+| `NSRST_MASK` | 0x0060 (piny 3 i 10) | 0x0040 (pin 10) |
+
+Pliki wzorcowe `fw/openocd/uniprog-swd.cfg` i `uniprog-jtag.cfg` powstają z tego generatora (test porównuje treść).
+
+### 2.2 Polecenia operacji
+
+Wywołanie: `openocd -f {adapter.cfg} -f {target_cfg} -c "{polecenia}"`, `target_cfg` z profilu (np. `target/stm32f4x.cfg`).
+
+| Operacja | Polecenia |
+|---|---|
+| identyfikacja | `init; shutdown` — z wyjścia: `DPIDR`, `IDCODE`, nazwa układu |
+| zapis + weryfikacja | `program {plik} [{adres}] verify reset exit` |
+| weryfikacja | `init; reset halt; verify_image {plik} [{adres}]; reset run; shutdown` |
+| kasowanie | z profilu, domyślnie `init; reset halt; flash erase_sector 0 0 last; reset run; shutdown`; STM32: `init; reset halt; {rodzina} mass_erase 0; reset run; shutdown` |
+| odczyt | `init; reset halt; flash read_bank 0 {plik}; reset run; shutdown` |
+| reset | `init; reset run; shutdown` |
+
+Adres jest wymagany dla plików BIN (WF-21); dla ELF i HEX pomijany.
+
+### 2.3 Wynik i postęp
+
+| Wzorzec w wyjściu | Znaczenie |
+|---|---|
+| `** Programming Started **` | postęp 10 % |
+| `** Programming Finished **` | postęp 70 % |
+| `** Verify Started **` | postęp 75 % |
+| `** Verified OK **` | postęp 100 %, weryfikacja OK |
+| `verified \d+ bytes` | weryfikacja OK (polecenie `verify_image`) |
+| `Error: ` | komunikat błędu (pierwszy zapamiętany) |
+| `checksum mismatch`, `Verify Failed` | `VerifyError` |
+
+Sukces = kod wyjścia 0 i brak błędu weryfikacji. Wersja minimalna: 0.12.0.
+
+## 3. openFPGALoader (`tools/fpga.py`)
+
+| Operacja | Wywołanie |
+|---|---|
+| wykrycie | `openFPGALoader -c {kabel} --usb-serial-num {SN} --detect` |
+| SRAM | `openFPGALoader -c {kabel} --usb-serial-num {SN} [--freq {Hz}] {plik}` |
+| flash | `openFPGALoader -c {kabel} --usb-serial-num {SN} [--freq {Hz}] -f [--verify] {plik}` |
+
+- `{kabel}`: `ft232` (v1); `uniprog` po przyjęciu definicji kabla (ADR 0012, WF-31).
+- Postęp: wzorzec `(\d+(?:\.\d+)?)%` w liniach `Load SRAM`, `Writing`, `Erasing`, `Verifying`.
+- Błędy: linie zawierające `Error`, `fail`, kod wyjścia ≠ 0.
+- Wersja minimalna: 1.0.0. Detekcja: `openFPGALoader --Version`.
+
+## 4. flashrom (`tools/flashrom.py`)
+
+Programator: `ft2232_spi:type=232H,serial={SN},divisor={N}[,gpiol2=H]`; `gpiol2=H` przy resecie hosta (WF-42).
+
+| Operacja | Argumenty |
+|---|---|
+| identyfikacja | `-p {prog} --flash-name` |
+| odczyt | `-p {prog} -r {plik}` |
+| zapis | `-p {prog} -w {plik}` (flashrom weryfikuje po zapisie) |
+| weryfikacja | `-p {prog} -v {plik}` |
+| kasowanie | `-p {prog} -E` |
+| wybór układu | `-c {nazwa}` przy kilku dopasowaniach (lista z wyjścia przekazywana do GUI) |
+
+Wynik: `VERIFIED`, `Erase/write done`, kod wyjścia. flashrom jest opcjonalny: brak narzędzia wyłącza silnik „flashrom” w profilach SPI, silnik wbudowany pozostaje.
+
+## 5. Menedżer narzędzi (`tools/manager.py`)
+
+### 5.1 Źródła
+
+| Narzędzie | Źródło wydań | Plik | Weryfikacja |
+|---|---|---|---|
+| OpenOCD | GitHub `xpack-dev-tools/openocd-xpack`, `releases/latest` | `xpack-openocd-{wersja}-win32-x64.zip` | SHA-256 z pliku `.sha` obok |
+| openFPGALoader | GitHub `bartkepl/UniProg`, wydania z tagiem `tools-openfpgaloader-v{wersja}` | `openFPGALoader-win64.zip` | SHA-256 z pliku `.sha256` obok |
+| flashrom | – | – | tylko wykrycie (PATH, ścieżka użytkownika) |
+
+### 5.2 Instalacja
+
+```
+%LocalAppData%\Uniprog\tools\
+├── openocd\0.12.0-7\bin\openocd.exe
+├── openfpgaloader\1.1.1\openFPGALoader.exe
+└── tools.toml          aktywne wersje, ścieżki użytkownika
+```
+
+1. pobranie do katalogu tymczasowego, weryfikacja SHA-256,
+2. rozpakowanie do katalogu wersji,
+3. uruchomienie z `--version` (test działania),
+4. przełączenie aktywnej wersji w `tools.toml`; poprzednia wersja pozostaje do usunięcia przez użytkownika.
+
+### 5.3 Wykrywanie
+
+Kolejność: ścieżka wskazana przez użytkownika → wersja aktywna z menedżera → `PATH`. Dla każdego narzędzia: ścieżka, wersja, zgodność z wersją minimalną, źródło (menedżer / użytkownik / PATH).
+
+### 5.4 Okres prywatnego repozytorium
+
+Wydania w `bartkepl/UniProg` (openFPGALoader, aktualizacje programu) wymagają tokenu GitHub z prawem odczytu. Token wpisywany w ustawieniach programu i przechowywany w Menedżerze poświadczeń Windows (pakiet `keyring`). Po upublicznieniu repozytorium token jest zbędny.

@@ -57,3 +57,10 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Python tool caches
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+*.egg-info/

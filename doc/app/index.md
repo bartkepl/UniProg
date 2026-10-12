@@ -1,0 +1,33 @@
+# Program konfiguracyjny
+
+Program z graficznym interfejsem do obsługi programatora Uniprog (Windows, Python + PySide6 + pyftdi). Kod: katalog `app/`.
+
+## Dokumentacja
+
+| Dokument | Zawartość |
+|---|---|
+| [Koncepcja](koncepcja.md) | cel, zakres, profile, instalacja i aktualizacje — opis ogólny |
+| [Wymagania](wymagania.md) | wymagania funkcjonalne (WF) i niefunkcjonalne (WN) z priorytetami i kryteriami akceptacji |
+| [Architektura](architektura.md) | warstwy i pakiety, wątki, automat stanów urządzenia, interfejsy, model zadań, błędy, logowanie |
+| [Obsługa programatora](sprzet.md) | mapa bitów GPIO, stany trybów, kolejność przejść, blokady, EEPROM FT232H, sterownik USB |
+| [Narzędzia zewnętrzne](narzedzia.md) | OpenOCD, openFPGALoader, flashrom: konfiguracje, polecenia, parsowanie; menedżer narzędzi |
+| [Pamięci](pamieci.md) | wbudowane sterowniki I2C EEPROM i SPI NOR, podgląd hex |
+| [Model danych](dane.md) | złącza, profile celów, presety projektów, ustawienia, log operacji |
+| [Interfejs](interfejs.md) | okno główne, zakładki, dialogi, zasady prezentacji |
+| [Testy](testy.md) | poziomy testów, symulator, testy sprzętowe, CI |
+| [Plan](plan.md) | etapy M0–M7, podział pracy, zasady, ryzyka |
+
+Decyzje: ADR 0007 (technologia), 0008 (instalator i narzędzia), 0009 (architektura), 0010 (formaty danych i zależności), 0011 (sterownik USB), 0012 (openFPGALoader), 0013 (testy).
+
+## Stan
+
+| Etap | Stan |
+|---|---|
+| M0 szkielet | struktura `app/`, konfiguracja narzędzi deweloperskich, CI |
+| M1 model i podłączenie | – |
+| M2 rdzeń i narzędzia | – |
+| M3 pamięci wbudowane | – |
+| M4 menedżer narzędzi i instalator | – |
+| M5 sprzęt | – (wymaga zmontowanej płytki) |
+| M6 wydanie v1 | – |
+| M7 v1.x | – |

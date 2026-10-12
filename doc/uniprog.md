@@ -725,7 +725,7 @@ Program z graficznym interfejsem obsługuje cały programator. Funkcje wymagane:
 - zapis EEPROM FT232H (rozdz. 6) przy pierwszym uruchomieniu nowej płytki,
 - testy uruchomieniowe z rozdz. 18 (GPIO, detekcja napięć).
 
-Architektura i wymagania szczegółowe programu: [`konfigurator.md`](konfigurator.md), technologia i licencje: ADR 0007.
+Dokumentacja programu (wymagania, architektura, obsługa programatora, plan): [`app/index.md`](app/index.md); technologia i licencje: ADR 0007.
 
 ---
 

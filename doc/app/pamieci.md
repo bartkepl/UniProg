@@ -1,0 +1,69 @@
+# Wbudowane sterowniki pamięci
+
+Sterowniki I2C EEPROM i SPI NOR działające bezpośrednio przez MPSSE (pyftdi). Implementacja: `memories/`, na protokołach `I2cBus` / `SpiBus` (architektura.md, rozdz. 4), testowana na modelach z `hw/sim.py`.
+
+---
+
+## 1. I2C EEPROM 24Cxx (`memories/i2c_eeprom.py`)
+
+### 1.1 Typy
+
+| Typ | Rozmiar | Strona | Adres | Bity bloku w adresie urządzenia |
+|---|---|---|---|---|
+| 24C01 | 128 B | 8 B | 1 B | – |
+| 24C02 | 256 B | 8 B | 1 B | – |
+| 24C04 | 512 B | 16 B | 1 B | A8 |
+| 24C08 | 1 KiB | 16 B | 1 B | A8–A9 |
+| 24C16 | 2 KiB | 16 B | 1 B | A8–A10 |
+| 24C32 | 4 KiB | 32 B | 2 B | – |
+| 24C64 | 8 KiB | 32 B | 2 B | – |
+| 24C128 | 16 KiB | 64 B | 2 B | – |
+| 24C256 | 32 KiB | 64 B | 2 B | – |
+| 24C512 | 64 KiB | 128 B | 2 B | – |
+| 24CM01 | 128 KiB | 256 B | 2 B | A16 |
+
+Typ wybiera użytkownik (nie da się go wykryć jednoznacznie). Adres bazowy domyślnie 0x50 (A0–A2 = 0 przez R1–R3); dla pamięci w układzie konfigurowalny 0x50–0x57.
+
+### 1.2 Operacje
+
+| Operacja | Algorytm |
+|---|---|
+| skan | `probe()` adresów 0x08–0x77; wynik: lista adresów z ACK |
+| odczyt | zapis adresu, odczyt sekwencyjny w blokach ≤ 256 B (granice bloków A8–A10/A16) |
+| zapis | dzielenie danych na fragmenty nieprzekraczające granicy strony; po każdym fragmencie polling ACK (`probe()` co 0.5 ms, limit 20 ms) |
+| weryfikacja | odczyt i porównanie; `VerifyError` z adresem pierwszej różnicy i liczbą różnic |
+| kasowanie | zapis 0xFF na całym obszarze |
+
+Częstotliwość: 100 kHz (domyślnie), 400 kHz (opcja); 1 MHz tylko po weryfikacji na sprzęcie. Zapis tylko z `I2C_WP_LO = 1` (BL-7).
+
+## 2. SPI NOR (`memories/spi_nor.py`, `memories/sfdp.py`)
+
+### 2.1 Identyfikacja
+
+1. `0x9F` RDID → producent, typ, pojemność (3 B),
+2. `0x5A` SFDP: nagłówek `SFDP`, tablica podstawowa (BFPT) → gęstość, rozmiary kasowania i opkody, obsługa adresu 4-bajtowego,
+3. przy braku SFDP: pojemność z trzeciego bajtu JEDEC (2^n), kasowanie 4 KiB (0x20) i 64 KiB (0xD8),
+4. RDID = `FF FF FF` lub `00 00 00` → błąd „brak odpowiedzi pamięci (sprawdź VREF, CS#, zasilanie)”.
+
+### 2.2 Operacje
+
+| Operacja | Komendy |
+|---|---|
+| odczyt | `0x03` (≤ 16 MiB) lub `0x13` (adres 4 B); bloki 64 KiB na transakcję |
+| zapis | `0x06` WREN, `0x02` PP (strona 256 B, bez przekraczania granicy strony), polling `0x05` RDSR bit WIP |
+| kasowanie sektora / bloku | `0x06`, `0x20` (4 KiB) / `0xD8` (64 KiB) lub opkody z SFDP; polling WIP |
+| kasowanie całości | `0x06`, `0xC7`; polling WIP z limitem z SFDP lub 200 s |
+| zdjęcie ochrony | odczyt SR1; jeśli bity BP ≠ 0: `0x06`, `0x01` z BP = 0; ponowny odczyt i porównanie |
+| adres 4-bajtowy | dla > 16 MiB: komendy 4-bajtowe z SFDP (`0x13`, `0x12`, `0x21`, `0xDC`) lub `0xB7`/`0xE9` |
+| weryfikacja | odczyt i porównanie (jak I2C) |
+
+Zapis pliku: kasowanie tylko obszarów różniących się od pliku (porównanie z odczytem) — opcja „szybki zapis”; domyślnie kasowanie całego obszaru pliku.
+
+Częstotliwość SCK z presetu, domyślnie 6 MHz; maksymalna zależna od pomiaru na sprzęcie (otwarty punkt 2 specyfikacji).
+
+## 3. Podgląd hex (WF-55)
+
+- widok 16 B na wiersz, adres, hex, ASCII; tylko odczyt,
+- porównanie z plikiem: różnice podświetlone, licznik różnic, „następna/poprzednia różnica”,
+- dane z ostatniego odczytu trzymane w pamięci; zapis do pliku BIN lub Intel HEX,
+- model danych niezależny od widżetu (`gui/widgets/hex_view.py` korzysta z `bytes` i listy zakresów różnic z `memories/compare.py`).
