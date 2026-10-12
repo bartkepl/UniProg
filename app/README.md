@@ -1,0 +1,33 @@
+# Uniprog — program konfiguracyjny
+
+Program z graficznym interfejsem do obsługi programatora Uniprog. Dokumentacja: [`doc/app/`](../doc/app/index.md).
+
+## Środowisko deweloperskie (Windows)
+
+```
+cd app
+python -m venv .venv
+.venv\Scripts\python -m pip install -e .[dev]
+```
+
+## Uruchamianie
+
+```
+.venv\Scripts\python -m uniprog          # programator sprzętowy
+.venv\Scripts\python -m uniprog --sim    # symulowany programator
+```
+
+## Kontrola jakości
+
+```
+.venv\Scripts\python -m ruff check .
+.venv\Scripts\python -m ruff format --check .
+.venv\Scripts\python -m mypy
+.venv\Scripts\python -m pytest --cov
+```
+
+Te same kroki wykonuje CI (`.github/workflows/app-ci.yml`).
+
+## Struktura
+
+Pakiety i zależności między warstwami: [`doc/app/architektura.md`](../doc/app/architektura.md). Tylko `uniprog.gui` importuje Qt (test `test_core_layers_do_not_import_qt`).

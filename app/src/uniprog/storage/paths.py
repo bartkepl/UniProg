@@ -1,0 +1,1 @@
+"""Directories under %LocalAppData%\\Uniprog."""

@@ -1,0 +1,1 @@
+"""Program settings (TOML)."""
