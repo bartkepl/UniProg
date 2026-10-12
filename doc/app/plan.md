@@ -31,6 +31,7 @@ Etapy M1–M3 można realizować w trakcie projektowania i produkcji PCB. M4 mo�
 | upublicznienie repozytorium (warunek aktualizacji programu i pobierania openFPGALoadera z wydań) | autor | ustawienia konta GitHub |
 | pierwszy zapis EEPROM programatora w FT_PROG | autor | po montażu, przed M5 |
 | montaż płytki, pierwsze uruchomienie zasilania (spec. rozdz. 18 pkt 1–2) | autor | przed M5 |
+| pierwsze wydanie (tag `app-v0.1.0` po upublicznieniu repozytorium), test instalatora na czystym systemie (TS-11) | autor | po M4 |
 | testy sprzętowe TS-01…TS-12: podłączenia, pomiary, płytki docelowe (STM32, GW1N-9, W25Qxx, 24Cxx) | autor, program prowadzi przez kroki | wyniki z logu przekazywane do analizy |
 
 ## 3. Zasady pracy nad programem

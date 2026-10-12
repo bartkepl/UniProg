@@ -67,3 +67,8 @@ venv/
 
 # kicad-happy analysis output
 pcb/analysis/
+
+# Program build output (PyInstaller, Velopack)
+app/dist/
+app/build/
+app/releases/

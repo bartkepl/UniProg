@@ -27,7 +27,7 @@ Decyzje: ADR 0007 (technologia), 0008 (instalator i narzędzia), 0009 (architekt
 | M1 model i podłączenie | `hw/pins.py`, model złączy i profili, 8 profili wbudowanych, presety, ustawienia, okno główne z zakładką „Podłączenie”; testy zgodności z dokumentacją |
 | M2 rdzeń i narzędzia | `DeviceService` (wątek, automat stanów, odpytywanie 2 Hz), zadania i blokady BL-1/BL-2, symulator programatora, OpenOCD i openFPGALoader (generator konfiguracji, polecenia, parsery), atrapy narzędzi, zakładki „Operacje” i „Log”, log operacji JSON Lines, log programu do pliku; `fw/openocd/*.cfg` z generatora |
 | M3 pamięci wbudowane | sterowniki 24Cxx i SPI NOR (JEDEC, SFDP, BP, adres 4-bajtowy), przejścia trybów I2C/SPI z blokadami BL-3…BL-5, BL-7, sesje magistral w `DeviceService`, modele pamięci w symulatorze (błędy wstrzykiwane), BIN/Intel HEX, podgląd hex z porównaniem |
-| M4 menedżer narzędzi i instalator | – |
+| M4 menedżer narzędzi i instalator | menedżer narzędzi (wydania GitHub, SHA-256, instalacja, rejestr wersji), dialog „Narzędzia”, aktualizacje programu (Velopack, GitHub Releases), „O programie” z licencjami, ikona, PyInstaller `--onedir`, `vpk pack` (sprawdzone lokalnie), workflow `app-release.yml`, `THIRD_PARTY_LICENSES.md`; test instalacji na czystym systemie (TS-11) — po pierwszym wydaniu |
 | M5 sprzęt | – (wymaga zmontowanej płytki) |
 | M6 wydanie v1 | – |
 | M7 v1.x | – |

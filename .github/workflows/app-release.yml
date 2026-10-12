@@ -1,0 +1,60 @@
+name: app-release
+
+# Release of the configuration program: tag app-vX.Y.Z (= version in app/pyproject.toml
+# and uniprog.__version__). Builds the one-folder program, packs it with Velopack and
+# publishes Setup.exe, the portable zip and the update feed in GitHub Releases (ADR 0008).
+
+on:
+  push:
+    tags: ["app-v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without the app-v prefix (dry run: no upload)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "value=${GITHUB_REF_NAME#app-v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install
+        run: python -m pip install -e .[dev,build]
+      - name: Tests
+        run: python -m pytest
+      - name: Build
+        run: python packaging/build.py --version ${{ steps.version.outputs.value }}
+      - name: Velopack pack
+        run: |
+          dotnet tool install -g vpk
+          vpk pack --packId Uniprog --packVersion ${{ steps.version.outputs.value }} --packDir dist/uniprog --mainExe uniprog.exe --packTitle Uniprog --packAuthors bartkepl --icon packaging/uniprog.ico --outputDir releases
+      - name: Upload to GitHub Releases
+        if: github.event_name == 'push'
+        run: vpk upload github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} --outputDir releases --publish --releaseName "Uniprog ${{ steps.version.outputs.value }}" --tag ${{ github.ref_name }}
+      - name: Keep artifacts (dry run)
+        if: github.event_name != 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: uniprog-${{ steps.version.outputs.value }}
+          path: app/releases

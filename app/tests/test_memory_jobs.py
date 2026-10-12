@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-from test_device import Recorder, run_job
 from uniprog.core import operations
 from uniprog.core.device import DeviceService
 from uniprog.core.events import DeviceState
@@ -13,6 +12,8 @@ from uniprog.hw.sim import SimProvider
 from uniprog.hw.sim_memories import Sim24Cxx, SimSpiNor
 from uniprog.memories import hexfile
 from uniprog.targets import loader
+
+from test_device import Recorder, run_job
 
 PROFILES = {p.id: p for p in loader.load_builtin()[0]}
 

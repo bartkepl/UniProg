@@ -38,11 +38,15 @@ from uniprog.core.events import (
 from uniprog.errors import ProfileError
 from uniprog.gui import texts
 from uniprog.gui.bridge import EventBridge
+from uniprog.gui.dialogs.about_dialog import AboutDialog
 from uniprog.gui.dialogs.hex_dialog import HexDialog
+from uniprog.gui.dialogs.tools_dialog import ToolsDialog
+from uniprog.gui.dialogs.update_dialog import UpdateDialog
 from uniprog.gui.pages.connection import ConnectionPage
 from uniprog.gui.pages.log_page import LogPage
 from uniprog.gui.pages.operations import OperationsPage
 from uniprog.gui.widgets.target_panel import TargetPanel
+from uniprog.gui.worker import Background
 from uniprog.hw import pins
 from uniprog.hw.board import BoardProvider
 from uniprog.hw.sim import SimProvider
@@ -51,6 +55,7 @@ from uniprog.storage import settings as settings_store
 from uniprog.storage.settings import Settings
 from uniprog.targets.model import Preset, Profile
 from uniprog.tools import locate
+from uniprog.update import velopack as updater
 
 log = logging.getLogger(__name__)
 tool_log = logging.getLogger("uniprog.tool")
@@ -196,20 +201,16 @@ class MainWindow(QMainWindow):
                 group.addAction(action)
 
         menu_tools = self.menuBar().addMenu(texts.MENU_TOOLS)
-        for spec in locate.TOOLS.values():
-            action = menu_tools.addAction(texts.ACTION_TOOL_PATH.format(tool=spec.title))
-            action.triggered.connect(lambda _=False, name=spec.name: self._choose_tool(name))
-        menu_tools.addSeparator()
+        manager_action = menu_tools.addAction(texts.ACTION_TOOLS_MANAGER)
+        manager_action.triggered.connect(self.open_tools_dialog)
         info = menu_tools.addAction(texts.ACTION_TOOLS_INFO)
         info.triggered.connect(self._show_tools)
 
         menu_help = self.menuBar().addMenu(texts.MENU_HELP)
+        updates = menu_help.addAction(texts.ACTION_CHECK_UPDATES)
+        updates.triggered.connect(lambda: self.check_updates(silent=False))
         about = menu_help.addAction(texts.ACTION_ABOUT)
-        about.triggered.connect(
-            lambda: QMessageBox.about(
-                self, texts.APP_NAME, texts.ABOUT_TEXT.format(version=__version__)
-            )
-        )
+        about.triggered.connect(self.open_about)
 
     def _fill_recent_menu(self) -> None:
         self.recent_menu.clear()
@@ -228,14 +229,43 @@ class MainWindow(QMainWindow):
             return locate.find_tool(name, simulated=True)
         return locate.find_tool(name, self.settings.tool_paths.get(name, ""))
 
-    def _choose_tool(self, name: str) -> None:
-        spec = locate.TOOLS[name]
-        path, _ = QFileDialog.getOpenFileName(
-            self, texts.ACTION_TOOL_PATH.format(tool=spec.title), "", texts.TOOL_FILTER
-        )
-        if path:
-            self.settings.tool_paths[name] = path
-            self._show_tools()
+    def open_tools_dialog(self) -> ToolsDialog:
+        dialog = ToolsDialog(self.settings, self.simulated, parent=self)
+        dialog.open()
+        self.tools_dialog = dialog
+        return dialog
+
+    def open_about(self) -> AboutDialog:
+        dialog = AboutDialog(self.tools_summary(), self)
+        dialog.open()
+        self.about_dialog = dialog
+        return dialog
+
+    def check_updates(self, silent: bool) -> None:
+        """Check GitHub Releases in the background (WF-92); silent = start-up check."""
+        if not updater.updates_supported():
+            if not silent:
+                QMessageBox.information(self, texts.UPDATE_TITLE, texts.UPDATE_UNSUPPORTED)
+            return
+
+        def found(update: updater.UpdateCheck | None) -> None:
+            if update is None:
+                if not silent:
+                    QMessageBox.information(self, texts.UPDATE_TITLE, texts.UPDATE_NONE)
+                return
+            button = QPushButton(texts.UPDATE_AVAILABLE_BUTTON.format(version=update.available))
+            button.clicked.connect(lambda: UpdateDialog(update, self).open())
+            self.statusBar().addPermanentWidget(button)
+            if not silent:
+                UpdateDialog(update, self).open()
+
+        def failed(exc: Exception) -> None:
+            if not silent:
+                QMessageBox.warning(
+                    self, texts.UPDATE_TITLE, texts.UPDATE_FAILED.format(message=exc)
+                )
+
+        self.update_task = Background(lambda _p: updater.check(), found, failed).start()
 
     def tools_summary(self) -> str:
         lines = []

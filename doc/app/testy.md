@@ -50,7 +50,7 @@ Wykonywane na zmontowanej płytce; wynik zapisywany w logu programu i w `doc/app
 | Workflow | Wyzwalacz | Kroki |
 |---|---|---|
 | `app-ci.yml` | push/PR dotyczący `app/` | Windows, Python 3.13: `ruff check`, `ruff format --check`, `mypy`, `pytest` (z pytest-qt offscreen), raport pokrycia |
-| `app-release.yml` | tag `app-v*` | PyInstaller (`--onedir`), `vpk pack`, publikacja w Releases (etap M6) |
+| `app-release.yml` | tag `app-v*`; ręcznie (bez publikacji, artefakt) | testy, PyInstaller (`--onedir`, `packaging/build.py` z testem uruchomienia), `vpk pack`, `vpk upload github` |
 | `tools-openfpgaloader.yml` | ręcznie / tag `tools-openfpgaloader-v*` | kompilacja skrośna statycznego `openFPGALoader.exe`, SHA-256, publikacja (etap M6) |
 
-Uwaga: minuty GitHub Actions dla repozytorium prywatnego są limitowane w planie konta; workflow `app-ci.yml` uruchamia się tylko przy zmianach w `app/`.
+Workflow `app-ci.yml` uruchamia się przy zmianach w `app/`, `doc/uniprog.md`, `doc/app/` i `fw/` (testy zgodności z dokumentacją).

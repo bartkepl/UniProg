@@ -11,8 +11,6 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from uniprog.storage import paths
-
 
 @dataclass(frozen=True)
 class ToolSpec:
@@ -89,11 +87,11 @@ def fake_command(name: str) -> tuple[str, ...]:
 
 
 def _manager_candidates(spec: ToolSpec) -> list[Path]:
-    root = paths.tools_dir() / spec.name
-    if not root.is_dir():
-        return []
-    found = [p for p in root.rglob(spec.executable) if p.is_file()]
-    return sorted(found, reverse=True)
+    """Active version installed by the tool manager (tools.toml)."""
+    from uniprog.tools import manager  # manager imports this module
+
+    executable = manager.active_executable(spec.name)
+    return [executable] if executable is not None else []
 
 
 def find_tool(name: str, user_path: str = "", simulated: bool = False) -> ToolInfo | None:

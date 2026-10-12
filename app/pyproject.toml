@@ -46,7 +46,7 @@ src = ["src", "tests"]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
-known-local-folder = ["docs"]
+known-local-folder = ["docs", "test_device", "test_manager"]
 
 [tool.mypy]
 python_version = "3.13"
