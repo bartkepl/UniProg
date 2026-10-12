@@ -1,0 +1,104 @@
+schema = 1
+id = "stm32-swd"
+name = "STM32 (SWD)"
+category = "ARM"
+order = 10
+interface = "swd"
+connectors = ["tc2030", "tc2050"]
+engines = ["openocd"]
+operations = ["identify", "program", "verify", "erase", "read", "reset", "rdp-unlock", "option-bytes"]
+notes = [
+  "VREF z szyny zasilania I/O mikrokontrolera (1.1–5.5 V).",
+  "TC2050: pin 7 (AUX) może wymuszać BOOT0 — na płytce przez rezystor 1 kΩ.",
+]
+warnings = [
+  "TC2030: pin 3 płytki musi być nRESET (pinout zgodny z adapterem ST-LINK). Na płytce JTAG/SPI pin 3 to TDI/MOSI.",
+]
+labels = { "tc2050.7" = "BOOT0 (opcjonalnie)" }
+speed = { default = 4000, max = 10000 }
+
+# flash_driver: OpenOCD flash driver of the family (mass_erase, unlock, option bytes).
+
+[[family]]
+id = "f0"
+name = "STM32F0"
+target_cfg = "target/stm32f0x.cfg"
+flash_driver = "stm32f1x"
+flash_base = 0x08000000
+
+[[family]]
+id = "f1"
+name = "STM32F1"
+target_cfg = "target/stm32f1x.cfg"
+flash_driver = "stm32f1x"
+flash_base = 0x08000000
+
+[[family]]
+id = "f3"
+name = "STM32F3"
+target_cfg = "target/stm32f3x.cfg"
+flash_driver = "stm32f1x"
+flash_base = 0x08000000
+
+[[family]]
+id = "f4"
+name = "STM32F4"
+target_cfg = "target/stm32f4x.cfg"
+flash_driver = "stm32f2x"
+flash_base = 0x08000000
+
+[[family]]
+id = "f7"
+name = "STM32F7"
+target_cfg = "target/stm32f7x.cfg"
+flash_driver = "stm32f2x"
+flash_base = 0x08000000
+
+[[family]]
+id = "g0"
+name = "STM32G0"
+target_cfg = "target/stm32g0x.cfg"
+flash_driver = "stm32l4x"
+flash_base = 0x08000000
+
+[[family]]
+id = "g4"
+name = "STM32G4"
+target_cfg = "target/stm32g4x.cfg"
+flash_driver = "stm32l4x"
+flash_base = 0x08000000
+
+[[family]]
+id = "h7"
+name = "STM32H7"
+target_cfg = "target/stm32h7x.cfg"
+flash_driver = "stm32h7x"
+flash_base = 0x08000000
+
+[[family]]
+id = "l0"
+name = "STM32L0"
+target_cfg = "target/stm32l0.cfg"
+flash_driver = "stm32lx"
+flash_base = 0x08000000
+
+[[family]]
+id = "l4"
+name = "STM32L4"
+target_cfg = "target/stm32l4x.cfg"
+flash_driver = "stm32l4x"
+flash_base = 0x08000000
+
+[[family]]
+id = "u5"
+name = "STM32U5"
+target_cfg = "target/stm32u5x.cfg"
+flash_driver = "stm32l4x"
+flash_base = 0x08000000
+
+[[family]]
+id = "wb"
+name = "STM32WB"
+target_cfg = "target/stm32wbx.cfg"
+flash_driver = "stm32l4x"
+flash_base = 0x08000000

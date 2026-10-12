@@ -76,7 +76,7 @@ Kable Tag-Connect TC2030-IDC-NL i TC2050-IDC-NL mają mapowanie 1:1: pin n stopk
 - Pary SWDIO/TMS, SWCLK/TCK i SWO/TDO pokrywają się z ARM SWJ-DP.
 - JTAG i SPI mają identyczne mapowanie MPSSE (TCK=SCK, TDI=MOSI, TDO=MISO, TMS=CS). Programator przełącza tylko tryb SWD ↔ (JTAG/SPI).
 - **Pin 3 decyduje się na etapie projektu PCB targetu:** na płytkach SWD jest nRESET, na płytkach JTAG/SPI jest TDI/MOSI.
-- Stopka TC2030: piny 1–3 w jednym rzędzie, 4–6 w drugim, pin 1 naprzeciw pinu 6 (rysunek producenta).
+- Stopka TC2030 (widok od strony elementów, rysunek TC2030-IDC-NL-FP): górny rząd 2-4-6, dolny 1-3-5, pin 1 naprzeciw pinu 2; jeden otwór ustalający z lewej, dwa z prawej.
 
 ### 2.2 10-pin (TC2050), układ sygnałów ARM Cortex Debug 10-pin
 

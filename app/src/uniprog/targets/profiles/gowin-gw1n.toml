@@ -1,0 +1,31 @@
+schema = 1
+id = "gowin-gw1n"
+name = "Gowin GW1N / GW1NR"
+category = "FPGA"
+order = 20
+interface = "jtag"
+connectors = ["tc2050"]
+engines = ["openfpgaloader"]
+operations = ["identify", "load-sram", "program-flash"]
+notes = [
+  "VREF z napięcia VCCIO banku z pinami JTAG.",
+  "Pin 10 = RECONFIG_N (open-drain), pin 7 = JTAGSEL_N przez 1 kΩ na płytce.",
+  "JTAGSEL_N potrzebny tylko, gdy piny JTAG są w projekcie użyte jako GPIO; utrzymanie stanu niskiego wymaga kabla uniprog (v1.x).",
+]
+labels = { "tc2050.10" = "RECONFIG_N", "tc2050.7" = "JTAGSEL_N" }
+speed = { default = 6000, max = 15000 }
+
+[[family]]
+id = "gw1n-1"
+name = "GW1N-1"
+flash_kind = "embedded"
+
+[[family]]
+id = "gw1n-4"
+name = "GW1N-4 / GW1NR-4"
+flash_kind = "embedded"
+
+[[family]]
+id = "gw1n-9c"
+name = "GW1N-9C / GW1NR-9C"
+flash_kind = "embedded"

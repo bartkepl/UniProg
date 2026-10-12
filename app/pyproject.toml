@@ -45,6 +45,9 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 
+[tool.ruff.lint.isort]
+known-local-folder = ["docs"]
+
 [tool.mypy]
 python_version = "3.13"
 mypy_path = "src"

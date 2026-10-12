@@ -1,0 +1,107 @@
+schema = 1
+id = "i2c-24cxx"
+name = "I2C EEPROM 24Cxx"
+category = "Pamięci"
+order = 20
+interface = "i2c"
+connectors = ["soic8"]
+engines = ["i2c-builtin"]
+operations = ["scan", "read", "program", "verify", "erase"]
+notes = [
+  "Kabel klipsa SOIC-8 lub adapter z podstawką do złącza J4.",
+  "Kabel Tag-Connect odłączony (VREF = 0).",
+  "Pamięć zasilana z płytki (0.8–3.3 V) albo z programatora (ok. 3.0 V), gdy na J4.8 nie ma napięcia.",
+  "W układzie: inne urządzenia master na magistrali nieaktywne; WP podciągnięty rezystorem, nie na stałe.",
+]
+speed = { default = 100, max = 400 }
+
+# size: bytes, page: write page, addr_bytes: word address length,
+# block_bits: device-address bits used as memory address (A8-A10, A16).
+
+[[family]]
+id = "24c01"
+name = "24C01 (128 B)"
+size = 128
+page = 8
+addr_bytes = 1
+block_bits = 0
+
+[[family]]
+id = "24c02"
+name = "24C02 (256 B)"
+size = 256
+page = 8
+addr_bytes = 1
+block_bits = 0
+
+[[family]]
+id = "24c04"
+name = "24C04 (512 B)"
+size = 512
+page = 16
+addr_bytes = 1
+block_bits = 1
+
+[[family]]
+id = "24c08"
+name = "24C08 (1 KiB)"
+size = 1024
+page = 16
+addr_bytes = 1
+block_bits = 2
+
+[[family]]
+id = "24c16"
+name = "24C16 (2 KiB)"
+size = 2048
+page = 16
+addr_bytes = 1
+block_bits = 3
+
+[[family]]
+id = "24c32"
+name = "24C32 (4 KiB)"
+size = 4096
+page = 32
+addr_bytes = 2
+block_bits = 0
+
+[[family]]
+id = "24c64"
+name = "24C64 (8 KiB)"
+size = 8192
+page = 32
+addr_bytes = 2
+block_bits = 0
+
+[[family]]
+id = "24c128"
+name = "24C128 (16 KiB)"
+size = 16384
+page = 64
+addr_bytes = 2
+block_bits = 0
+
+[[family]]
+id = "24c256"
+name = "24C256 (32 KiB)"
+size = 32768
+page = 64
+addr_bytes = 2
+block_bits = 0
+
+[[family]]
+id = "24c512"
+name = "24C512 (64 KiB)"
+size = 65536
+page = 128
+addr_bytes = 2
+block_bits = 0
+
+[[family]]
+id = "24cm01"
+name = "24CM01 (128 KiB)"
+size = 131072
+page = 256
+addr_bytes = 2
+block_bits = 1

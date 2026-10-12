@@ -1,0 +1,41 @@
+schema = 1
+id = "cortex-m-swd"
+name = "ARM Cortex-M (SWD)"
+category = "ARM"
+order = 20
+interface = "swd"
+connectors = ["tc2030", "tc2050"]
+engines = ["openocd"]
+operations = ["identify", "program", "verify", "erase", "read", "reset"]
+notes = [
+  "VREF z szyny zasilania I/O mikrokontrolera (1.1–5.5 V).",
+]
+warnings = [
+  "TC2030: pin 3 płytki musi być nRESET. Na płytce JTAG/SPI pin 3 to TDI/MOSI.",
+]
+speed = { default = 4000, max = 10000 }
+
+[[family]]
+id = "nrf52"
+name = "Nordic nRF52"
+target_cfg = "target/nrf52.cfg"
+erase_cmd = "nrf5 mass_erase"
+flash_base = 0x00000000
+
+[[family]]
+id = "rp2040"
+name = "Raspberry Pi RP2040 (rdzeń 0, bez multidrop)"
+target_cfg = "target/rp2040.cfg"
+flash_base = 0x10000000
+
+[[family]]
+id = "samd"
+name = "Microchip SAM D"
+target_cfg = "target/at91samdXX.cfg"
+erase_cmd = "at91samd chip-erase"
+flash_base = 0x00000000
+
+[[family]]
+id = "user"
+name = "Własny plik konfiguracji OpenOCD"
+target_cfg = ""

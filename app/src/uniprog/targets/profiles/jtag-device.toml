@@ -1,0 +1,23 @@
+schema = 1
+id = "jtag-device"
+name = "Urządzenie JTAG (OpenOCD)"
+category = "ARM"
+order = 30
+interface = "jtag"
+connectors = ["tc2030", "tc2050"]
+engines = ["openocd"]
+operations = ["identify", "program", "verify", "read", "reset"]
+notes = [
+  "VREF z szyny zasilania I/O układu (1.1–5.5 V).",
+  "Plik konfiguracji celu OpenOCD wskazywany w presecie (skan łańcucha bez pliku).",
+  "TC2030 nie ma nRESET — reset tylko przez JTAG; nRESET na pinie 10 złącza TC2050.",
+]
+warnings = [
+  "TC2030: pin 3 płytki musi być TDI. Na płytce SWD pin 3 to nRESET.",
+]
+speed = { default = 6000, max = 15000 }
+
+[[family]]
+id = "user"
+name = "Własny plik konfiguracji OpenOCD"
+target_cfg = ""

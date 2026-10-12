@@ -24,7 +24,7 @@ Decyzje: ADR 0007 (technologia), 0008 (instalator i narzędzia), 0009 (architekt
 | Etap | Stan |
 |---|---|
 | M0 szkielet | struktura `app/`, konfiguracja narzędzi deweloperskich, CI |
-| M1 model i podłączenie | – |
+| M1 model i podłączenie | `hw/pins.py`, model złączy i profili, 8 profili wbudowanych, presety, ustawienia, okno główne z zakładką „Podłączenie”; testy zgodności z dokumentacją |
 | M2 rdzeń i narzędzia | – |
 | M3 pamięci wbudowane | – |
 | M4 menedżer narzędzi i instalator | – |

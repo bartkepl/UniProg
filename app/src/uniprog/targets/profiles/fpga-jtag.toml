@@ -1,0 +1,19 @@
+schema = 1
+id = "fpga-jtag"
+name = "FPGA (JTAG)"
+category = "FPGA"
+order = 10
+interface = "jtag"
+connectors = ["tc2030", "tc2050"]
+engines = ["openfpgaloader"]
+operations = ["identify", "load-sram", "program-flash"]
+notes = [
+  "VREF z napięcia banku z pinami JTAG (1.1–5.5 V).",
+  "Układ wykrywany automatycznie przez openFPGALoader.",
+  "TC2050: pin 10 = PROGRAM_B (Xilinx) / nCONFIG (Altera) / PROGRAMN (Lattice), open-drain.",
+]
+warnings = [
+  "TC2030: pin 3 płytki musi być TDI. Na płytce SWD pin 3 to nRESET.",
+]
+labels = { "tc2050.10" = "PROGRAM_B / nCONFIG" }
+speed = { default = 6000, max = 15000 }

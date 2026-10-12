@@ -1,20 +1,30 @@
-"""QApplication set-up and the M0 placeholder window."""
+"""QApplication set-up and start of the main window (doc/app/architektura.md 8)."""
 
-from PySide6.QtWidgets import QApplication, QLabel, QMainWindow
+import logging
 
-from uniprog import __version__
-from uniprog.gui import texts
+from PySide6.QtWidgets import QApplication
+
+from uniprog.gui.main_window import MainWindow
+from uniprog.storage import paths, settings
+from uniprog.targets import loader
+
+log = logging.getLogger(__name__)
 
 
-def create_main_window(simulated: bool) -> QMainWindow:
-    window = QMainWindow()
-    window.setWindowTitle(texts.window_title(__version__, simulated))
-    window.setCentralWidget(QLabel(texts.SKELETON_PLACEHOLDER))
-    window.resize(1100, 700)
-    return window
+def create_main_window(simulated: bool) -> MainWindow:
+    profiles, errors = loader.load_all(paths.profiles_dir())
+    for error in errors:
+        log.warning("Profile error: %s (%s)", error.message, error.details)
+    return MainWindow(
+        profiles=profiles,
+        settings=settings.load(),
+        simulated=simulated,
+        profile_errors=len(errors),
+    )
 
 
 def run(simulated: bool = False) -> int:
+    logging.basicConfig(level=logging.INFO)
     app = QApplication.instance() or QApplication([])
     window = create_main_window(simulated)
     window.show()

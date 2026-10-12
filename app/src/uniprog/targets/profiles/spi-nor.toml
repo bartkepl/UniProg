@@ -1,0 +1,19 @@
+schema = 1
+id = "spi-nor"
+name = "Pamięć SPI NOR"
+category = "Pamięci"
+order = 10
+interface = "spi"
+connectors = ["tc2030", "tc2050"]
+engines = ["spi-builtin", "flashrom"]
+operations = ["identify", "read", "erase", "program", "verify", "unprotect"]
+host_reset = true
+notes = [
+  "VREF z zasilania pamięci (1.1–5.5 V).",
+  "Pamięć współdzielona z FPGA/MCU: złącze TC2050, pin 10 trzyma host w resecie.",
+  "WP# i HOLD# pamięci podciągnięte na płytce.",
+]
+warnings = [
+  "TC2030: pin 3 płytki musi być MOSI. Na płytce SWD pin 3 to nRESET.",
+]
+speed = { default = 6000, max = 30000 }

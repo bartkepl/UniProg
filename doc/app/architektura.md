@@ -32,9 +32,9 @@ app/src/uniprog/
 │   ├── fpga.py        openFPGALoader: polecenia, parser postępu
 │   ├── flashrom.py    flashrom: polecenia, parser
 │   └── manager.py     menedżer narzędzi: wydania, pobieranie, SHA-256, instalacja
+├── errors.py    hierarchia wyjątków — wspólna dla wszystkich warstw
 ├── core/        logika operacji, niezależna od GUI
 │   ├── events.py      typy zdarzeń
-│   ├── errors.py      hierarchia wyjątków
 │   ├── device.py      DeviceService: właściciel urządzenia, automat stanów, odpytywanie
 │   ├── interlocks.py  blokady bezpieczeństwa (sprzet.md, rozdz. 5)
 │   ├── jobs.py        Job, Step, JobRunner, JobResult
@@ -52,8 +52,8 @@ app/src/uniprog/
     ├── bridge.py      adapter zdarzeń core → sygnały Qt
     ├── texts.py       wszystkie teksty interfejsu (PL)
     ├── main_window.py
-    ├── pages/         podłączenie, operacje, log
-    ├── widgets/       ConnectorView, HexView, StatusBar, TargetTree
+    ├── pages/         connection.py (Podłączenie), operacje, log
+    ├── widgets/       connector_view.py, target_panel.py, HexView, StatusBar
     └── dialogs/       pierwsze uruchomienie, narzędzia, EEPROM, test płytki, presety, O programie
 ```
 
@@ -172,6 +172,8 @@ Operacja z interfejsu (np. „Zapisz” dla STM32) jest tłumaczona przez `core/
 `JobRunner` wykonuje kroki w wątku urządzenia, publikuje postęp i log, obsługuje przerwanie i gwarantuje krok końcowy (stan domyślny) w bloku `finally`. Tryb seryjny (v1.x) używa tego samego `Job` w pętli z wyzwalaniem zboczem `VREF_OK` (WF-80, WF-81).
 
 ## 6. Błędy
+
+Moduł `uniprog/errors.py` leży poza warstwami, bo wyjątki zgłaszają także `targets` i `storage` (np. `ProfileError`), które nie mogą importować `core`.
 
 ```
 UniprogError

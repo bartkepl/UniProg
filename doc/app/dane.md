@@ -13,7 +13,7 @@ Model w kodzie (nie w TOML), bo wynika ze sprzętu i zmienia się tylko z rewizj
 class PinDef:
     number: int
     net: str            # schematic net, e.g. "TGT_DIO"
-    role: PinRole       # VREF, GND, CLOCK, OUT, IN, IO, RESET, AUX, NC
+    role: PinRole       # VREF, GND, CLOCK, OUT, IN, IO, RESET, AUX, ADDR, NC
 
 @dataclass(frozen=True)
 class Connector:
@@ -43,18 +43,20 @@ Geometria stopek (widok od strony płytki, rysunki Tag-Connect):
 | `id` | str | tak | identyfikator unikalny |
 | `name` | str | tak | nazwa na liście |
 | `category` | str | tak | grupa na liście (`ARM`, `FPGA`, `Pamięci`) |
+| `order` | int | nie | kolejność w grupie (domyślnie 100) |
 | `interface` | str | tak | `swd`, `jtag`, `spi`, `i2c` |
 | `connectors` | list[str] | tak | dozwolone złącza |
 | `engines` | list[str] | tak | `openocd`, `openfpgaloader`, `spi-builtin`, `flashrom`, `i2c-builtin`; pierwszy = domyślny |
-| `operations` | list[str] | tak | `identify`, `program`, `verify`, `erase`, `read`, `reset`, `scan`, `load-sram`, `program-flash` |
-| `notes` | list[str] | nie | wymagania wobec płytki (instrukcja) |
+| `operations` | list[str] | tak | `identify`, `program`, `verify`, `erase`, `read`, `reset`, `scan`, `load-sram`, `program-flash`, `unprotect` (SPI NOR), `rdp-unlock`, `option-bytes` (STM32, WF-23) |
+| `notes` | list[str] | nie | wymagania wobec płytki (lista kontrolna w instrukcji) |
+| `warnings` | list[str] | nie | ostrzeżenia wyróżnione w instrukcji i przed pierwszą operacją (WF-14) |
 | `labels` | table | nie | `"{złącze}.{pin}" = "etykieta"` |
 | `host_reset` | bool | nie | opcja trzymania hosta w resecie (pin 10) |
 | `speed` | table | nie | `default`, `max` (kHz) |
 | `[[family]]` | array of tables | nie | warianty: `id`, `name`, pola specyficzne dla silnika |
 
 Pola specyficzne:
-- OpenOCD: `target_cfg`, `erase_cmd`, `flash_base`,
+- OpenOCD: `target_cfg` (pusty = plik wskazywany w presecie), `flash_driver` (sterownik flash OpenOCD rodziny: `mass_erase`, `unlock`, option bytes), `erase_cmd` (gdy brak `flash_driver`), `flash_base`,
 - I2C: `size`, `page`, `addr_bytes`, `block_bits`,
 - openFPGALoader: `fpga_part` (informacyjnie), `flash_kind` (`external`, `embedded`).
 
@@ -80,7 +82,7 @@ speed = { default = 4000, max = 10000 }
 id = "f4"
 name = "STM32F4"
 target_cfg = "target/stm32f4x.cfg"
-erase_cmd = "stm32f4x mass_erase 0"
+flash_driver = "stm32f2x"
 flash_base = 0x08000000
 ```
 
@@ -125,6 +127,10 @@ block_bits = 0
 ```
 
 ### 2.3 Walidacja (`targets/loader.py`)
+
+Notatka lub ostrzeżenie zaczynające się od nazwy złącza (`TC2030:`, `TC2050:`) jest wyświetlane tylko przy tym złączu.
+
+Profile użytkownika: `%LocalAppData%\Uniprog\profiles\*.toml`; profil o tym samym `id` zastępuje wbudowany.
 
 Sprawdzane przy wczytaniu: wersja schematu, unikalność `id`, zgodność `connectors` z `interface` (np. `soic8` tylko z `i2c`), istnienie złączy i pinów w `labels`, dozwolone `engines` i `operations`, typy pól. Błędny profil jest pomijany z ostrzeżeniem w logu (`ProfileError`).
 
