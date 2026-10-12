@@ -60,7 +60,7 @@
           "hatch_smoothing_level": 0,
           "hatch_smoothing_value": 0.1,
           "hatch_thickness": 1.0,
-          "min_clearance": 0.5,
+          "min_clearance": 0.35,
           "min_island_area": 10.0,
           "min_thickness": 0.25,
           "pad_connection": 1,
@@ -81,7 +81,16 @@
           "width": 0.22
         }
       ],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "silk_edge_clearance|104790000|79700000|7a0650ba-057b-4254-b401-924fa5a8c2e6|715de629-1c2e-4b09-8b1f-f432c5170c00",
+          ""
+        ],
+        [
+          "silk_edge_clearance|104790000|89100000|7a0650ba-057b-4254-b401-924fa5a8c2e6|9d44f7a9-8f1d-4766-bbfa-c3875888033c",
+          ""
+        ]
+      ],
       "meta": {
         "version": 2
       },
@@ -183,6 +192,7 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
+          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -194,6 +204,7 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
+          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -205,6 +216,7 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
+          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -567,14 +579,30 @@
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
+      },
+      {
+        "clearance": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_width": 0.3,
+        "name": "USB",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "tuning_profile": ""
       }
     ],
     "meta": {
       "version": 5
     },
-    "net_colors": null,
-    "netclass_assignments": null,
-    "netclass_patterns": []
+    "net_colors": {},
+    "netclass_assignments": {},
+    "netclass_patterns": [
+      {
+        "netclass": "USB",
+        "pattern": "*USB_D*"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {
@@ -759,7 +787,7 @@
         "uuid": "01610d6a-8b2b-436d-a0da-419b886f792d"
       }
     ],
-    "used_designators": "R1-15,R17-44,R46-49,R51-58,#FLG1-7,IC1-2,J1-4,#PWR1-87,D1-8,C1-41,FB1-3,F1-2,Q1-3,U1-14,Y1",
+    "used_designators": "#FLG1-7,#PWR1-87,C1-41,D1-8,F1-2,FB1-3,IC1-2,J1-4,Q1-3,R1-15,R17-44,R46-49,R51-58,U1-14,Y1",
     "variants": []
   },
   "sheets": [
