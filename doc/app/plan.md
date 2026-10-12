@@ -28,8 +28,7 @@ Etapy M1–M3 można realizować w trakcie projektowania i produkcji PCB. M4 mo�
 | decyzje projektowe programu i ich zapis w ADR (kontekst, warianty, uzasadnienie) | autor | decyzje zapisywane w ADR w dowolnym momencie |
 | CI (GitHub Actions), skrypty budowania, `vpk pack` | autor | |
 | przegląd interfejsu po M1 i M2 (zrzuty ekranu / uruchomienie `--sim`) | autor | uwagi do ergonomii przed M3 |
-| włączenie GitHub Actions dla repozytorium prywatnego, kontrola zużycia minut | autor | ustawienia konta GitHub |
-| token GitHub (fine-grained, odczyt `bartkepl/UniProg`) do aktualizacji w okresie prywatnym | autor | wpisywany w programie, nie trafia do repozytorium |
+| upublicznienie repozytorium (warunek aktualizacji programu i pobierania openFPGALoadera z wydań) | autor | ustawienia konta GitHub |
 | zgłoszenie definicji kabla `uniprog` do openFPGALoadera (fork + PR z konta GitHub) | autor | M7; licencja Apache-2.0 |
 | montaż płytki, pierwsze uruchomienie zasilania (spec. rozdz. 18 pkt 1–2) | autor | przed M5 |
 | testy sprzętowe TS-01…TS-12: podłączenia, pomiary, płytki docelowe (STM32, GW1N-9, W25Qxx, 24Cxx) | autor, program prowadzi przez kroki | wyniki z logu przekazywane do analizy |

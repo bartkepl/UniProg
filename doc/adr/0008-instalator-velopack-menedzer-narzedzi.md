@@ -14,7 +14,7 @@ Program ma być instalowany przez osoby bez środowiska Pythona, aktualizować s
 ## Rozważane warianty
 
 1. Instalator MSI/Inno Setup bez aktualizacji automatycznych; narzędzia instalowane ręcznie.
-2. **Velopack** (MIT): instalator `Setup.exe` w profilu użytkownika, aktualizacje pełne i różnicowe z GitHub Releases, pakiet Pythona `velopack` (`App().run()`, `UpdateManager`, `GithubSource` z opcjonalnym tokenem); osobny menedżer narzędzi w programie.
+2. **Velopack** (MIT): instalator `Setup.exe` w profilu użytkownika, aktualizacje pełne i różnicowe z GitHub Releases, pakiet Pythona `velopack` (`App().run()`, `UpdateManager`, `GithubSource`); osobny menedżer narzędzi w programie.
 3. Paczka zawierająca narzędzia zewnętrzne — wymaga dystrybucji binariów GPL razem z programem i ich aktualizacji przy każdym wydaniu programu.
 
 ## Decyzja
@@ -24,6 +24,6 @@ Wariant 2. Narzędzia zewnętrzne instaluje i aktualizuje menedżer w programie:
 ## Konsekwencje
 
 - Instalacja bez uprawnień administratora; aktualizacja programu po potwierdzeniu użytkownika.
-- W okresie prywatnego repozytorium aktualizacje i pobieranie openFPGALoadera wymagają tokenu GitHub z prawem odczytu, przechowywanego w Menedżerze poświadczeń Windows.
+- Aktualizacje programu i pobieranie openFPGALoadera korzystają wyłącznie z publicznych wydań GitHub (bez tokenu). Do czasu upublicznienia repozytorium funkcje te są nieaktywne, a paczki instaluje się ręcznie (zmiana 2026-10-12: repozytorium zostaje upublicznione wkrótce, obsługa tokenu nie uzasadnia dodatkowej zależności i przechowywania poświadczeń).
 - Budowa paczek w CI wymaga .NET SDK (narzędzie `vpk`) na maszynie budującej.
 - Niepodpisany instalator wywołuje ostrzeżenie SmartScreen; decyzja o certyfikacie pozostaje otwarta.

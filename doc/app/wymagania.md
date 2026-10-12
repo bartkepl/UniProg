@@ -76,7 +76,7 @@ Każde wymaganie v1 ma kryterium akceptacji; testy z [testy.md](testy.md) odwoł
 |---|---|---|---|
 | WF-90 | Menedżer narzędzi: wykrycie OpenOCD, openFPGALoader, flashrom (ścieżka, wersja), instalacja/aktualizacja OpenOCD i openFPGALoader, wskazanie własnej instalacji (ADR 0008). | v1 | Instalacja na czystym systemie bez narzędzi kończy się działającymi operacjami ARM i FPGA. |
 | WF-91 | Instalator Velopack, instalacja w profilu użytkownika, skrót w menu Start. | v1 | Instalacja bez uprawnień administratora. |
-| WF-92 | Sprawdzanie i instalacja aktualizacji programu po potwierdzeniu, z listą zmian. | v1 | Aktualizacja z GitHub Releases (po upublicznieniu) lub z tokenem dostępu (okres prywatny). |
+| WF-92 | Sprawdzanie i instalacja aktualizacji programu po potwierdzeniu, z listą zmian. | v1 | Aktualizacja z publicznych GitHub Releases; bez tokenu dostępu. |
 | WF-93 | Okno „O programie” z wersją, licencjami zależności i wersjami narzędzi. | v1 | Teksty licencji LGPL dostępne w programie i w katalogu instalacji. |
 
 ## 7. Wymagania niefunkcjonalne

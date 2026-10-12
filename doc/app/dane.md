@@ -167,7 +167,7 @@ file = "bitstream"
 | `updates.check_on_start` | sprawdzanie aktualizacji przy starcie |
 | `log.level_file` | poziom logu do pliku |
 
-Token GitHub (okres prywatny) nie jest zapisywany w pliku, tylko w Menedżerze poświadczeń Windows (`keyring`).
+Program nie przechowuje poświadczeń; aktualizacje korzystają z publicznych wydań GitHub.
 
 ## 5. Log operacji (`%LocalAppData%\Uniprog\logs\jobs.jsonl`)
 

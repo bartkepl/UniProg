@@ -26,7 +26,6 @@ Zależności programu:
 | pyusb | BSD-3-Clause | dostęp USB |
 | libusb-package | Apache-2.0 (biblioteka libusb: LGPL-2.1) | biblioteka libusb dla Windows |
 | tomli-w | MIT | zapis TOML |
-| keyring | MIT | token GitHub w Menedżerze poświadczeń |
 | velopack | MIT | instalator, aktualizacje |
 
 Narzędzia deweloperskie (poza paczką): pytest (MIT), pytest-qt (MIT), ruff (MIT), mypy (MIT), PyInstaller (GPL-2.0 z wyjątkiem dla budowanych aplikacji).

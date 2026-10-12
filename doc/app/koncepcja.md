@@ -260,7 +260,8 @@ Etapy 1–3 powstają równolegle z projektem PCB; etapy 4–5 po zmontowaniu p�
 ## 11. Otwarte punkty
 
 1. Definicja kabla `uniprog` w openFPGALoaderze (rozdz. 9.1): zgłoszenie do projektu; wartości bajtów po zamrożeniu mapy GPIO.
-2. Źródło aktualizacji w okresie prywatnego repozytorium (rozdz. 7).
-3. Zapis konfiguracji EEPROM FT232H: pyftdi nie udostępnia ustawienia typu portu i sterownika dla FT232H przez `set_property`; program modyfikuje bajty 0x00–0x01 obrazu i przelicza sumę kontrolną (`Ftdi.calc_eeprom_checksum`, `Ftdi.write_eeprom`). Weryfikacja na sprzęcie.
+2. Zapis konfiguracji EEPROM FT232H: pyftdi nie udostępnia ustawienia typu portu i sterownika dla FT232H przez `set_property`; program modyfikuje bajty 0x00–0x01 obrazu i przelicza sumę kontrolną (`Ftdi.calc_eeprom_checksum`, `Ftdi.write_eeprom`). Weryfikacja na sprzęcie.
+
+Rozstrzygnięte 2026-10-12: aktualizacje wyłącznie z publicznych wydań GitHub, bez tokenu (ADR 0008).
 
 Rozstrzygnięte 2026-10-09: język interfejsu polski; instalator i aktualizacje przez Velopack z menedżerem narzędzi (rozdz. 5.1, 7); profile z rozdz. 9 łącznie z Gowin GW1N na złączu 10-pin.

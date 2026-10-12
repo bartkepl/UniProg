@@ -133,4 +133,4 @@ Kolejność: ścieżka wskazana przez użytkownika → wersja aktywna z menedże
 
 ### 5.4 Okres prywatnego repozytorium
 
-Wydania w `bartkepl/UniProg` (openFPGALoader, aktualizacje programu) wymagają tokenu GitHub z prawem odczytu. Token wpisywany w ustawieniach programu i przechowywany w Menedżerze poświadczeń Windows (pakiet `keyring`). Po upublicznieniu repozytorium token jest zbędny.
+Wydania w `bartkepl/UniProg` (openFPGALoader, aktualizacje programu) są pobierane bez uwierzytelniania. Dopóki repozytorium jest prywatne, menedżer narzędzi i aktualizacje programu zgłaszają brak dostępu do wydań; program nie obsługuje tokenów dostępu.
