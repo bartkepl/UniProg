@@ -37,3 +37,4 @@ Plik `NNNN-krotki-opis.md`, numeracja od `0001`:
 | [0011](0011-sterownik-winusb-libwdi.md) | Sterownik USB: WinUSB instalowany przez libwdi | przyjęta |
 | [0012](0012-openfpgaloader-build-i-kabel.md) | openFPGALoader: statyczny build w CI i definicja kabla uniprog | przyjęta |
 | [0013](0013-strategia-testow-programu.md) | Strategia testów programu: symulator, atrapy narzędzi, testy sprzętowe | przyjęta |
+| [0014](0014-wlasny-vid-pid.md) | Własna para VID/PID w EEPROM FT232H; flashrom od v1.x we własnym buildzie | przyjęta |

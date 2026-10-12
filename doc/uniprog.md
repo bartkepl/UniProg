@@ -44,7 +44,7 @@ Obsługa odbywa się przez program konfiguracyjny (rozdz. 17.7): użytkownik wyb
 | Wsteczna kompatybilność z pinoutem ST-LINK V3 na TC2030 | Pinout 6-pin w trybie SWD identyczny z obecnym (przetestowana płytka) |
 | ARM (SWD, JTAG) | OpenOCD, sterownik `ftdi` |
 | FPGA (JTAG) | openFPGALoader, kabel `ft232` |
-| Pamięci SPI NOR | flashrom, `ft2232_spi:type=232H` |
+| Pamięci SPI NOR | implementacja wbudowana (pyftdi); flashrom od v1.x we własnym buildzie z `type=uniprog` (ADR 0014) |
 | Pamięci I2C EEPROM (24Cxx) | pyftdi (MPSSE I2C), osobne złącze J4 |
 | Wielonapięciowość Tag-Connect 1.1–5.5 V | Translatory z VCCB = VREF z targetu |
 | Wielonapięciowość I2C 0.8–3.3 V | Bufor TCA9617A, VCCA = zasilanie pamięci |
@@ -303,12 +303,13 @@ Przydział ACBUS3 i ACBUS4 wynika z kabla `ft232` w openFPGALoader, który ustaw
 | VCC | `3V3_FT` |
 | GND | `GND` |
 
-EEPROM jest montowany obowiązkowo. Bez niego układ zgłasza się z VID 0403 i PID 6014 bez opisu, a ustawienia z tabeli poniżej nie obowiązują. Programowanie: program konfiguracyjny (pyftdi `FtdiEeprom`), alternatywnie `ftdi_eeprom` (libftdi) albo FT_PROG.
+EEPROM jest montowany obowiązkowo. Bez niego lub przy pustej pamięci układ zgłasza się z VID 0403 i PID 6014 bez opisu, a ustawienia z tabeli poniżej nie obowiązują. Pierwszy zapis: FT_PROG (urządzenie 0403:6014 ma domyślnie sterownik FTDI). Kolejne zmiany: program konfiguracyjny (pyftdi `FtdiEeprom`) po instalacji WinUSB dla pary VID/PID Uniprog (ADR 0011, 0014).
 
 Ustawienia EEPROM:
 
 | Pole | Wartość | Powód |
 |---|---|---|
+| VID / PID | 0x1209 / 0x0001 (PID testowy pid.codes, bez rejestracji) | sterownik WinUSB przypisany wyłącznie do Uniprog, bez wpływu na inne urządzenia FT232H na komputerze (ADR 0014) |
 | Manufacturer / Product | dowolny / `Uniprog` | wybór urządzenia po opisie (`ftdi device_desc`) |
 | Serial | unikalny | wybór urządzenia przy kilku programatorach |
 | Port | UART (RS232) | w trybie UART jedynymi wyjściami są ADBUS0 (TXD), ADBUS2 (RTS#), ADBUS4 (DTR#); ich skutki ograniczają R9 i pull-up `DIO_DIR`. Tryby FIFO sterują liniami ACBUS i całą szyną ADBUS (ADR 0002) |
@@ -317,7 +318,7 @@ Ustawienia EEPROM:
 | Pull-down in suspend | wyłączone | stany pinów sterujących nie mogą się zmieniać w uśpieniu USB |
 | Remote wakeup | wyłączone | ADBUS7 (RI#) jest ściągnięty do GND |
 | Power | bus powered, max 500 mA | budżet z rozdz. 4.4 |
-| Driver | D2XX (VCP wyłączony) | Windows nie tworzy portu COM; OpenOCD/libusb na Windows: WinUSB (Zadig) |
+| Driver | D2XX (VCP wyłączony) | Windows nie tworzy portu COM, gdyby urządzenie zgłosiło się z PID obsługiwanym przez sterownik FTDI; dla pary Uniprog obowiązuje WinUSB (ADR 0011) |
 
 ---
 
@@ -506,7 +507,7 @@ Rezystory z tabeli poniżej są tymi samymi elementami co w kolumnie „Rezystor
 | Narzędzie | ADBUS (wartość / kierunek) | ACBUS (wartość / kierunek) | Skutek |
 |---|---|---|---|
 | openFPGALoader `-c ft232` | 0x08 / 0x0B | 0x08 / 0x0B | ACBUS0 = 0 (JTAG), ACBUS1 = 0 (przez 1 kΩ), ACBUS3 = 1 (LED świeci); ADBUS4–7 i pozostałe ACBUS z rezystorów |
-| flashrom `type=232H` | CS=ADBUS3, kierunek 0x0B + `gpiolX` | nieużywane (wejścia) | stan domyślny + jawnie ustawione GPIOL |
+| flashrom (v1.x, `type=uniprog`, ADR 0014) | CS=ADBUS3, kierunek 0x0B + `gpiolX` | nieużywane (wejścia) | stan domyślny + jawnie ustawione GPIOL |
 | OpenOCD (rozdz. 17) | pełna kontrola | pełna kontrola | wg konfiguracji |
 | pyftdi I2C (program) | ADBUS0–2 I2C, reszta GPIO | GPIO | wg rozdz. 14 |
 | FT232H w trybie UART | TXD (ADBUS0) = 1, RTS# (ADBUS2) i DTR# (ADBUS4) = wyjścia | wejścia z pull-upem | R9 ogranicza kolizję ADBUS2 z U8; DTR# nieaktywny = 1 = stan pull-upu `DIO_DIR` |
@@ -608,13 +609,13 @@ Oznaczenia elementów odpowiadają schematowi (`pcb/`). Rezystory i kondensatory
 
 ## 17. Oprogramowanie i konfiguracje
 
-Pliki konfiguracyjne znajdują się w `fw/`; program konfiguracyjny generuje je z tej samej mapy GPIO (rozdz. 13). Konfiguracje poniżej są wzorcowe.
+Pliki konfiguracyjne znajdują się w `fw/`; program konfiguracyjny generuje je z tej samej mapy GPIO (rozdz. 13). Konfiguracje poniżej są wzorcowe. VID/PID Uniprog: 0x1209:0x0001 (rozdz. 6, ADR 0014).
 
 ### 17.1 OpenOCD: SWD (`uniprog-swd.cfg`)
 
 ```tcl
 adapter driver ftdi
-ftdi vid_pid 0x0403 0x6014
+ftdi vid_pid 0x1209 0x0001          ;# VID/PID Uniprog (ADR 0014)
 ftdi device_desc "Uniprog"
 ftdi channel 0
 #                 value   direction
@@ -631,7 +632,7 @@ adapter speed 4000
 
 ```tcl
 adapter driver ftdi
-ftdi vid_pid 0x0403 0x6014
+ftdi vid_pid 0x1209 0x0001          ;# VID/PID Uniprog (ADR 0014)
 ftdi device_desc "Uniprog"
 ftdi channel 0
 ftdi layout_init  0x0038  0xcdfb
@@ -653,27 +654,29 @@ Wyliczenie `layout_init`:
 ### 17.3 openFPGALoader (JTAG, 6- lub 10-pin)
 
 ```sh
-openFPGALoader -c ft232 design.bit          # SRAM
-openFPGALoader -c ft232 -f design.bit       # flash konfiguracyjny przez JTAG
+openFPGALoader -c ft232 --vid 0x1209 --pid 0x0001 design.bit      # SRAM
+openFPGALoader -c ft232 --vid 0x1209 --pid 0x0001 -f design.bit   # flash konfiguracyjny przez JTAG
 ```
 
-Kabel `ft232` (VID/PID 0403:6014, wartości 0x08/0x0B na obu bajtach) nie wymaga zmian w programatorze; stan pinów opisuje rozdz. 13.
+Kabel `ft232` (wartości 0x08/0x0B na obu bajtach) z VID/PID nadpisanym opcjami `--vid` i `--pid` nie wymaga zmian w programatorze; stan pinów opisuje rozdz. 13. Kabel `uniprog` (JTAGSEL_N przez AUX) istnieje wyłącznie we własnym buildzie openFPGALoadera (ADR 0012).
 
-### 17.4 flashrom (SPI)
+### 17.4 flashrom (SPI, v1.x)
+
+flashrom dobiera VID/PID wyłącznie przez parametr `type=` ze stałej tabeli, więc z parą Uniprog działa tylko własny build z łatką dodającą `type=uniprog` (ADR 0014). W v1 operacje SPI wykonuje implementacja wbudowana (pyftdi).
 
 ```sh
 # 6-pin, samodzielny flash
-flashrom -p ft2232_spi:type=232H,divisor=4 -r dump.bin
+flashrom -p ft2232_spi:type=uniprog,divisor=4 -r dump.bin
 
 # 10-pin, flash przy FPGA/MCU: host trzymany w resecie (GPIOL2 = RST10_DIR)
-flashrom -p ft2232_spi:type=232H,divisor=4,gpiol2=H -w image.bin
+flashrom -p ft2232_spi:type=uniprog,divisor=4,gpiol2=H -w image.bin
 ```
 
 CS w `ft2232_spi` to domyślnie ADBUS3, zgodnie z pinoutem. Po zakończeniu flashrom przestawia wszystkie piny na wejścia, co przywraca stan domyślny.
 
 ### 17.5 iCE40 (10-pin)
 
-- **Flash:** flashrom z `gpiol2=H` (CRESET_B trzymany nisko).
+- **Flash:** implementacja wbudowana SPI z `RST10_DIR = 1` (CRESET_B trzymany nisko); od v1.x także flashrom z `gpiol2=H`.
 - **Bezpośrednie ładowanie SRAM:** mapowanie pinów jest inne niż w iceprog, więc ładowanie realizuje program konfiguracyjny (pyftdi). AUX może odczytywać CDONE.
 
 ### 17.6 I2C EEPROM (pyftdi, szkic)
@@ -732,15 +735,15 @@ Dokumentacja programu (wymagania, architektura, obsługa programatora, plan): [`
 ## 18. Uruchomienie i testy
 
 1. **Zasilanie:** `5V_USB`, `3V3`, `3V3_FT`; pobór prądu bez enumeracji.
-2. **Enumeracja USB:** `lsusb` pokazuje 0403:6014, następnie zapis EEPROM (rozdz. 6) i ponowna enumeracja z opisem „Uniprog”.
+2. **Enumeracja USB:** urządzenie zgłasza się jako 0403:6014 (pusty EEPROM); zapis EEPROM w FT_PROG (rozdz. 6), ponowna enumeracja z VID/PID Uniprog i opisem „Uniprog”, instalacja WinUSB dla tej pary.
 3. **GPIO bez targetu:** przełączanie `MODE_SWD`, DIR, `I2C_EN`, `I2C_PWR_EN`, `I2C_WP_LO` i LED, pomiar na stronie A i na Q1/Q3; `VREF_OK = 0`, `I2C_VCC_OK = 0`.
 4. **Detekcja napięć:** zasilacz laboratoryjny na VREF i na J4.8; progi `VREF_OK` (ok. 0.87 V) i `I2C_VCC_OK` (ok. 0.57 V).
 5. **Translatory:** VREF = 1.2, 1.8, 3.3, 5.0 V; poziomy na J1/J2 i Hi-Z przy DIR = L.
 6. **VREF = 0 V:** brak napięcia na pinach złączy i brak upływu do VREF.
 7. **Tryb UART między sesjami:** przy VREF = 3.3 V i `TGT_TDO` = 0 prąd przez R9 ≤ 10 mA.
 8. **SWD:** płytka STM32 z obecnym pinoutem, OpenOCD `uniprog-swd.cfg`, odczyt IDCODE, reset, zapis flash.
-9. **JTAG:** FPGA (np. ECP5 / Artix-7), `openFPGALoader -c ft232 --detect`; LED ACT świeci w trakcie pracy.
-10. **SPI:** samodzielny W25Qxx, flashrom odczyt/zapis/weryfikacja.
+9. **JTAG:** FPGA (np. ECP5 / Artix-7), `openFPGALoader -c ft232 --vid 0x1209 --pid 0x0001 --detect`; LED ACT świeci w trakcie pracy.
+10. **SPI:** samodzielny W25Qxx, implementacja wbudowana: odczyt/zapis/weryfikacja.
 11. **I2C, zasilanie z programatora:** 24C02 w klipsie, `I2C_PWR_EN = 1`, napięcie na J4.8 ok. 3.0 V, LED D5, skan adresów, odczyt i zapis.
 12. **I2C, zasilanie z targetu:** płytka zasilana 1.8 V i 3.3 V, `I2C_VCC_OK = 1`, program nie włącza Q1; odczyt/zapis; WP podciągnięty na płytce i wymuszony przez Q3.
 13. **Prędkość:** maksymalny stabilny zegar na kablu Tag-Connect przy 1.8 V.

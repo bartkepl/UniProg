@@ -14,11 +14,11 @@ Każde wymaganie v1 ma kryterium akceptacji; testy z [testy.md](testy.md) odwoł
 
 | Id | Wymaganie | Priorytet | Kryterium akceptacji |
 |---|---|---|---|
-| WF-01 | Program wykrywa podłączone programatory FT232H (0403:6014) i wyróżnia te z opisem `Uniprog`. | v1 | Lista urządzeń pokazuje numer seryjny i opis; podłączenie/odłączenie odświeża listę w ≤ 2 s. |
+| WF-01 | Program wykrywa podłączone programatory po parze VID/PID Uniprog (ADR 0014) oraz urządzenia FT232H 0403:6014 jako programatory bez konfiguracji EEPROM. | v1 | Lista urządzeń pokazuje numer seryjny i opis; podłączenie/odłączenie odświeża listę w ≤ 2 s. |
 | WF-02 | Program rozpoznaje urządzenie z niewłaściwym sterownikiem (inny niż WinUSB) i prowadzi do instalacji WinUSB (ADR 0011). | v1 | Przy sterowniku FTDI VCP/D2XX program pokazuje komunikat i przycisk instalacji; po instalacji urządzenie jest dostępne bez restartu programu. |
 | WF-03 | Program odczytuje na żywo `VREF_OK` i `I2C_VCC_OK`, gdy urządzenie jest bezczynne. | v1 | Zmiana stanu napięcia widoczna w pasku stanu w ≤ 1 s. |
 | WF-04 | Program zapisuje i weryfikuje EEPROM FT232H zgodnie z rozdz. 6 specyfikacji (opis, numer seryjny, tryb UART, ACBUS TriSt-PU, opcje wyłączone). | v1 | Po zapisie i ponownej enumeracji odczyt EEPROM zgadza się z wzorcem bajt po bajcie (z wyjątkiem pól tekstowych). |
-| WF-05 | Program ostrzega, gdy EEPROM nie ma konfiguracji Uniprog, i proponuje jej zapis. | v1 | Ostrzeżenie przy urządzeniu z pustym EEPROM lub innym opisem. |
+| WF-05 | Program ostrzega, gdy EEPROM nie ma konfiguracji Uniprog: dla urządzenia 0403:6014 prowadzi przez pierwszy zapis w FT_PROG (wartości z rozdz. 6 specyfikacji), dla urządzenia Uniprog z niezgodną konfiguracją proponuje zapis przez program. | v1 | Ostrzeżenie przy urządzeniu z pustym EEPROM lub innym opisem. |
 | WF-06 | Test płytki: przełączanie linii sterujących, LED ACT, odczyt komparatorów (procedura rozdz. 18 pkt 3–4 specyfikacji). | v1 | Kreator testu prowadzi przez kroki i zapisuje wynik do logu. |
 | WF-07 | Obsługa kilku programatorów podłączonych jednocześnie (wybór po numerze seryjnym). | v1 | Operacja trafia do urządzenia wybranego w pasku; narzędzia zewnętrzne dostają numer seryjny. |
 
@@ -43,7 +43,7 @@ Każde wymaganie v1 ma kryterium akceptacji; testy z [testy.md](testy.md) odwoł
 | WF-30 | FPGA przez openFPGALoader: wykrycie układu, ładowanie SRAM, zapis flash konfiguracyjnego, weryfikacja. | v1 | Na GW1N-9 (TC2050) i jednym układzie innego producenta. |
 | WF-31 | Gowin z JTAG użytym jako GPIO: JTAGSEL_N utrzymywany przez kabel `uniprog` (ADR 0012). | v1.x | Zależne od builda openFPGALoadera z CI. |
 | WF-40 | SPI NOR wbudowane: JEDEC ID, rozmiar z SFDP, odczyt, kasowanie (sektor/całość), zapis, weryfikacja, zdjęcie ochrony bloków. | v1 | Na W25Qxx: zapis i weryfikacja pliku 1 MiB. |
-| WF-41 | SPI NOR przez flashrom (gdy zainstalowany), z tymi samymi operacjami. | v1 | Wybór silnika w profilu/presecie. |
+| WF-41 | SPI NOR przez flashrom we własnym buildzie z `type=uniprog` (ADR 0014), z tymi samymi operacjami. | v1.x | Wybór silnika w profilu/presecie. |
 | WF-42 | Trzymanie hosta w resecie (pin 10) przy SPI na złączu 10-pin. | v1 | `RST10_DIR = 1` przez czas operacji. |
 | WF-43 | Ładowanie SRAM iCE40 bez flasha (CRESET_B, CDONE). | v1.x | – |
 | WF-50 | I2C EEPROM 24C01…24CM01: skan magistrali, odczyt, zapis, weryfikacja, kasowanie (0xFF). | v1 | Na 24C02 i 24C256 w klipsie i w układzie. |
@@ -74,7 +74,7 @@ Każde wymaganie v1 ma kryterium akceptacji; testy z [testy.md](testy.md) odwoł
 
 | Id | Wymaganie | Priorytet | Kryterium akceptacji |
 |---|---|---|---|
-| WF-90 | Menedżer narzędzi: wykrycie OpenOCD, openFPGALoader, flashrom (ścieżka, wersja), instalacja/aktualizacja OpenOCD i openFPGALoader, wskazanie własnej instalacji (ADR 0008). | v1 | Instalacja na czystym systemie bez narzędzi kończy się działającymi operacjami ARM i FPGA. |
+| WF-90 | Menedżer narzędzi: wykrycie OpenOCD, openFPGALoader, flashrom od v1.x (ścieżka, wersja), instalacja/aktualizacja OpenOCD i openFPGALoader, wskazanie własnej instalacji (ADR 0008). | v1 | Instalacja na czystym systemie bez narzędzi kończy się działającymi operacjami ARM i FPGA. |
 | WF-91 | Instalator Velopack, instalacja w profilu użytkownika, skrót w menu Start. | v1 | Instalacja bez uprawnień administratora. |
 | WF-92 | Sprawdzanie i instalacja aktualizacji programu po potwierdzeniu, z listą zmian. | v1 | Aktualizacja z publicznych GitHub Releases; bez tokenu dostępu. |
 | WF-93 | Okno „O programie” z wersją, licencjami zależności i wersjami narzędzi. | v1 | Teksty licencji LGPL dostępne w programie i w katalogu instalacji. |

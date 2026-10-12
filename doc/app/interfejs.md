@@ -67,7 +67,7 @@ Zawartość zależy od interfejsu profilu.
 |---|---|---|
 | SWD/JTAG (OpenOCD) | plik (ELF/HEX/BIN), adres (dla BIN), prędkość | Identyfikuj, Zapisz, Weryfikuj, Kasuj, Odczytaj, Reset |
 | FPGA (openFPGALoader) | plik bitstreamu, prędkość, weryfikacja | Wykryj, Ładuj SRAM, Zapisz flash |
-| SPI NOR | silnik (wbudowany/flashrom), plik, prędkość, reset hosta (10-pin), zakres | Identyfikuj, Odczytaj, Kasuj, Zapisz, Weryfikuj, Zdejmij ochronę |
+| SPI NOR | silnik (wbudowany; flashrom od v1.x), plik, prędkość, reset hosta (10-pin), zakres | Identyfikuj, Odczytaj, Kasuj, Zapisz, Weryfikuj, Zdejmij ochronę |
 | I2C 24Cxx | typ, adres urządzenia, zasilanie z programatora, prędkość | Skanuj, Odczytaj, Zapisz, Weryfikuj, Kasuj |
 
 - „Wykonaj sekwencję” — operacje z `[[sequence]]` presetu jednym przyciskiem.
@@ -82,7 +82,7 @@ Wyjście narzędzi i komunikaty programu, filtr poziomu, „Kopiuj”, „Zapisz
 
 | Dialog | Zawartość |
 |---|---|
-| Pierwsze uruchomienie | 1. sterownik USB (stan, instalacja), 2. konfiguracja EEPROM programatora, 3. narzędzia (instalacja OpenOCD i openFPGALoadera, wykrycie flashroma). Każdy krok można pominąć. |
+| Pierwsze uruchomienie | 1. sterownik USB (stan, instalacja), 2. konfiguracja EEPROM programatora, 3. narzędzia (instalacja OpenOCD i openFPGALoadera, wykrycie flashroma od v1.x). Każdy krok można pominąć. |
 | Programator → EEPROM | odczyt bieżący, wzorzec, numer seryjny, „Zapisz”, wynik weryfikacji |
 | Programator → Test płytki | kroki z rozdz. 18 specyfikacji: LED, przełączanie linii, odczyt komparatorów z instrukcją pomiaru |
 | Narzędzia | tabela: narzędzie, wersja zainstalowana, najnowsza, źródło, akcje (Zainstaluj/Aktualizuj/Wskaż/Usuń starą) |

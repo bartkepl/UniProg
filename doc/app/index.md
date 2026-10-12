@@ -17,7 +17,7 @@ Program z graficznym interfejsem do obsługi programatora Uniprog (Windows, Pyth
 | [Testy](testy.md) | poziomy testów, symulator, testy sprzętowe, CI |
 | [Plan](plan.md) | etapy M0–M7, podział pracy, zasady, ryzyka |
 
-Decyzje: ADR 0007 (technologia), 0008 (instalator i narzędzia), 0009 (architektura), 0010 (formaty danych i zależności), 0011 (sterownik USB), 0012 (openFPGALoader), 0013 (testy).
+Decyzje: ADR 0007 (technologia), 0008 (instalator i narzędzia), 0009 (architektura), 0010 (formaty danych i zależności), 0011 (sterownik USB), 0012 (openFPGALoader), 0013 (testy), 0014 (VID/PID, flashrom).
 
 ## Stan
 

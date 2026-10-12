@@ -10,13 +10,13 @@ Program z graficznym interfejsem do obsługi programatora Uniprog: wybór rodzaj
 
 | Funkcja | Realizacja |
 |---|---|
-| Wykrycie programatora | enumeracja USB 0403:6014, opis `Uniprog`, numer seryjny; diagnoza sterownika |
+| Wykrycie programatora | enumeracja USB po parze VID/PID Uniprog (ADR 0014), opis `Uniprog`, numer seryjny; 0403:6014 = programator bez konfiguracji; diagnoza sterownika |
 | Stan na żywo | `VREF_OK`, `I2C_VCC_OK`, tryb programatora |
 | Wybór celu | profile celów (rozdz. 4): kategoria, rodzina, złącze |
 | Instrukcja podłączenia | złącze programatora, kabel, rysunek stopki Tag-Connect / pamięci SOIC-8 z nazwami sygnałów, wymagania wobec płytki |
 | ARM (SWD, JTAG) | OpenOCD z generowaną konfiguracją adaptera |
 | FPGA (JTAG) | openFPGALoader, kabel `ft232` |
-| SPI NOR | implementacja wbudowana (pyftdi) lub flashrom |
+| SPI NOR | implementacja wbudowana (pyftdi); flashrom od v1.x (własny build) |
 | I2C EEPROM 24Cxx | implementacja wbudowana (pyftdi) |
 | Pierwsze uruchomienie płytki | zapis EEPROM FT232H (rozdz. 6 specyfikacji), test GPIO i LED |
 | Praca bez sprzętu | symulowany programator (tryb demonstracyjny, testy) |
@@ -142,7 +142,7 @@ Dodanie celu nie wymaga zmian w kodzie, o ile używa istniejącego interfejsu i 
 |---|---|---|
 | OpenOCD | 0.12 lub nowszy (sterownik `ftdi`) | `openocd -f <adapter.cfg> -f <target.cfg> -c "<polecenia>"` |
 | openFPGALoader | 1.0 lub nowszy | `openFPGALoader -c <kabel> --usb-serial-num <SN> ...` |
-| flashrom (opcjonalnie) | 1.3 lub nowszy | `flashrom -p ft2232_spi:type=232H,serial=<SN>,divisor=<n>[,gpiol2=H] ...` |
+| flashrom (v1.x, własny build) | 1.3 lub nowszy + łatka `type=uniprog` | `flashrom -p ft2232_spi:type=uniprog,serial=<SN>,divisor=<n>[,gpiol2=H] ...` |
 
 Konfiguracja adaptera OpenOCD jest generowana z mapy GPIO (`hw/pins.py`) do katalogu tymczasowego; wzorcowe pliki w `fw/openocd/` powstają z tego samego generatora.
 
@@ -154,13 +154,13 @@ Program sprawdza przy starcie (i na żądanie) obecność i wersje narzędzi ora
 |---|---|---|
 | OpenOCD | oficjalne wydania xPack (`xpack-openocd-<wersja>-win32-x64.zip`, GitHub) | archiwum ZIP z sumą SHA-256 publikowaną obok; samodzielne |
 | openFPGALoader | wydania repozytorium Uniprog (statyczny `openFPGALoader.exe`) | projekt publikuje dla Windows tylko pakiety MSYS2 zależne od bibliotek MSYS2; samodzielny plik powstaje w CI repozytorium Uniprog przez kompilację skrośną opisaną w dokumentacji openFPGALoadera |
-| flashrom | wyłącznie instalacja użytkownika | brak oficjalnych binariów dla Windows; wbudowana obsługa SPI NOR pokrywa podstawowe zastosowania |
+| flashrom (v1.x) | wydania repozytorium Uniprog (własny build z `type=uniprog`) | oficjalny flashrom nie obsługuje pary VID/PID Uniprog (ADR 0014); w v1 SPI NOR obsługuje implementacja wbudowana |
 
 Pobrane archiwa są weryfikowane sumą SHA-256 przed rozpakowaniem. Wersje i adresy wydań pochodzą z API GitHub Releases.
 
 ### 5.2 Sterownik USB
 
-Program i narzędzia korzystają z libusb, więc FT232H wymaga sterownika WinUSB. Program wykrywa urządzenie z innym sterownikiem (otwarcie kończy się `LIBUSB_ERROR_NOT_SUPPORTED`) i proponuje instalację przez `wdi-simple` (libwdi, LGPL-3.0, osobny plik wykonywalny, wymaga zgody UAC). Sterownik jest przypisywany do pary VID/PID 0403:6014, więc obejmuje również inne adaptery FT232H podłączane do tego komputera; program informuje o tym przed instalacją.
+Program i narzędzia korzystają z libusb, więc FT232H wymaga sterownika WinUSB. Program wykrywa urządzenie z innym sterownikiem (otwarcie kończy się `LIBUSB_ERROR_NOT_SUPPORTED`) i proponuje instalację przez `wdi-simple` (libwdi, LGPL-3.0, osobny plik wykonywalny, wymaga zgody UAC). Sterownik jest przypisywany wyłącznie do pary VID/PID Uniprog zapisanej w EEPROM (ADR 0014), więc inne adaptery FT232H zachowują sterownik FTDI.
 
 ---
 
@@ -220,8 +220,8 @@ Instalator i automatyczne aktualizacje: **Velopack** (MIT; pakiet Pythona `velop
 | ARM / urządzenie JTAG | JTAG | TC2030, TC2050 | OpenOCD | skan łańcucha, plik konfiguracji użytkownika |
 | FPGA (JTAG) | JTAG | TC2030, TC2050 | openFPGALoader | wykrycie układu, ładowanie SRAM, zapis flash konfiguracyjnego |
 | Gowin GW1N / GW1NR (np. GW1N-9C) | JTAG | TC2050 | openFPGALoader | SRAM i wbudowany flash; pin 10 = RECONFIG_N, pin 7 = JTAGSEL_N (rozdz. 9.1) |
-| Lattice iCE40 | SPI | TC2050 | wbudowany SPI / flashrom | CRESET_B (pin 10) trzymany nisko, CDONE (pin 7) odczytywany |
-| SPI NOR | SPI | TC2030, TC2050 | wbudowany SPI / flashrom | 10-pin: opcja resetu hosta |
+| Lattice iCE40 | SPI | TC2050 | wbudowany SPI (flashrom od v1.x) | CRESET_B (pin 10) trzymany nisko, CDONE (pin 7) odczytywany |
+| SPI NOR | SPI | TC2030, TC2050 | wbudowany SPI (flashrom od v1.x) | 10-pin: opcja resetu hosta |
 | I2C EEPROM 24Cxx | I2C | SOIC-8 (J4) | wbudowany I2C | wybór typu 24C01…24CM01, zasilanie z płytki lub programatora |
 
 ### 9.1 Gowin GW1N na złączu 10-pin
@@ -235,7 +235,7 @@ Instalator i automatyczne aktualizacje: **Velopack** (MIT; pakiet Pythona `velop
 | 3, 5, 9 | GND | |
 
 - Gdy projekt FPGA zostawia piny JTAG jako dedykowane (ustawienie domyślne Gowin EDA), pin 7 nie jest potrzebny.
-- Gdy piny JTAG są użyte jako GPIO, JTAGSEL_N musi pozostawać w stanie niskim przez cały czas operacji JTAG (działa poziomem). openFPGALoader z kablem `ft232` nie steruje linii ACBUS, więc nie utrzyma AUX w stanie niskim. Rozwiązanie: dodatkowa definicja kabla `uniprog` w openFPGALoaderze z wartościami górnego bajtu `AUX_DIR = 1`, `AUX_DATA = 0`; zgłoszenie do projektu (Apache-2.0), a do czasu przyjęcia — wbudowana w statyczny build z CI repozytorium Uniprog.
+- Gdy piny JTAG są użyte jako GPIO, JTAGSEL_N musi pozostawać w stanie niskim przez cały czas operacji JTAG (działa poziomem). openFPGALoader z kablem `ft232` nie steruje linii ACBUS, więc nie utrzyma AUX w stanie niskim. Rozwiązanie: dodatkowa definicja kabla `uniprog` w openFPGALoaderze z wartościami górnego bajtu `AUX_DIR = 1`, `AUX_DATA = 0`; wbudowana w statyczny build z CI repozytorium Uniprog (łatka lokalna, bez zgłaszania do projektu, ADR 0012).
 - Układ sygnałów jest zgodny z płytką SFP-xSPI Bridge (TC2050: nReset → RECONFIG_N, AUX → JTAGSEL_N).
 
 ---
@@ -259,7 +259,7 @@ Etapy 1–3 powstają równolegle z projektem PCB; etapy 4–5 po zmontowaniu p�
 
 ## 11. Otwarte punkty
 
-1. Definicja kabla `uniprog` w openFPGALoaderze (rozdz. 9.1): zgłoszenie do projektu; wartości bajtów po zamrożeniu mapy GPIO.
+1. Definicja kabla `uniprog` w openFPGALoaderze (rozdz. 9.1): wartości bajtów po zamrożeniu mapy GPIO.
 2. Zapis konfiguracji EEPROM FT232H: pyftdi nie udostępnia ustawienia typu portu i sterownika dla FT232H przez `set_property`; program modyfikuje bajty 0x00–0x01 obrazu i przelicza sumę kontrolną (`Ftdi.calc_eeprom_checksum`, `Ftdi.write_eeprom`). Weryfikacja na sprzęcie.
 
 Rozstrzygnięte 2026-10-12: aktualizacje wyłącznie z publicznych wydań GitHub, bez tokenu (ADR 0008).

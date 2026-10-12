@@ -94,10 +94,11 @@ Blokady BL-1…BL-5 sprawdzane są bezpośrednio przed operacją (świeży odczy
 
 ## 6. EEPROM FT232H (`hw/ft_eeprom.py`)
 
-Obraz budowany na bazie odczytu (lub `FtdiEeprom.initialize()` dla pustej pamięci), następnie:
+Pierwszy zapis pustej pamięci wykonuje FT_PROG (urządzenie 0403:6014 ze sterownikiem FTDI, ADR 0014); program podaje wartości z tabeli poniżej. Program zapisuje EEPROM urządzenia z parą Uniprog i sterownikiem WinUSB. Obraz budowany na bazie odczytu, następnie:
 
 | Adres | Pole | Wartość | Metoda |
 |---|---|---|---|
+| 0x02–0x05 | VID / PID | para Uniprog (`UNIPROG_VID`, `UNIPROG_PID`, ADR 0014) | `set_property('vendor_id', …)`, `set_property('product_id', …)` |
 | 0x00 bity 3:0 | typ portu | 0 (UART/RS232) | modyfikacja obrazu |
 | 0x00 bit 4 | sterownik VCP | 0 (D2XX) | modyfikacja obrazu |
 | 0x01 bit 7 | suspend on ACBUS7 low | 0 | modyfikacja obrazu |
@@ -117,4 +118,4 @@ Numer seryjny: program proponuje kolejny wolny (`UP000001`, `UP000002`…) na po
 
 - Enumeracja przez pyusb (backend libusb z `libusb-package`) widzi urządzenie niezależnie od sterownika.
 - Otwarcie z błędem `LIBUSB_ERROR_NOT_SUPPORTED` lub `ACCESS` → stan BŁĄD_STEROWNIKA.
-- Instalacja WinUSB: `wdi-simple` (libwdi) z parametrami VID 0x0403, PID 0x6014, typ WinUSB, nazwa `Uniprog`; uruchomienie z podniesieniem uprawnień (UAC). Dokładna składnia wywołania: `[weryfikacja]` przy etapie M5. ADR 0011.
+- Instalacja WinUSB: `wdi-simple` (libwdi) z parametrami VID/PID Uniprog (ADR 0014), typ WinUSB, nazwa `Uniprog`; uruchomienie z podniesieniem uprawnień (UAC). Dokładna składnia wywołania: `[weryfikacja]` przy etapie M5. ADR 0011.

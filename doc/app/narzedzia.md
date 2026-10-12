@@ -1,6 +1,6 @@
 # Narzędzia zewnętrzne
 
-Integracja z OpenOCD, openFPGALoaderem i flashromem oraz menedżer narzędzi. Implementacja: `tools/`. Decyzje: ADR 0008 (menedżer, Velopack), ADR 0012 (openFPGALoader).
+Integracja z OpenOCD, openFPGALoaderem i flashromem oraz menedżer narzędzi. Implementacja: `tools/`. Decyzje: ADR 0008 (menedżer, Velopack), ADR 0012 (openFPGALoader), ADR 0014 (VID/PID, flashrom od v1.x).
 
 ---
 
@@ -22,7 +22,7 @@ Generowana do pliku tymczasowego z `hw/pins.py`:
 
 ```tcl
 adapter driver ftdi
-ftdi vid_pid 0x0403 0x6014
+ftdi vid_pid {VID} {PID}
 adapter serial {SERIAL}
 ftdi channel 0
 ftdi layout_init {INIT} {DIR}
@@ -79,18 +79,21 @@ Sukces = kod wyjścia 0 i brak błędu weryfikacji. Wersja minimalna: 0.12.0.
 
 | Operacja | Wywołanie |
 |---|---|
-| wykrycie | `openFPGALoader -c {kabel} --usb-serial-num {SN} --detect` |
-| SRAM | `openFPGALoader -c {kabel} --usb-serial-num {SN} [--freq {Hz}] {plik}` |
-| flash | `openFPGALoader -c {kabel} --usb-serial-num {SN} [--freq {Hz}] -f [--verify] {plik}` |
+| wykrycie | `openFPGALoader -c {kabel} --vid {VID} --pid {PID} --usb-serial-num {SN} --detect` |
+| SRAM | `openFPGALoader -c {kabel} --vid {VID} --pid {PID} --usb-serial-num {SN} [--freq {Hz}] {plik}` |
+| flash | `openFPGALoader -c {kabel} --vid {VID} --pid {PID} --usb-serial-num {SN} [--freq {Hz}] -f [--verify] {plik}` |
 
-- `{kabel}`: `ft232` (v1); `uniprog` po przyjęciu definicji kabla (ADR 0012, WF-31).
+- `{VID}`, `{PID}`: para Uniprog z `hw/pins.py` (ADR 0014).
+- `{kabel}`: `ft232` (v1); `uniprog` od v1.x — kabel istnieje tylko we własnym buildzie (ADR 0012, WF-31).
 - Postęp: wzorzec `(\d+(?:\.\d+)?)%` w liniach `Load SRAM`, `Writing`, `Erasing`, `Verifying`.
 - Błędy: linie zawierające `Error`, `fail`, kod wyjścia ≠ 0.
 - Wersja minimalna: 1.0.0. Detekcja: `openFPGALoader --Version`.
 
-## 4. flashrom (`tools/flashrom.py`)
+## 4. flashrom (`tools/flashrom.py`, v1.x)
 
-Programator: `ft2232_spi:type=232H,serial={SN},divisor={N}[,gpiol2=H]`; `gpiol2=H` przy resecie hosta (WF-42).
+Oficjalny flashrom nie obsługuje pary VID/PID Uniprog (`ft2232_spi` dobiera VID/PID wyłącznie przez `type=`). Silnik jest dostępny od v1.x z własnym buildem zawierającym `type=uniprog` (ADR 0014).
+
+Programator: `ft2232_spi:type=uniprog,serial={SN},divisor={N}[,gpiol2=H]`; `gpiol2=H` przy resecie hosta (WF-42).
 
 | Operacja | Argumenty |
 |---|---|
@@ -111,7 +114,7 @@ Wynik: `VERIFIED`, `Erase/write done`, kod wyjścia. flashrom jest opcjonalny: b
 |---|---|---|---|
 | OpenOCD | GitHub `xpack-dev-tools/openocd-xpack`, `releases/latest` | `xpack-openocd-{wersja}-win32-x64.zip` | SHA-256 z pliku `.sha` obok |
 | openFPGALoader | GitHub `bartkepl/UniProg`, wydania z tagiem `tools-openfpgaloader-v{wersja}` | `openFPGALoader-win64.zip` | SHA-256 z pliku `.sha256` obok |
-| flashrom | – | – | tylko wykrycie (PATH, ścieżka użytkownika) |
+| flashrom (v1.x) | GitHub `bartkepl/UniProg`, wydania z tagiem `tools-flashrom-v{wersja}` | `flashrom-win64.zip` | SHA-256 z pliku `.sha256` obok |
 
 ### 5.2 Instalacja
 

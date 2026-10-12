@@ -22,7 +22,7 @@ Projekt open-hardware, tworzony hobbystycznie.
 | Obsługa | program konfiguracyjny; płytka bez przełączników i zworek |
 | PCB | 4 warstwy, JLCPCB JLC04161H-7628, montaż JLCPCB |
 | Poza zakresem | UART, SWO, zasilanie targetu przez Tag-Connect, I2C 5 V |
-| Oprogramowanie | OpenOCD (`ftdi`), openFPGALoader (`ft232`), flashrom (`ft2232_spi`), pyftdi (I2C) |
+| Oprogramowanie | OpenOCD (`ftdi`), openFPGALoader (`ft232`), flashrom (`ft2232_spi`, v1.x), pyftdi (I2C) |
 | Narzędzia | KiCad 10 (schemat, PCB), MkDocs (dokumentacja) |
 
 Pełna specyfikacja (pinouty, schemat blokowy, połączenia pin po pinie, mapa GPIO, tryby pracy, BOM, wytyczne PCB, konfiguracje narzędzi, plan uruchomienia): [`doc/uniprog.md`](doc/uniprog.md). Decyzje projektowe: [`doc/adr/`](doc/adr/README.md).

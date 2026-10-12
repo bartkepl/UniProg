@@ -38,7 +38,7 @@ Wykonywane na zmontowanej płytce; wynik zapisywany w logu programu i w `doc/app
 | TS-04 | stan domyślny po starcie, po każdej operacji, po przerwaniu i po odłączeniu USB | WN-04 |
 | TS-05 | STM32 SWD na TC2030 i TC2050: identyfikacja, zapis, weryfikacja, kasowanie, odczyt, reset | WF-20, WF-21 |
 | TS-06 | FPGA: GW1N-9 na TC2050 (SRAM, flash) i układ innego producenta | WF-30 |
-| TS-07 | SPI NOR (W25Qxx) silnikiem wbudowanym i flashromem; reset hosta | WF-40, WF-41, WF-42 |
+| TS-07 | SPI NOR (W25Qxx) silnikiem wbudowanym; reset hosta (flashrom od v1.x) | WF-40, WF-42 |
 | TS-08 | I2C 24C02 w klipsie (zasilanie z programatora) i 24C256 w układzie (zasilanie z płytki 1.8 V i 3.3 V); blokada BL-3 | WF-50–WF-52 |
 | TS-09 | blokady BL-1, BL-2 (kabel Tag-Connect podłączony przy I2C) | WN-05 |
 | TS-10 | dwa programatory jednocześnie | WF-07 |
