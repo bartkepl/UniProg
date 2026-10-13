@@ -1,3 +1,6 @@
+# Vendor documentation (copyrighted, kept locally)
+doc/datasheets/
+
 # KiCad
 *.bak
 *-bak
@@ -46,10 +49,14 @@ desktop.ini
 .vscode/
 .idea/
 
-# KiCad output outside the deliberate production set in prod/ (repository root)
+# KiCad outputs: loose Gerbers are zipped into prod/UniProg.zip, BOM CSV generated
+prod/gerbers/
+prod/bom/
 pcb/gerbers/
 pcb/fab/
 pcb/prod/
+pcb/ibom.config.ini
+.history
 
 # Python
 __pycache__/

@@ -7,10 +7,11 @@ Uniwersalny programator **JTAG / SWD / SPI / I2C** na bazie FTDI FT232H (MPSSE),
 | Część | Zawartość |
 |---|---|
 | [Specyfikacja sprzętu](uniprog.md) | pinouty, architektura, zasilanie, połączenia FT232H, mux, translatory, port I2C, mapa GPIO, tryby pracy, BOM, wytyczne PCB, konfiguracje narzędzi, uruchomienie |
+| [Weryfikacja płytki rev. A](pcb-rev-a.md) | reguły projektowe, zgodność połączeń, para USB, zasilanie, symulacje, pliki produkcyjne |
 | [Program konfiguracyjny](app/index.md) | koncepcja, wymagania, architektura, obsługa programatora, narzędzia zewnętrzne, pamięci, model danych, interfejs, testy, plan |
 | [Decyzje (ADR)](adr/README.md) | rejestr decyzji projektowych z uzasadnieniem |
 
-Datasheety użytych układów i rysunki kabli Tag-Connect: katalog `doc/datasheets/` w repozytorium.
+Dokumentacja producentów, na którą powołuje się specyfikacja: [rozdz. 21](uniprog.md#21-dokumentacja-producentow).
 
 ## Budowa dokumentacji
 

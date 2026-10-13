@@ -1,7 +1,7 @@
 """Connectors J1/J2/J4, their pinouts per interface and the drawing geometry.
 
 Source: doc/uniprog.md chapter 2 (pinouts, nets) and the Tag-Connect footprint
-drawings TC2030-IDC-NL / TC2050-IDC-NL (doc/datasheets). The cables map pin n of the
+drawings TC2030-IDC-NL / TC2050-IDC-NL (doc/uniprog.md, 21). The cables map pin n of the
 programmer header to pin n of the Tag-Connect footprint, so one numbering serves
 both sides. Tests compare this module with the tables in doc/uniprog.md.
 """

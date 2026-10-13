@@ -6,7 +6,7 @@ Specyfikacja sprzętu Uniprog (płytka rev A): wymagania, połączenia pin po pi
 
 Obsługa odbywa się przez program konfiguracyjny (rozdz. 17.7): użytkownik wybiera rodzaj układu docelowego, program ustawia tryb programatora, wskazuje złącze i pinout, uruchamia właściwe narzędzie.
 
-> Konwencja w dokumencie: `[HW]` oznacza wartość do potwierdzenia na zmontowanej płytce; wartości z datasheetów mają podane źródło (DS z numerem tabeli lub rozdziału). Nazwy netów są pisane `MONOSPACE` i obowiązują w schemacie. Datasheety użytych układów: `doc/datasheets/`. Decyzje projektowe z uzasadnieniem: `doc/adr/`.
+> Konwencja w dokumencie: `[HW]` oznacza wartość do potwierdzenia na zmontowanej płytce; wartości z datasheetów mają podane źródło (DS z numerem tabeli lub rozdziału). Nazwy netów są pisane `MONOSPACE` i obowiązują w schemacie. Dokumentacja producentów (datasheety, rysunki kabli): rozdz. 21. Decyzje projektowe z uzasadnieniem: `doc/adr/`.
 >
 > Ten sam element może występować w kilku rozdziałach (np. rezystor na pinie FT232H w rozdz. 5.4 i 13). Tabele połączeń pin po pinie (rozdz. 5, 7, 8, 9, 10) są kompletne dla swojego układu; gdy szczegół lub uzasadnienie znajduje się w innym rozdziale, tabela podaje odsyłacz. Przy rozbieżności obowiązuje tabela pin po pinie, a rozbieżność jest błędem dokumentu.
 
@@ -34,6 +34,7 @@ Obsługa odbywa się przez program konfiguracyjny (rozdz. 17.7): użytkownik wyb
 18. Uruchomienie i testy
 19. Wymagania dla płytek targetu
 20. Otwarte punkty
+21. Dokumentacja producentów
 
 ---
 
@@ -60,7 +61,7 @@ Poza zakresem: UART, SWO, zasilanie targetu przez Tag-Connect, I2C 5 V.
 
 ## 2. Pinouty złączy targetu
 
-Kable Tag-Connect TC2030-IDC-NL i TC2050-IDC-NL mają mapowanie 1:1: pin n stopki Tag-Connect = pin n wtyku IDC (rysunki producenta w `doc/datasheets/TC2030-IDC-NL.pdf`, `TC2050-IDC-NL.pdf`). Numery pinów w tabelach poniżej obowiązują więc jednocześnie na złączu programatora i na stopce Tag-Connect płytki targetu.
+Kable Tag-Connect TC2030-IDC-NL i TC2050-IDC-NL mają mapowanie 1:1: pin n stopki Tag-Connect = pin n wtyku IDC (rysunki producenta TC2030-IDC-NL i TC2050-IDC-NL, rozdz. 21). Numery pinów w tabelach poniżej obowiązują więc jednocześnie na złączu programatora i na stopce Tag-Connect płytki targetu.
 
 ### 2.1 6-pin (TC2030), pinout z przetestowanej płytki ST-LINK V3
 
@@ -773,3 +774,22 @@ Dokumentacja programu (wymagania, architektura, obsługa programatora, plan): [`
 4. Przełączanie DIR U7 w trakcie fazy turnaround SWD przy najwyższych prędkościach `[HW]`.
 
 Rozstrzygnięte (źródła): numery pinów FT232H (DS_FT232H v1.81, rys. 3.1); mapowanie kabli Tag-Connect 1:1 (rysunki TC2030-IDC-NL, TC2050-IDC-NL); zachowanie LXC1T45 przy VCCB = 0 (DS SN74LXC1T45, VCC isolation i Ioff-float); `-oe` w OpenOCD (`src/jtag/drivers/ftdi.c`, `ftdi_set_signal`); drive-zero w pyftdi (`pyftdi/i2c.py`, `configure`); poziomy strony B i EN TCA9617A (DS TCA9617A tab. 5.5, rozdz. 6.1); stany pinów openFPGALoader (`src/cable.hpp`) i flashrom (`programmers/ft2232_spi.c`).
+
+---
+
+## 21. Dokumentacja producentów
+
+Dokumenty, na które powołuje się specyfikacja (oznaczenie „DS” z numerem tabeli lub rozdziału). Repozytorium ich nie zawiera; są dostępne na stronach producentów.
+
+| Układ / element | Dokument |
+|---|---|
+| FT232H | FTDI, *FT232H Single Channel Hi-Speed USB to Multipurpose UART/FIFO IC*, FT_000288, wersja 1.81 |
+| SN74CBTLV3257 | Texas Instruments, SCDS040 |
+| SN74LXC1T45 | Texas Instruments, SCES934 |
+| TCA9617A | Texas Instruments, SCPS244 |
+| TLV7031 / TLV7032 | Texas Instruments, *TLV703x and TLV704x Small-Size, Nanopower, Low-Voltage Comparators* |
+| TLV755P | Texas Instruments, SBVS320 |
+| TPD4E05U06 | Texas Instruments, SLVSBO7 |
+| Kable TC2030-IDC-NL, TC2050-IDC-NL | Tag-Connect, rysunki kabli i stopek (TC2030-IDC-NL-FP, TC2050-IDC-NL-FP) |
+
+Kod źródłowy narzędzi, na który powołują się rozdz. 13, 17 i 20: OpenOCD (`src/jtag/drivers/ftdi.c`), pyftdi (`pyftdi/i2c.py`), openFPGALoader (`src/cable.hpp`, `src/main.cpp`), flashrom (`programmers/ft2232_spi.c`).

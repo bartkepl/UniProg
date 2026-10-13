@@ -50,6 +50,7 @@ markdown_extensions:
 nav:
   - Start: index.md
   - Specyfikacja: uniprog.md
+  - Weryfikacja płytki rev. A: pcb-rev-a.md
   - Program konfiguracyjny:
       - app/index.md
       - Koncepcja: app/koncepcja.md
