@@ -592,8 +592,8 @@ Oznaczenia elementów odpowiadają schematowi (`pcb/`). Rezystory i kondensatory
 
 ## 16. Wytyczne PCB
 
-- **Stackup:** 4 warstwy, JLCPCB JLC04161H-7628 (1.6 mm): L1 sygnały, L2 GND (ciągła), L3 zasilanie (płaszczyzna `3V3`, ścieżki `3V3_FT` i `VREF_IN`), L4 sygnały z polem GND. `5V_USB` na warstwach zewnętrznych, aby nie dzielić płaszczyzny `3V3` pod FT232H.
-- **Wymiary:** z zapasem na rozmieszczenie wszystkich elementów; elementy SMD po jednej stronie (montaż ręczny), złącza THT. Otwory montażowe: do ustalenia (zależne od obudowy, rozdz. 20). Front gniazda USB-C wysunięty ok. 1 mm poza krawędź płytki pod ściankę obudowy.
+- **Stackup:** 4 warstwy, JLCPCB JLC04161H-7628 (1.6 mm): L1 sygnały, L2 GND (ciągła), L3 zasilanie (płaszczyzna `3V3`, ścieżki `3V3_FT` i `VREF_IN`), L4 sygnały z polem GND. `5V_USB` na warstwach zewnętrznych, aby nie dzielić płaszczyzny `3V3` pod FT232H. Rev A: ścieżka `VREF_IN` na L3 tworzy szczelinę w płaszczyźnie `3V3` pod J1/J2, przecinaną przez sygnały `TGT_*` na L4; przy prędkościach JTAG/SWD do kilkunastu MHz i polu GND na L4 akceptowalne. Typ warstw L2/L3 w ustawieniach stackupu: „power”.
+- **Wymiary:** z zapasem na rozmieszczenie wszystkich elementów; elementy SMD po jednej stronie (montaż ręczny), złącza THT. Wymiary rev A: 88 × 32 mm, 3 otwory montażowe M2.5 (metalizowane, ⌀ 2.7 mm). Front gniazda USB-C wysunięty ok. 1 mm poza krawędź płytki pod ściankę obudowy.
 - **USB:** para DP/DM o impedancji 90 Ω różnicowo na L1 nad L2; szerokość 0.30 mm, odstęp 0.20 mm (ok. 90 Ω z obliczenia polowego 2D dla JLC04161H-7628: prepreg 7628 0.2104 mm, εr 4.4, miedź 35 µm, maska 15 µm), klasa netów `USB`. Jak najkrótsza, bez przelotek. USBLC6 przy złączu, prowadzenie przelotowe przez pady: D+ wchodzi na pin 1 i wychodzi z pinu 6 (I/O1), D− wchodzi na pin 3 i wychodzi z pinu 4 (I/O2) — bez odgałęzień do diod.
 - **Kwarc:** jak najbliżej XCSI/XCSO, masa pod spodem bez innych ścieżek. Rev A: ok. 5 mm od pinów (ścieżki 6.9/7.8 mm) ze względu na prowadzenie pozostałych ścieżek.
 - **Odsprzęganie:** 100 nF przy każdym pinie zasilania FT232H. VCCA i VCORE mają własne kondensatory przy pinach. Ferryty FB2/FB3 i kondensatory VPHY/VPLL przy układzie. Rev A: kondensatory VPLL, VPHY, VCCD i VREGIN 3.5–5 mm od pinów ze względu na prowadzenie ścieżek; ocena przy uruchomieniu (rozdz. 18).
@@ -767,6 +767,5 @@ Dokumentacja programu (wymagania, architektura, obsługa programatora, plan): [`
 2. Maksymalny stabilny zegar na kablu Tag-Connect przy 1.8 V `[HW]` (oczekiwane ok. 10–15 MHz JTAG, ok. 4–8 MHz SWD).
 3. Dobór dostawców i zakup części (zamówienie zbiorcze Big Order 2026).
 4. Przełączanie DIR U7 w trakcie fazy turnaround SWD przy najwyższych prędkościach `[HW]`.
-5. Otwory montażowe (liczba, rozmiar, położenie) — zależne od obudowy.
 
 Rozstrzygnięte (źródła): numery pinów FT232H (DS_FT232H v1.81, rys. 3.1); mapowanie kabli Tag-Connect 1:1 (rysunki TC2030-IDC-NL, TC2050-IDC-NL); zachowanie LXC1T45 przy VCCB = 0 (DS SN74LXC1T45, VCC isolation i Ioff-float); `-oe` w OpenOCD (`src/jtag/drivers/ftdi.c`, `ftdi_set_signal`); drive-zero w pyftdi (`pyftdi/i2c.py`, `configure`); poziomy strony B i EN TCA9617A (DS TCA9617A tab. 5.5, rozdz. 6.1); stany pinów openFPGALoader (`src/cable.hpp`) i flashrom (`programmers/ft2232_spi.c`).

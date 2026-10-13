@@ -47,11 +47,11 @@ mkdocs.yml  — konfiguracja serwisu dokumentacji
 
 | Część | Stan |
 |---|---|
-| Specyfikacja | zgodna ze schematem (oznaczenia, BOM); piny i parametry potwierdzone w datasheetach, decyzje w ADR 0001–0007 |
+| Specyfikacja | zgodna ze schematem i PCB rev A (oznaczenia, BOM, wytyczne PCB); piny i parametry potwierdzone w datasheetach, decyzje w ADR 0001–0014 |
 | Schemat | gotowy, netlista sprawdzona ze specyfikacją pin po pinie, ERC bez błędów |
-| PCB | nierozpoczęte |
-| Konfiguracje i skrypty | wzorce w specyfikacji (rozdz. 17), do weryfikacji na sprzęcie |
-| Program konfiguracyjny | dokumentacja: [`doc/app/`](doc/app/index.md); szkielet (etap M0) w `app/` |
+| PCB | rev A gotowa: 88 × 32 mm, 4 warstwy, routing kompletny, DRC bez błędów; Gerbery, BOM i rysunki wygenerowane (montaż ręczny) |
+| Konfiguracje i skrypty | `fw/openocd/*.cfg` generowane z programu; wzorce w specyfikacji (rozdz. 17), do weryfikacji na sprzęcie |
+| Program konfiguracyjny | etapy M0–M4 gotowe (model i podłączenie, OpenOCD/openFPGALoader, pamięci I2C/SPI, menedżer narzędzi, instalator); M5 wymaga zmontowanej płytki — [`doc/app/`](doc/app/index.md) |
 
 Otwarte punkty: rozdział 20 specyfikacji.
 
