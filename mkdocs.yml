@@ -2,6 +2,9 @@ site_name: Uniprog
 site_description: >-
   Uniwersalny programator FT232H na Tag-Connect: JTAG, SWD, SPI i I2C,
   poziomy logiczne 1.1–5.5 V.
+repo_url: https://github.com/bartkepl/UniProg
+repo_name: bartkepl/UniProg
+edit_uri: ""
 docs_dir: doc
 use_directory_urls: true
 
@@ -74,3 +77,4 @@ nav:
       - "0011 Sterownik WinUSB": adr/0011-sterownik-winusb-libwdi.md
       - "0012 openFPGALoader": adr/0012-openfpgaloader-build-i-kabel.md
       - "0013 Testy programu": adr/0013-strategia-testow-programu.md
+      - "0014 VID/PID i flashrom": adr/0014-wlasny-vid-pid.md

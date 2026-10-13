@@ -10,7 +10,7 @@ Ekrany, przepływy i zasady prezentacji. Teksty w języku polskim, w jednym modu
 ┌ Plik  Programator  Narzędzia  Pomoc ──────────────────────────────────────────────┐
 │ [Uniprog UP000001 ▼]  VREF ● wykryte   I2C VCC ○ brak   Tryb: SWD (przy operacji) │
 ├────────────────────────┬──────────────────────────────────────────────────────────┤
-│ Preset: SFP – FPGA  ✎  │ [Podłączenie] [Operacje] [Log]                           │
+│ Preset: Demo – FPGA ✎  │ [Podłączenie] [Operacje] [Log]                           │
 │ ─────────────────────  │                                                          │
 │ ▾ ARM                  │   (zawartość zakładki)                                   │
 │   STM32 (SWD)          │                                                          │

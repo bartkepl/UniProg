@@ -144,6 +144,6 @@ Wydania openFPGALoadera w repozytorium Uniprog (tag `tools-openfpgaloader-v{wers
 
 Kolejność: ścieżka wskazana przez użytkownika → wersja aktywna z menedżera → `PATH`. Dla każdego narzędzia: ścieżka, wersja, zgodność z wersją minimalną, źródło (menedżer / użytkownik / PATH).
 
-### 5.4 Okres prywatnego repozytorium
+### 5.4 Dostęp do wydań
 
-Wydania w `bartkepl/UniProg` (openFPGALoader, aktualizacje programu) są pobierane bez uwierzytelniania. Dopóki repozytorium jest prywatne, menedżer narzędzi i aktualizacje programu zgłaszają brak dostępu do wydań; program nie obsługuje tokenów dostępu.
+Wydania w `bartkepl/UniProg` (openFPGALoader, aktualizacje programu) są pobierane z publicznego API GitHub bez uwierzytelniania; program nie obsługuje tokenów dostępu (ADR 0008). Brak dostępu do wydań (np. brak sieci) menedżer narzędzi i aktualizacje zgłaszają komunikatem; narzędzia można wtedy wskazać ręcznie.

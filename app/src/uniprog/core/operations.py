@@ -1,7 +1,7 @@
 """Job factory: profile + selection + operation -> Job (doc/app/architektura.md, 5).
 
-Covers the external-tool engines (OpenOCD, openFPGALoader). The built-in SPI and
-I2C engines follow in stage M3.
+Covers the external-tool engines (OpenOCD, openFPGALoader); the built-in SPI and
+I2C engines are built in ``core/memory_ops.py``.
 """
 
 import hashlib

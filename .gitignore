@@ -1,5 +1,3 @@
-# Local assistant guidance
-
 # KiCad
 *.bak
 *-bak
@@ -48,11 +46,12 @@ desktop.ini
 .vscode/
 .idea/
 
-# KiCad production output (commit deliberately into pcb/prod/ only)
+# KiCad output outside the deliberate production set in prod/ (repository root)
 pcb/gerbers/
 pcb/fab/
+pcb/prod/
 
-# Python (pyftdi scripts)
+# Python
 __pycache__/
 *.pyc
 .venv/
@@ -64,9 +63,6 @@ venv/
 .pytest_cache/
 .coverage
 *.egg-info/
-
-# kicad-happy analysis output
-pcb/analysis/
 
 # Program build output (PyInstaller, Velopack)
 app/dist/

@@ -2,11 +2,11 @@
 
 **Uniwersalny programator FT232H na Tag-Connect: JTAG, SWD, SPI i I2C.**
 
-Specyfikacja projektowa do narysowania schematu i PCB. Programator JTAG / SWD / SPI na bazie FT232H (MPSSE), z wyjściem na Tag-Connect TC2030 (6 pin) i TC2050 (10 pin), oraz osobny port I2C do pamięci EEPROM. Na złączach Tag-Connect pin VREF nie zasila targetu, tylko ustala poziomy logiczne (1.1–5.5 V). Port I2C może zasilać pamięć z programatora; zasilanie, podciągnięcia i linia WP są sterowane programowo, płytka nie ma przełączników ani zworek. Bez portu szeregowego, bez SWO.
+Specyfikacja sprzętu Uniprog (płytka rev A): wymagania, połączenia pin po pinie, mapa GPIO, tryby pracy, BOM, wytyczne PCB i konfiguracje narzędzi. Schemat i PCB w `pcb/` są z nią zgodne; pliki produkcyjne w `prod/`. Programator JTAG / SWD / SPI na bazie FT232H (MPSSE), z wyjściem na Tag-Connect TC2030 (6 pin) i TC2050 (10 pin), oraz osobny port I2C do pamięci EEPROM. Na złączach Tag-Connect pin VREF nie zasila targetu, tylko ustala poziomy logiczne (1.1–5.5 V). Port I2C może zasilać pamięć z programatora; zasilanie, podciągnięcia i linia WP są sterowane programowo, płytka nie ma przełączników ani zworek. Bez portu szeregowego, bez SWO.
 
 Obsługa odbywa się przez program konfiguracyjny (rozdz. 17.7): użytkownik wybiera rodzaj układu docelowego, program ustawia tryb programatora, wskazuje złącze i pinout, uruchamia właściwe narzędzie.
 
-> Konwencja w dokumencie: `[DS]` oznacza wartość do potwierdzenia w datasheecie, `[HW]` — do potwierdzenia na zmontowanej płytce. Nazwy netów są pisane `MONOSPACE` i obowiązują w schemacie. Datasheety użytych układów: `doc/datasheets/`. Decyzje projektowe z uzasadnieniem: `doc/adr/`.
+> Konwencja w dokumencie: `[HW]` oznacza wartość do potwierdzenia na zmontowanej płytce; wartości z datasheetów mają podane źródło (DS z numerem tabeli lub rozdziału). Nazwy netów są pisane `MONOSPACE` i obowiązują w schemacie. Datasheety użytych układów: `doc/datasheets/`. Decyzje projektowe z uzasadnieniem: `doc/adr/`.
 >
 > Ten sam element może występować w kilku rozdziałach (np. rezystor na pinie FT232H w rozdz. 5.4 i 13). Tabele połączeń pin po pinie (rozdz. 5, 7, 8, 9, 10) są kompletne dla swojego układu; gdy szczegół lub uzasadnienie znajduje się w innym rozdziale, tabela podaje odsyłacz. Przy rozbieżności obowiązuje tabela pin po pinie, a rozbieżność jest błędem dokumentu.
 
@@ -324,7 +324,7 @@ Ustawienia EEPROM:
 
 ## 7. Mux trybu (SN74CBTLV3257, U5)
 
-Zasilanie `3V3` + C28 100 nF. OE# na `GND` (mux zawsze aktywny). S = `MODE_SWD`. S = L łączy A z B1, S = H łączy A z B2 (DS tab. 7-1). Próg wejścia S: VIL ≤ 0.7–0.8 V `[DS]`, stąd pull-down R22 4.7 kΩ na `MODE_SWD` wobec wewnętrznego pull-upu FT232H (min. 40 kΩ); element ujęty w rozdz. 5.4 i 13.
+Zasilanie `3V3` + C28 100 nF. OE# na `GND` (mux zawsze aktywny). S = `MODE_SWD`. S = L łączy A z B1, S = H łączy A z B2 (DS tab. 7-1). Próg wejścia S: VIL = 0.8 V przy VCC 2.7–3.6 V (DS, Recommended Operating Conditions), stąd pull-down R22 4.7 kΩ na `MODE_SWD` wobec wewnętrznego pull-upu FT232H (min. 40 kΩ); element ujęty w rozdz. 5.4 i 13.
 
 Pinout TSSOP-16: 1 S, 2 1B1, 3 1B2, 4 1A, 5 2B1, 6 2B2, 7 2A, 8 GND, 9 3A, 10 3B2, 11 3B1, 12 4A, 13 4B2, 14 4B1, 15 OE#, 16 VCC.
 
@@ -682,6 +682,7 @@ CS w `ft2232_spi` to domyślnie ADBUS3, zgodnie z pinoutem. Po zakończeniu flas
 ### 17.6 I2C EEPROM (pyftdi, szkic)
 
 ```python
+from pyftdi.ftdi import Ftdi
 from pyftdi.i2c import I2cController
 
 DIO_DIR, J1P3_DIR, RST10_DIR, I2C_EN = 1 << 4, 1 << 5, 1 << 6, 1 << 7
@@ -690,8 +691,11 @@ I2C_PWR_EN, I2C_WP_LO = 1 << 14, 1 << 15
 OUTPUTS = DIO_DIR | J1P3_DIR | RST10_DIR | I2C_EN | MODE_SWD | LED_ACT | I2C_PWR_EN | I2C_WP_LO
 DEFAULT = DIO_DIR | J1P3_DIR
 
+Ftdi.add_custom_vendor(0x1209, 'uniprog')                # VID/PID Uniprog (ADR 0014)
+Ftdi.add_custom_product(0x1209, 0x0001, 'uniprog')
+
 i2c = I2cController()
-i2c.configure('ftdi://ftdi:232h/1', frequency=100e3)   # ADBUS0..2 used by I2C
+i2c.configure('ftdi://0x1209:0x0001/1', frequency=100e3)   # ADBUS0..2 used by I2C
 gpio = i2c.get_gpio()
 gpio.set_direction(OUTPUTS | VREF_OK | I2C_VCC_OK, OUTPUTS)
 

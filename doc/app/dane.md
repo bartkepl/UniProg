@@ -138,7 +138,7 @@ Sprawdzane przy wczytaniu: wersja schematu, unikalność `id`, zgodność `conne
 
 ```toml
 schema = 1
-name = "SFP-xSPI Bridge — FPGA"
+name = "Płytka demo — FPGA"
 profile = "gowin-gw1n"
 family = "gw1n-9c"
 connector = "tc2050"
@@ -146,7 +146,7 @@ engine = "openfpgaloader"
 programmer_serial = ""          # empty = any Uniprog
 
 [files]
-bitstream = "../vhdl/sfp_bridge/impl/pnr/sfp_bridge.fs"   # relative to this file
+bitstream = "../fpga/impl/pnr/demo.fs"   # relative to this file
 
 [options]
 speed_khz = 6000
@@ -182,5 +182,5 @@ Jeden obiekt JSON na linię:
 ```json
 {"time": "2026-10-12T14:03:11+02:00", "programmer": "UP000001", "preset": "C:/.../fpga.uniprog.toml",
  "profile": "gowin-gw1n", "family": "gw1n-9c", "connector": "tc2050", "operation": "program-flash",
- "file": "sfp_bridge.fs", "sha256": "…", "result": "ok", "duration_s": 12.4, "message": ""}
+ "file": "demo.fs", "sha256": "…", "result": "ok", "duration_s": 12.4, "message": ""}
 ```

@@ -75,7 +75,7 @@ Kolejność zapisów ma znaczenie: mux musi zostać przełączony, zanim transla
 | I2C | `I2cController` (drive-zero włączane przez pyftdi) | ADBUS0–2 | `get_gpio()` — bity 3–15 |
 | SPI | `SpiController(cs_count=1)` | ADBUS0–3 | `get_gpio()` — bity 4–15 |
 
-Adres urządzenia: `ftdi://ftdi:232h:<numer seryjny>/1`. Częstotliwość odpytywania stanu w sesji GPIO: 2 Hz. Po otwarciu każdej sesji pierwszy zapis GPIO ustawia `DEFAULT` (lub stan docelowy) i kierunek `CONTROL_OUT`.
+Adres urządzenia: `ftdi://0x1209:0x0001:<numer seryjny>/1` po zarejestrowaniu pary Uniprog w pyftdi (`Ftdi.add_custom_vendor`, `Ftdi.add_custom_product`, ADR 0014); programator bez konfiguracji EEPROM: `ftdi://ftdi:232h:<numer seryjny>/1`. Częstotliwość odpytywania stanu w sesji GPIO: 2 Hz. Po otwarciu każdej sesji pierwszy zapis GPIO ustawia `DEFAULT` (lub stan docelowy) i kierunek `CONTROL_OUT`.
 
 ## 5. Blokady (`core/interlocks.py`)
 
@@ -118,4 +118,4 @@ Numer seryjny: program proponuje kolejny wolny (`UP000001`, `UP000002`…) na po
 
 - Enumeracja przez pyusb (backend libusb z `libusb-package`) widzi urządzenie niezależnie od sterownika.
 - Otwarcie z błędem `LIBUSB_ERROR_NOT_SUPPORTED` lub `ACCESS` → stan BŁĄD_STEROWNIKA.
-- Instalacja WinUSB: `wdi-simple` (libwdi) z parametrami VID/PID Uniprog (ADR 0014), typ WinUSB, nazwa `Uniprog`; uruchomienie z podniesieniem uprawnień (UAC). Dokładna składnia wywołania: `[weryfikacja]` przy etapie M5. ADR 0011.
+- Instalacja WinUSB: `wdi-simple` (libwdi) z parametrami VID/PID Uniprog (ADR 0014), typ WinUSB, nazwa `Uniprog`; uruchomienie z podniesieniem uprawnień (UAC). Składnia wywołania i zachowanie przy podpisie sterownika do weryfikacji na sprzęcie (etap M5); ścieżka zastępcza: instrukcja Zadig w programie. ADR 0011.

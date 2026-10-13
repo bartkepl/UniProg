@@ -23,7 +23,7 @@ Wymagania wobec technologii:
 
 ## Decyzja
 
-Wariant 1. Platforma docelowa: Windows 10/11 (64-bit). Dostęp do USB przez libusb z WinUSB (Zadig); ten sam sterownik obsługują OpenOCD, openFPGALoader i flashrom.
+Wariant 1. Platforma docelowa: Windows 10/11 (64-bit). Dostęp do USB przez libusb z WinUSB (instalacja sterownika: ADR 0011); ten sam sterownik obsługują OpenOCD, openFPGALoader i flashrom.
 
 Licencje zależności:
 

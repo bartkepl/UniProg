@@ -32,7 +32,7 @@ PRESET_LOAD_FAILED = "Nie można wczytać presetu"
 PRESET_UNKNOWN_PROFILE = "Preset wskazuje nieznany profil „{profile}”."
 ABOUT_TEXT = (
     "<b>Uniprog {version}</b><br>Program konfiguracyjny programatora Uniprog "
-    "(FT232H, JTAG/SWD/SPI/I2C).<br>Autor: bartkepl<br>Licencja MIT<br>"
+    "(FT232H, JTAG/SWD/SPI/I2C).<br>Autor: Bartosz (bartkepl)<br>Licencja MIT<br>"
     '<a href="https://github.com/bartkepl/UniProg">github.com/bartkepl/UniProg</a>'
 )
 
@@ -89,7 +89,7 @@ ROLE_NAMES = {
     "nc": "nieużywany",
 }
 
-# --- device bar and simulation (M2) ---------------------------------------------
+# --- device bar and simulation ---------------------------------------------
 DEVICE_STATES = {
     "BRAK": "Programator: brak — podłącz Uniprog do USB",
     "WYKRYTE": "Programator {serial}: otwieranie…",
@@ -132,7 +132,7 @@ JOB_REJECTED = "Trwa inna operacja."
 
 # --- operations page ------------------------------------------------------------
 OP_INFO = "Operacje wykonuje {tool} dla celu „{profile}”."
-OP_ENGINE_LATER = "Silnik „{engine}” (pamięci SPI/I2C) powstaje w etapie M3."
+OP_ENGINE_LATER = "Silnik „{engine}” nie jest dostępny w tej wersji programu."
 OP_FILE = "Plik:"
 OP_FILE_HINT = "ELF, HEX, BIN lub bitstream FPGA"
 OP_FILE_FILTER = "Pliki obrazu (*.elf *.hex *.bin *.bit *.fs *.jed *.svf);;Wszystkie pliki (*)"
@@ -187,7 +187,7 @@ LOG_SAVE = "Zapisz…"
 LOG_CLEAR = "Wyczyść"
 LOG_FOLDER = "Katalog logów"
 
-# --- memories (M3) --------------------------------------------------------------
+# --- memories --------------------------------------------------------------
 OP_INFO_MEMORY = "Operacje wykonuje wbudowany sterownik pamięci ({bus}) dla celu „{profile}”."
 OP_I2C_ADDRESS = "Adres pamięci:"
 OP_I2C_POWER = "Zasilaj pamięć z programatora, gdy na J4.8 nie ma napięcia (ok. 3.0 V)"
@@ -208,7 +208,7 @@ HEX_SAVE = "Zapisz jako…"
 HEX_CLOSE = "Zamknij"
 HEX_FILTER = "Plik binarny (*.bin);;Intel HEX (*.hex);;Wszystkie pliki (*)"
 
-# --- tools manager, about, updates (M4) -------------------------------------------
+# --- tools manager, about, updates -------------------------------------------
 ACTION_TOOLS_MANAGER = "&Menedżer narzędzi…"
 TOOLS_TITLE = "Narzędzia zewnętrzne"
 TOOLS_INFO = (

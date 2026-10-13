@@ -1,6 +1,6 @@
 """Programmer access interfaces (doc/app/architektura.md, chapter 4).
 
-``Board`` is implemented by the pyftdi driver (stage M5) and by the simulator
+``Board`` is implemented by the pyftdi driver (doc/app/plan.md, M5) and by the simulator
 (``hw/sim.py``). Only the device thread (``core/device.py``) calls these objects.
 """
 
@@ -87,7 +87,7 @@ class BoardProvider(Protocol):
 
 
 class NoHardwareProvider:
-    """Hardware access placeholder until the pyftdi driver (stage M5)."""
+    """Hardware access placeholder until the pyftdi driver is available (M5)."""
 
     def scan(self) -> list[DeviceInfo]:
         return []

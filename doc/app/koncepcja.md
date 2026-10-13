@@ -1,6 +1,6 @@
 # Program konfiguracyjny Uniprog
 
-**Stan:** koncepcja — opis ogólny. Wymagania szczegółowe, architektura i plan: [index.md](index.md).
+Opis ogólny programu. Wymagania szczegółowe, architektura, model danych i plan: [index.md](index.md).
 
 Program z graficznym interfejsem do obsługi programatora Uniprog: wybór rodzaju celu, ustawienie trybu programatora, instrukcja fizycznego podłączenia z pinoutem, uruchomienie operacji. Technologia i licencje: ADR 0007. Kod: katalog `app/`; szczegóły w dokumentach tego rozdziału.
 
@@ -21,31 +21,13 @@ Program z graficznym interfejsem do obsługi programatora Uniprog: wybór rodzaj
 | Pierwsze uruchomienie płytki | zapis EEPROM FT232H (rozdz. 6 specyfikacji), test GPIO i LED |
 | Praca bez sprzętu | symulowany programator (tryb demonstracyjny, testy) |
 
-Platforma: Windows 10/11, 64-bit. Sterownik USB: WinUSB (instalacja przez Zadig, instrukcja w programie).
+Platforma: Windows 10/11, 64-bit. Sterownik USB: WinUSB, instalowany z programu przez libwdi (ADR 0011).
 
 ---
 
-## 2. Architektura
+## 2. Zasady działania
 
-```
-app/src/uniprog/
-  hw/        pins.py       mapa GPIO i stany trybów (jedno źródło prawdy, rozdz. 13–14 specyfikacji)
-             usb.py        backend libusb, enumeracja, diagnoza sterownika
-             board.py      sesje MPSSE: GPIO / I2C / SPI, odczyt stanu, ustawienie trybu
-             ft_eeprom.py  konfiguracja EEPROM FT232H
-             i2c_eeprom.py sterownik pamięci 24Cxx
-             spi_flash.py  sterownik pamięci SPI NOR
-             sim.py        symulowany programator i modele pamięci
-  tools/     locate.py     wyszukiwanie programów zewnętrznych i ich wersji
-             openocd.py    konfiguracja adaptera, polecenia operacji
-             fpga.py       openFPGALoader
-             flashrom.py   flashrom
-  targets/   model.py      profile celów, złącza, pinouty
-             targets.toml  definicje profili
-  gui/       okno główne, rysunki złączy, strony operacji
-```
-
-Warstwy `hw`, `tools` i `targets` nie zależą od Qt; są testowane jednostkowo (`app/tests/`). Warstwa `gui` korzysta z nich i uruchamia procesy narzędzi przez `QProcess`.
+Struktura pakietów, wątki, automat stanów urządzenia i model zadań: [architektura.md](architektura.md). Warstwy poza `gui` nie zależą od Qt i są testowane bez sprzętu na symulowanym programatorze.
 
 ### 2.1 Dostęp do programatora
 
@@ -80,8 +62,10 @@ Okno główne:
 - **zakładka „Podłączenie”**: złącze programatora z podświetleniem, kabel, rysunek stopki Tag-Connect lub pamięci SOIC-8 widziany od strony płytki, tabela pinów z nazwami sygnałów i kolorami funkcji, lista kontrolna wymagań wobec płytki,
 - **zakładka „Operacje”**: plik, adres, przyciski operacji (zapis, weryfikacja, kasowanie, odczyt, reset, identyfikacja), pasek postępu,
 - **zakładka „Log”**: wyjście narzędzi i komunikaty programu,
-- **menu „Programator”**: konfiguracja EEPROM FT232H, test GPIO, narzędzia (instalacja, aktualizacja, ścieżki), sterownik USB, tryb symulacji,
-- **menu „Pomoc”**: aktualizacje programu, licencje, wersje narzędzi.
+- **menu „Plik”**: presety projektów (nowy, otwórz, zapisz, ostatnie),
+- **menu „Programator”**: konfiguracja EEPROM FT232H, test płytki, sterownik USB, tryb symulacji,
+- **menu „Narzędzia”**: menedżer narzędzi zewnętrznych (instalacja, aktualizacja, ścieżki),
+- **menu „Pomoc”**: aktualizacje programu, „O programie” (licencje, wersje narzędzi).
 
 Język interfejsu: polski. Teksty interfejsu są zebrane w jednym module, bez mechanizmu tłumaczeń.
 
@@ -118,18 +102,19 @@ Płytka programatora nie ma zworek (ADR 0005), więc instrukcja nie zawiera usta
 
 ## 4. Profile celów
 
-Plik `targets.toml`. Każdy profil określa:
+Pliki `targets/profiles/*.toml` (schemat i walidacja: [dane.md](dane.md), rozdz. 2). Każdy profil określa:
 
 | Pole | Znaczenie |
 |---|---|
 | `id`, `name`, `category` | identyfikator, nazwa, grupa na liście |
 | `interface` | `swd`, `jtag`, `spi`, `i2c` |
 | `connectors` | dozwolone złącza: `tc2030`, `tc2050`, `soic8` |
-| `backend` | `openocd`, `openfpgaloader`, `spi-builtin`, `flashrom`, `i2c-builtin` |
+| `engines` | silniki: `openocd`, `openfpgaloader`, `spi-builtin`, `flashrom` (v1.x), `i2c-builtin`; pierwszy = domyślny |
 | `families` | warianty (np. rodziny STM32 z plikiem `target/*.cfg` OpenOCD, typy pamięci 24Cxx) |
 | `operations` | dostępne operacje |
 | `labels` | nadpisanie nazw sygnałów na pinach (np. CRESET_B, CDONE, BOOT0) |
-| `notes` | wymagania wobec płytki i uwagi wyświetlane w instrukcji |
+| `notes` | wymagania wobec płytki (lista kontrolna w instrukcji) |
+| `warnings` | ostrzeżenia wyróżnione w instrukcji i przed pierwszą operacją |
 | `host_reset` | dla SPI na złączu 10-pin: trzymanie hosta w resecie (pin 10) |
 
 Dodanie celu nie wymaga zmian w kodzie, o ile używa istniejącego interfejsu i narzędzia.
@@ -141,7 +126,7 @@ Dodanie celu nie wymaga zmian w kodzie, o ile używa istniejącego interfejsu i 
 | Narzędzie | Wymagana wersja | Wywołanie |
 |---|---|---|
 | OpenOCD | 0.12 lub nowszy (sterownik `ftdi`) | `openocd -f <adapter.cfg> -f <target.cfg> -c "<polecenia>"` |
-| openFPGALoader | 1.0 lub nowszy | `openFPGALoader -c <kabel> --usb-serial-num <SN> ...` |
+| openFPGALoader | 1.0 lub nowszy | `openFPGALoader -c <kabel> --vid 0x1209 --pid 0x0001 --usb-serial-num <SN> ...` |
 | flashrom (v1.x, własny build) | 1.3 lub nowszy + łatka `type=uniprog` | `flashrom -p ft2232_spi:type=uniprog,serial=<SN>,divisor=<n>[,gpiol2=H] ...` |
 
 Konfiguracja adaptera OpenOCD jest generowana z mapy GPIO (`hw/pins.py`) do katalogu tymczasowego; wzorcowe pliki w `fw/openocd/` powstają z tego samego generatora.
@@ -197,17 +182,15 @@ Instalator i automatyczne aktualizacje: **Velopack** (MIT; pakiet Pythona `velop
 - Program jest budowany PyInstallerem w trybie katalogu (`--onedir`): biblioteki Qt i libusb pozostają osobnymi plikami DLL (wymóg LGPL, ADR 0007).
 - `vpk pack` tworzy instalator `Setup.exe` i paczki aktualizacji (pełne i różnicowe). Instalacja w profilu użytkownika (`%LocalAppData%\Uniprog`), bez uprawnień administratora, ze skrótem w menu Start.
 - Pierwszą instrukcją programu jest `velopack.App().run()` (obsługa zdarzeń instalacji i aktualizacji). Program sprawdza aktualizacje przy starcie, pokazuje listę zmian i instaluje nową wersję po potwierdzeniu, z ponownym uruchomieniem.
-- Źródło aktualizacji: GitHub Releases repozytorium Uniprog. Dopóki repozytorium jest prywatne, aktualizacje są wyłączone, a paczki instaluje się ręcznie.
-- Budowa paczek: GitHub Actions (Windows) — PyInstaller, `vpk pack`, statyczny openFPGALoader, publikacja w Releases. Komputer budujący wymaga .NET SDK (narzędzie `vpk`).
+- Źródło aktualizacji: publiczne GitHub Releases repozytorium Uniprog, bez tokenów dostępu (ADR 0008).
+- Budowa paczek: GitHub Actions (Windows, workflow `app-release.yml`, tag `app-vX.Y.Z`) — PyInstaller, `vpk pack`, publikacja w Releases; statyczny openFPGALoader osobnym workflow (ADR 0012). Komputer budujący wymaga .NET SDK (narzędzie `vpk`).
 - Paczka zawiera `LICENSE` (MIT), `THIRD_PARTY_LICENSES.md` i teksty licencji zależności. OpenOCD i openFPGALoader nie wchodzą w skład instalatora; instaluje je menedżer narzędzi (rozdz. 5.1).
 
 ---
 
 ## 8. Testy
 
-- testy jednostkowe warstw `hw`, `tools`, `targets` na modelach symulowanych (`pytest`),
-- tryb symulacji w programie do sprawdzenia interfejsu bez sprzętu,
-- testy na sprzęcie według rozdz. 18 specyfikacji.
+Testy automatyczne bez sprzętu (symulator programatora i pamięci, atrapy narzędzi, GUI w trybie offscreen, zgodność z dokumentacją) oraz testy sprzętowe TS-01…TS-12 prowadzone przez program: [testy.md](testy.md), ADR 0013. Tryb symulacji (`--sim`) służy też do zapoznania się z programem bez płytki.
 
 ---
 
@@ -236,32 +219,17 @@ Instalator i automatyczne aktualizacje: **Velopack** (MIT; pakiet Pythona `velop
 
 - Gdy projekt FPGA zostawia piny JTAG jako dedykowane (ustawienie domyślne Gowin EDA), pin 7 nie jest potrzebny.
 - Gdy piny JTAG są użyte jako GPIO, JTAGSEL_N musi pozostawać w stanie niskim przez cały czas operacji JTAG (działa poziomem). openFPGALoader z kablem `ft232` nie steruje linii ACBUS, więc nie utrzyma AUX w stanie niskim. Rozwiązanie: dodatkowa definicja kabla `uniprog` w openFPGALoaderze z wartościami górnego bajtu `AUX_DIR = 1`, `AUX_DATA = 0`; wbudowana w statyczny build z CI repozytorium Uniprog (łatka lokalna, bez zgłaszania do projektu, ADR 0012).
-- Układ sygnałów jest zgodny z płytką SFP-xSPI Bridge (TC2050: nReset → RECONFIG_N, AUX → JTAGSEL_N).
 
 ---
 
 ## 10. Etapy realizacji
 
-Kolejność prac w projekcie: najpierw schemat, następnie równolegle program i PCB. Mapa GPIO zostaje zamrożona po przeglądzie schematu i od tego momentu jest wspólnym punktem odniesienia dla programu i płytki.
-
-| Etap | Zakres | Warunek rozpoczęcia |
-|---|---|---|
-| 1 | model złączy i pinoutów, profile celów, rysunki złączy, okno z panelem celu i instrukcją podłączenia | schemat po przeglądzie |
-| 2 | generatory konfiguracji i poleceń narzędzi, wyszukiwanie narzędzi, uruchamianie procesów i log | schemat po przeglądzie |
-| 3 | sterowniki 24Cxx i SPI NOR z modelami symulowanymi i testami | schemat po przeglądzie |
-| 4 | obsługa programatora: enumeracja, diagnoza sterownika, odczyt stanu, ustawianie trybów, blokady | zmontowana płytka |
-| 5 | konfiguracja EEPROM FT232H, test GPIO / LED (pierwsze uruchomienie) | zmontowana płytka |
-| 6 | Velopack (instalator, aktualizacje), menedżer narzędzi, CI z budową openFPGALoadera i paczek, licencje zależności | – |
-
-Etapy 1–3 powstają równolegle z projektem PCB; etapy 4–5 po zmontowaniu płytki.
+Etapy M0–M7, kryteria ukończenia i ustalenia: [plan.md](plan.md).
 
 ---
 
 ## 11. Otwarte punkty
 
-1. Definicja kabla `uniprog` w openFPGALoaderze (rozdz. 9.1): wartości bajtów po zamrożeniu mapy GPIO.
-2. Zapis konfiguracji EEPROM FT232H: pyftdi nie udostępnia ustawienia typu portu i sterownika dla FT232H przez `set_property`; program modyfikuje bajty 0x00–0x01 obrazu i przelicza sumę kontrolną (`Ftdi.calc_eeprom_checksum`, `Ftdi.write_eeprom`). Weryfikacja na sprzęcie.
+1. Zapis konfiguracji EEPROM FT232H przez program: pyftdi nie udostępnia ustawienia typu portu i sterownika dla FT232H przez `set_property`; program modyfikuje bajty 0x00–0x01 obrazu i przelicza sumę kontrolną (`Ftdi.calc_eeprom_checksum`, `Ftdi.write_eeprom`). Weryfikacja na sprzęcie (etap M5, [sprzet.md](sprzet.md), rozdz. 6).
 
-Rozstrzygnięte 2026-10-12: aktualizacje wyłącznie z publicznych wydań GitHub, bez tokenu (ADR 0008).
-
-Rozstrzygnięte 2026-10-09: język interfejsu polski; instalator i aktualizacje przez Velopack z menedżerem narzędzi (rozdz. 5.1, 7); profile z rozdz. 9 łącznie z Gowin GW1N na złączu 10-pin.
+Rozstrzygnięte: definicja kabla `uniprog` w openFPGALoaderze — wartości bajtów z `hw/pins.py` (ADR 0012); aktualizacje wyłącznie z publicznych wydań GitHub, bez tokenu (ADR 0008); język interfejsu polski; instalator i aktualizacje przez Velopack z menedżerem narzędzi (ADR 0008); profile z rozdz. 9 łącznie z Gowin GW1N na złączu 10-pin.
