@@ -2955,7 +2955,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2780141"
 			(at 107.95 53.34 90)
 			(hide yes)
 			(show_name no)
@@ -2966,7 +2966,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "NQ03WAF330JT5E"
 			(at 107.95 53.34 90)
 			(hide yes)
 			(show_name no)
@@ -2990,6 +2990,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 107.95 53.34 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 107.95 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "NQ03WAF330JT5E"
+			(at 107.95 53.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3069,6 +3091,39 @@
 			)
 		)
 		(property "Description" "Schottky diode"
+			(at 104.14 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "BAT54WS"
+			(at 104.14 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "DIOTEC SEMICONDUCTOR"
+			(at 104.14 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "BAT54WS-DIO"
 			(at 104.14 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -3160,7 +3215,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 104.14 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -3171,7 +3226,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 104.14 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -3194,6 +3249,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 104.14 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 104.14 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -3288,6 +3354,42 @@
 				)
 			)
 		)
+		(property "MPN" "2N7002"
+			(at 86.36 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "LUGUANG ELECTRONIC"
+			(at 86.36 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "TME" "2N7002-LGE"
+			(at 86.36 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "3"
 			(uuid "464f1943-80fa-4912-b420-771619966c03")
 		)
@@ -3372,7 +3474,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C157684"
 			(at 111.76 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -3383,7 +3485,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "0603X105K500NT"
 			(at 111.76 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -3406,6 +3508,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 111.76 36.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "FH"
 			(at 111.76 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -3498,7 +3611,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C14675"
 			(at 74.93 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -3509,7 +3622,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RC0603FR-07100KL"
 			(at 74.93 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -3532,6 +3645,28 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 74.93 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 74.93 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "RC0603FR-07100K"
 			(at 74.93 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -3793,8 +3928,8 @@
 				(justify left top)
 			)
 		)
-		(property "Manufacturer_Name" "Texas Instruments"
-			(at 76.2 545.72 0)
+		(property "MPN" "TCA9617ADGKR"
+			(at 76.2 245.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3805,8 +3940,8 @@
 				(justify left top)
 			)
 		)
-		(property "Manufacturer_Part_Number" "TCA9617ADGKR"
-			(at 76.2 645.72 0)
+		(property "Manufacturer" "Texas Instruments"
+			(at 76.2 245.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3817,44 +3952,8 @@
 				(justify left top)
 			)
 		)
-		(property "Mouser Part Number" "595-TCA9617ADGKR"
-			(at 76.2 745.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Mouser Price/Stock" "https://www.mouser.co.uk/ProductDetail/Texas-Instruments/TCA9617ADGKR?qs=2I4pGxj2dxVNiVkK%2FnRWYA%3D%3D"
-			(at 76.2 845.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Arrow Part Number" "TCA9617ADGKR"
-			(at 76.2 945.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Arrow Price/Stock" "https://www.arrow.com/en/products/tca9617adgkr/texas-instruments.html?utm_currency=USD&region=asia"
-			(at 76.2 1045.72 0)
+		(property "Mouser" "595-TCA9617ADGKR"
+			(at 76.2 245.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3997,7 +4096,7 @@
 				)
 			)
 		)
-		(property "Value" "LED"
+		(property "Value" "orange"
 			(at 96.266 135.89 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4041,6 +4140,39 @@
 			)
 		)
 		(property "Sim.Pins" "1=K 2=A"
+			(at 92.71 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "XL-1608UOC-06"
+			(at 92.71 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "XINGLIGHT"
+			(at 92.71 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C965800"
 			(at 92.71 134.62 0)
 			(hide yes)
 			(show_name no)
@@ -4367,7 +4499,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C14675"
 			(at 168.91 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -4378,7 +4510,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RC0603FR-07100KL"
 			(at 168.91 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -4401,6 +4533,28 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 168.91 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 168.91 125.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "RC0603FR-07100K"
 			(at 168.91 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -4571,7 +4725,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 64.77 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -4582,7 +4736,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 64.77 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -4605,6 +4759,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 64.77 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 64.77 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -4699,6 +4864,42 @@
 				)
 			)
 		)
+		(property "MPN" "2N7002"
+			(at 157.48 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "LUGUANG ELECTRONIC"
+			(at 157.48 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "TME" "2N7002-LGE"
+			(at 157.48 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "3"
 			(uuid "ff1a4cec-12bd-48e6-bd42-2ce2848dbb9f")
 		)
@@ -4781,7 +4982,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2780141"
 			(at 107.95 55.88 90)
 			(hide yes)
 			(show_name no)
@@ -4792,7 +4993,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "NQ03WAF330JT5E"
 			(at 107.95 55.88 90)
 			(hide yes)
 			(show_name no)
@@ -4816,6 +5017,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 107.95 55.88 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 107.95 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "NQ03WAF330JT5E"
+			(at 107.95 55.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4905,7 +5128,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C209012"
 			(at 154.94 125.73 90)
 			(hide yes)
 			(show_name no)
@@ -4916,7 +5139,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RMS06FT1001"
 			(at 154.94 125.73 90)
 			(hide yes)
 			(show_name no)
@@ -4940,6 +5163,17 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 154.94 125.73 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TA-I Tech"
+			(at 154.94 125.73 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5030,7 +5264,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C881083"
 			(at 125.73 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -5041,7 +5275,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "CR0603F4K70P05Z"
 			(at 125.73 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -5064,6 +5298,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 125.73 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "EVER OHMS"
 			(at 125.73 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -5155,7 +5400,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C881083"
 			(at 119.38 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -5166,7 +5411,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "CR0603F4K70P05Z"
 			(at 119.38 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -5189,6 +5434,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 119.38 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "EVER OHMS"
 			(at 119.38 41.91 0)
 			(hide yes)
 			(show_name no)
@@ -5280,7 +5536,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C561573"
 			(at 68.58 119.38 90)
 			(hide yes)
 			(show_name no)
@@ -5291,7 +5547,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "JK-NSMD020-30V"
 			(at 68.58 119.38 90)
 			(hide yes)
 			(show_name no)
@@ -5315,6 +5571,17 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 68.58 119.38 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Jinrui"
+			(at 68.58 119.38 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5563,6 +5830,54 @@
 				)
 			)
 		)
+		(property "MPN" "AO3401A"
+			(at 80.01 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "AOS"
+			(at 80.01 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "C15127"
+			(at 80.01 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "TME" "AO3401A"
+			(at 80.01 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "3"
 			(uuid "f320bb07-66ec-4cca-8987-1a9a85303a30")
 		)
@@ -5646,7 +5961,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C209012"
 			(at 92.71 125.73 90)
 			(hide yes)
 			(show_name no)
@@ -5657,7 +5972,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RMS06FT1001"
 			(at 92.71 125.73 90)
 			(hide yes)
 			(show_name no)
@@ -5681,6 +5996,17 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 92.71 125.73 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TA-I Tech"
+			(at 92.71 125.73 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

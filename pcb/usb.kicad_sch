@@ -3298,7 +3298,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C165948"
 			(at 55.88 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -3309,7 +3309,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TYPE-C-31-M-12"
 			(at 55.88 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -3333,6 +3333,17 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 55.88 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Korean Hroparts Elec"
+			(at 59.69 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3624,7 +3635,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 110.49 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -3635,7 +3646,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 110.49 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -3658,6 +3669,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 110.49 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 110.49 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -3907,7 +3929,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C404027"
 			(at 128.27 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -3918,7 +3940,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TLV75533PDBVR"
 			(at 128.27 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -3942,6 +3964,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 128.27 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TI"
+			(at 128.27 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "TLV75533PDBVR"
+			(at 128.27 59.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4039,7 +4083,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2765624"
 			(at 88.9 66.04 90)
 			(hide yes)
 			(show_name no)
@@ -4050,7 +4094,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "CQ03WAF5101T5E"
 			(at 88.9 66.04 90)
 			(hide yes)
 			(show_name no)
@@ -4074,6 +4118,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 88.9 66.04 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 88.9 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "CQ03WAF5101T5E"
+			(at 88.9 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4164,7 +4230,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C342963"
 			(at 43.18 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -4175,7 +4241,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "C1608C0G1H472JT000N"
 			(at 43.18 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -4198,6 +4264,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 43.18 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TDK"
 			(at 43.18 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -4289,7 +4366,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -4300,7 +4377,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -4323,6 +4400,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 149.86 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 149.86 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -4413,18 +4501,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
-			(at 92.71 58.42 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" ""
+		(property "MPN" "BLM18KG601SN1D"
 			(at 92.71 58.42 90)
 			(hide yes)
 			(show_name no)
@@ -4448,6 +4525,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 92.71 58.42 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "MURATA"
+			(at 92.71 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "BLM18KG601SN1D"
+			(at 92.71 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4538,7 +4637,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C96446"
 			(at 102.87 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -4549,7 +4648,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "CL10A106MA8NRNC"
 			(at 102.87 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -4572,6 +4671,28 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 102.87 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 102.87 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "CL10A106MA8NRNC-0"
 			(at 102.87 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -4663,7 +4784,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C883124"
 			(at 74.93 58.42 90)
 			(hide yes)
 			(show_name no)
@@ -4674,7 +4795,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "BSMD1206-050-16V"
 			(at 74.93 58.42 90)
 			(hide yes)
 			(show_name no)
@@ -4698,6 +4819,17 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 74.93 58.42 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "BHFUSE"
+			(at 74.93 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4786,7 +4918,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2765624"
 			(at 88.9 63.5 90)
 			(hide yes)
 			(show_name no)
@@ -4797,7 +4929,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "CQ03WAF5101T5E"
 			(at 88.9 63.5 90)
 			(hide yes)
 			(show_name no)
@@ -4821,6 +4953,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 88.9 63.5 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 88.9 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "CQ03WAF5101T5E"
+			(at 88.9 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4911,7 +5065,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C96446"
 			(at 142.24 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -4922,7 +5076,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "CL10A106MA8NRNC"
 			(at 142.24 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -4945,6 +5099,28 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 142.24 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 142.24 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "CL10A106MA8NRNC-0"
 			(at 142.24 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -5271,7 +5447,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C164028"
 			(at 48.26 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -5282,7 +5458,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "WR12X1004FTL"
 			(at 48.26 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -5305,6 +5481,28 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 48.26 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Walsin"
+			(at 48.26 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "WR12X1004FTL"
 			(at 48.26 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -5477,7 +5675,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C7519"
 			(at 78.74 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -5488,7 +5686,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "USBLC6-2SC6"
 			(at 78.74 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -5519,6 +5717,30 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Manufacturer" "ST"
+			(at 80.01 81.915 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "TME" "USBLC6-2SC6"
+			(at 80.01 81.915 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 		(pin "2"

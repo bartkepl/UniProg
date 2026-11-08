@@ -4602,6 +4602,39 @@
 				)
 			)
 		)
+		(property "MPN" "SN74LXC1T45DBVR"
+			(at 125.73 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 125.73 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser" "595-SN74LXC1T45DBVR"
+			(at 125.73 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "cbd59296-2faa-4e87-8a64-469c45a3ef84")
 		)
@@ -4694,6 +4727,39 @@
 				)
 			)
 		)
+		(property "MPN" "SN74LXC1T45DBVR"
+			(at 58.42 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 58.42 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser" "595-SN74LXC1T45DBVR"
+			(at 58.42 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "b6e0db8a-461f-4a42-b42d-814f131f08ea")
 		)
@@ -4777,6 +4843,39 @@
 		)
 		(property "Description" "Single-Bit Dual-Supply Bus Transceiver With Configurable Voltage Translation and 3-State Outputs, SOT-23-6"
 			(at 148.59 224.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SN74LXC1T45DBVR"
+			(at 125.73 241.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 125.73 241.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser" "595-SN74LXC1T45DBVR"
+			(at 125.73 241.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4880,7 +4979,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C209013"
 			(at 135.89 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -4891,7 +4990,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RMS06FT1002"
 			(at 135.89 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -4914,6 +5013,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 135.89 179.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TA-I Tech"
 			(at 135.89 179.07 0)
 			(hide yes)
 			(show_name no)
@@ -5006,7 +5116,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 146.05 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -5017,7 +5127,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 146.05 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -5040,6 +5150,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 146.05 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 146.05 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -5132,7 +5253,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 212.09 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -5143,7 +5264,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 212.09 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -5166,6 +5287,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 212.09 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 212.09 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -5257,7 +5389,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 217.17 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -5268,7 +5400,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 217.17 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -5291,6 +5423,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 217.17 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 217.17 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -5372,6 +5515,39 @@
 		)
 		(property "Description" "Quad 1:2 FET Multiplexer/Demultiplexer, Low-Voltage"
 			(at 107.95 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SN74CBTLV3257PWG4"
+			(at 106.68 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TI"
+			(at 106.68 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1547200"
+			(at 106.68 44.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5580,7 +5756,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2780141"
 			(at 165.1 113.03 90)
 			(hide yes)
 			(show_name no)
@@ -5591,7 +5767,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "NQ03WAF330JT5E"
 			(at 165.1 113.03 90)
 			(hide yes)
 			(show_name no)
@@ -5615,6 +5791,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 165.1 113.03 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 165.1 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "NQ03WAF330JT5E"
+			(at 165.1 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5784,7 +5982,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C209013"
 			(at 246.38 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -5795,7 +5993,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RMS06FT1002"
 			(at 246.38 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -5818,6 +6016,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 246.38 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TA-I Tech"
 			(at 246.38 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -5899,6 +6108,39 @@
 		)
 		(property "Description" "Single-Bit Dual-Supply Bus Transceiver With Configurable Voltage Translation and 3-State Outputs, SOT-23-6"
 			(at 214.63 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SN74LXC1T45DBVR"
+			(at 191.77 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 191.77 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser" "595-SN74LXC1T45DBVR"
+			(at 191.77 129.54 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5991,6 +6233,39 @@
 		)
 		(property "Description" "Single-Bit Dual-Supply Bus Transceiver With Configurable Voltage Translation and 3-State Outputs, SOT-23-6"
 			(at 80.01 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SN74LXC1T45DBVR"
+			(at 57.15 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 57.15 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser" "595-SN74LXC1T45DBVR"
+			(at 57.15 129.54 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6248,6 +6523,39 @@
 				)
 			)
 		)
+		(property "MPN" "SN74CBTLV3257PWG4"
+			(at 146.05 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TI"
+			(at 146.05 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1547200"
+			(at 146.05 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "2c3def74-f51a-48d8-8687-c4cafb798687")
 		)
@@ -6372,7 +6680,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 77.47 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -6383,7 +6691,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 77.47 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -6406,6 +6714,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 77.47 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 77.47 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -6495,7 +6814,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2780141"
 			(at 165.1 168.91 90)
 			(hide yes)
 			(show_name no)
@@ -6506,7 +6825,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "NQ03WAF330JT5E"
 			(at 165.1 168.91 90)
 			(hide yes)
 			(show_name no)
@@ -6530,6 +6849,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 165.1 168.91 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 165.1 168.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "NQ03WAF330JT5E"
+			(at 165.1 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6699,7 +7040,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 78.74 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -6710,7 +7051,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 78.74 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -6733,6 +7074,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 78.74 201.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 78.74 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -6824,7 +7176,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 151.13 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -6835,7 +7187,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 151.13 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -6858,6 +7210,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 151.13 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 151.13 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -6939,6 +7302,39 @@
 		)
 		(property "Description" "Quad 1:2 FET Multiplexer/Demultiplexer, Low-Voltage"
 			(at 64.77 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SN74CBTLV3257PWG4"
+			(at 63.5 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TI"
+			(at 63.5 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1547200"
+			(at 63.5 44.45 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7381,7 +7777,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2780141"
 			(at 97.79 168.91 90)
 			(hide yes)
 			(show_name no)
@@ -7392,7 +7788,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "NQ03WAF330JT5E"
 			(at 97.79 168.91 90)
 			(hide yes)
 			(show_name no)
@@ -7416,6 +7812,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 97.79 168.91 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 97.79 168.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "NQ03WAF330JT5E"
+			(at 97.79 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7742,7 +8160,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 151.13 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -7753,7 +8171,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 151.13 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -7776,6 +8194,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 151.13 201.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 151.13 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -8022,6 +8451,39 @@
 				)
 			)
 		)
+		(property "MPN" "SN74LXC1T45DBVR"
+			(at 125.73 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 125.73 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser" "595-SN74LXC1T45DBVR"
+			(at 125.73 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "303e63c0-bf2b-46b7-838d-37b7a13d6241")
 		)
@@ -8192,6 +8654,39 @@
 				)
 			)
 		)
+		(property "MPN" "SN74LXC1T45DBVR"
+			(at 58.42 241.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 58.42 241.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser" "595-SN74LXC1T45DBVR"
+			(at 58.42 241.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "29696289-b69e-4836-bbef-6859b94996c6")
 		)
@@ -8283,7 +8778,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C22962"
 			(at 231.14 113.03 90)
 			(hide yes)
 			(show_name no)
@@ -8294,7 +8789,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "0603WAF2200T5E"
 			(at 231.14 113.03 90)
 			(hide yes)
 			(show_name no)
@@ -8318,6 +8813,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 231.14 113.03 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 231.14 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "0603WAF2200T5E"
+			(at 231.14 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8408,7 +8925,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 82.55 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -8419,7 +8936,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 82.55 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -8442,6 +8959,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 82.55 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 82.55 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -8523,6 +9051,39 @@
 		)
 		(property "Description" "Quad 1:2 FET Multiplexer/Demultiplexer, Low-Voltage"
 			(at 256.54 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SN74CBTLV3257PWG4"
+			(at 255.27 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TI"
+			(at 255.27 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1547200"
+			(at 255.27 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8731,7 +9292,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C22859"
 			(at 212.09 156.21 90)
 			(hide yes)
 			(show_name no)
@@ -8742,7 +9303,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "0603WAF100JT5E"
 			(at 212.09 156.21 90)
 			(hide yes)
 			(show_name no)
@@ -8766,6 +9327,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 212.09 156.21 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 212.09 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "0603WAF100JT5E"
+			(at 212.09 156.21 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9010,7 +9593,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2780141"
 			(at 97.79 224.79 90)
 			(hide yes)
 			(show_name no)
@@ -9021,7 +9604,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "NQ03WAF330JT5E"
 			(at 97.79 224.79 90)
 			(hide yes)
 			(show_name no)
@@ -9045,6 +9628,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 97.79 224.79 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 97.79 224.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "NQ03WAF330JT5E"
+			(at 97.79 224.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9133,7 +9738,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2780141"
 			(at 165.1 224.79 90)
 			(hide yes)
 			(show_name no)
@@ -9144,7 +9749,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "NQ03WAF330JT5E"
 			(at 165.1 224.79 90)
 			(hide yes)
 			(show_name no)
@@ -9168,6 +9773,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 165.1 224.79 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 165.1 224.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "NQ03WAF330JT5E"
+			(at 165.1 224.79 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9249,6 +9876,39 @@
 		)
 		(property "Description" "Quad 1:2 FET Multiplexer/Demultiplexer, Low-Voltage"
 			(at 212.09 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SN74CBTLV3257PWG4"
+			(at 210.82 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TI"
+			(at 210.82 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1547200"
+			(at 210.82 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9538,7 +10198,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C157684"
 			(at 220.98 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -9549,7 +10209,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "0603X105K500NT"
 			(at 220.98 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -9572,6 +10232,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 220.98 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "FH"
 			(at 220.98 162.56 0)
 			(hide yes)
 			(show_name no)
@@ -9663,7 +10334,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 83.82 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -9674,7 +10345,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 83.82 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -9697,6 +10368,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 83.82 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 83.82 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -9789,7 +10471,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C209013"
 			(at 156.21 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -9800,7 +10482,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RMS06FT1002"
 			(at 156.21 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -9823,6 +10505,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 156.21 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TA-I Tech"
 			(at 156.21 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -10305,7 +10998,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C209013"
 			(at 69.85 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -10316,7 +11009,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RMS06FT1002"
 			(at 69.85 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -10339,6 +11032,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 69.85 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TA-I Tech"
 			(at 69.85 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -10509,7 +11213,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 231.14 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -10520,7 +11224,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 231.14 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -10543,6 +11247,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 231.14 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 231.14 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -10947,7 +11662,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 78.74 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -10958,7 +11673,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 78.74 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -10981,6 +11696,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 78.74 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 78.74 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -11072,7 +11798,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 83.82 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -11083,7 +11809,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 83.82 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -11106,6 +11832,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 83.82 201.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 83.82 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -11354,7 +12091,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 146.05 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -11365,7 +12102,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 146.05 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -11388,6 +12125,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 146.05 201.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 146.05 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -11477,7 +12225,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C2780141"
 			(at 96.52 113.03 90)
 			(hide yes)
 			(show_name no)
@@ -11488,7 +12236,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "NQ03WAF330JT5E"
 			(at 96.52 113.03 90)
 			(hide yes)
 			(show_name no)
@@ -11512,6 +12260,28 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 96.52 113.03 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 96.52 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "NQ03WAF330JT5E"
+			(at 96.52 113.03 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11681,7 +12451,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C14675"
 			(at 106.68 219.71 0)
 			(hide yes)
 			(show_name no)
@@ -11692,7 +12462,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RC0603FR-07100KL"
 			(at 106.68 219.71 0)
 			(hide yes)
 			(show_name no)
@@ -11715,6 +12485,28 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 106.68 219.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 106.68 219.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "RC0603FR-07100K"
 			(at 106.68 219.71 0)
 			(hide yes)
 			(show_name no)
@@ -11807,7 +12599,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 146.05 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -11818,7 +12610,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 146.05 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -11841,6 +12633,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 146.05 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 146.05 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -11932,7 +12735,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C282519"
 			(at 151.13 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -11943,7 +12746,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "TCC0603X7R104K500CT"
 			(at 151.13 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -11966,6 +12769,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 151.13 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "CCTC"
 			(at 151.13 146.05 0)
 			(hide yes)
 			(show_name no)

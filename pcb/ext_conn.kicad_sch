@@ -3553,6 +3553,42 @@
 				)
 			)
 		)
+		(property "MPN" "TPD4E05U06DQAR-N"
+			(at 156.845 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "BORN"
+			(at 156.845 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "C920310"
+			(at 156.845 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(pin "9"
 			(uuid "b6627d73-252b-4a30-bbb5-9779e7ef0fde")
 		)
@@ -3656,7 +3692,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C209013"
 			(at 226.06 39.37 90)
 			(hide yes)
 			(show_name no)
@@ -3667,7 +3703,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RMS06FT1002"
 			(at 226.06 39.37 90)
 			(hide yes)
 			(show_name no)
@@ -3691,6 +3727,17 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 226.06 39.37 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TA-I Tech"
+			(at 226.06 39.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3780,7 +3827,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C5665"
 			(at 153.67 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3791,7 +3838,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "2.54-2*5P"
 			(at 153.67 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3814,6 +3861,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 153.67 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "BOOMELE(Boom Precision Elec)"
 			(at 153.67 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3927,7 +3985,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C11214"
 			(at 72.39 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3938,7 +3996,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "2.54-2*3P"
 			(at 72.39 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3961,6 +4019,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 72.39 44.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "BOOMELE(Boom Precision Elec)"
 			(at 72.39 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -4140,7 +4209,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C209013"
 			(at 226.06 36.83 90)
 			(hide yes)
 			(show_name no)
@@ -4151,7 +4220,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RMS06FT1002"
 			(at 226.06 36.83 90)
 			(hide yes)
 			(show_name no)
@@ -4175,6 +4244,17 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 226.06 36.83 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TA-I Tech"
+			(at 226.06 36.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4263,7 +4343,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C209013"
 			(at 259.08 36.83 90)
 			(hide yes)
 			(show_name no)
@@ -4274,7 +4354,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "RMS06FT1002"
 			(at 259.08 36.83 90)
 			(hide yes)
 			(show_name no)
@@ -4298,6 +4378,17 @@
 		)
 		(property "KLC_S4.1" ""
 			(at 259.08 36.83 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TA-I Tech"
+			(at 259.08 36.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4379,6 +4470,50 @@
 			)
 		)
 		(property "Description" "200W unidirectional Transil Transient Voltage Suppressor, 6Vrwm, SMF"
+			(at 57.15 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SMF6.0A"
+			(at 57.15 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Diotec Semiconductor"
+			(at 57.15 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TME" "SMF6.0A-DC"
+			(at 57.15 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Mouser" "637-SMF6.0A"
 			(at 57.15 49.53 0)
 			(hide yes)
 			(show_name no)
@@ -4547,7 +4682,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C9135"
 			(at 245.11 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -4558,7 +4693,7 @@
 				)
 			)
 		)
-		(property "MPN" ""
+		(property "MPN" "2.54-2*4P"
 			(at 245.11 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -4581,6 +4716,17 @@
 			)
 		)
 		(property "KLC_S4.1" ""
+			(at 245.11 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "BOOMELE(Boom Precision Elec)"
 			(at 245.11 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -4846,6 +4992,42 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "TPD4E05U06DQAR-N"
+			(at 74.295 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "BORN"
+			(at 74.295 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "C920310"
+			(at 74.295 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 		(pin "9"
@@ -5122,8 +5304,8 @@
 				(justify left top)
 			)
 		)
-		(property "Manufacturer_Name" "Nexperia"
-			(at 255.27 567.31 0)
+		(property "MPN" "PESD5V0S2BT,215"
+			(at 255.27 267.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5134,8 +5316,8 @@
 				(justify left top)
 			)
 		)
-		(property "Manufacturer_Part_Number" "PESD5V0S2BT-Q/GR"
-			(at 255.27 667.31 0)
+		(property "Manufacturer" "Nexperia"
+			(at 255.27 267.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5146,8 +5328,8 @@
 				(justify left top)
 			)
 		)
-		(property "Mouser Part Number" ""
-			(at 255.27 767.31 0)
+		(property "LCSC" "C49338"
+			(at 255.27 267.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5158,32 +5340,8 @@
 				(justify left top)
 			)
 		)
-		(property "Mouser Price/Stock" ""
-			(at 255.27 867.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Arrow Part Number" ""
-			(at 255.27 967.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Arrow Price/Stock" ""
-			(at 255.27 1067.31 0)
+		(property "TME" "PESD5V0S2BT.215"
+			(at 255.27 267.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
