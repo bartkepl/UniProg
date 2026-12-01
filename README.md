@@ -122,6 +122,7 @@ Uruchomienie ze źródeł, testy i budowa paczki: [`app/README.md`](app/README.m
 |---|---|
 | [Specyfikacja sprzętu](doc/uniprog.md) | pinouty, schemat blokowy, połączenia pin po pinie, mapa GPIO, tryby pracy, BOM, wytyczne PCB, konfiguracje narzędzi, uruchomienie, wymagania dla płytek targetu |
 | [Weryfikacja płytki rev. A](doc/pcb-rev-a.md) | DRC / ERC, zgodność połączeń, para USB, zasilanie, symulacje, wykonalność, pliki produkcyjne |
+| [Uruchomienie płytki rev. A](doc/uruchomienie-rev-a.md) | pierwsze uruchomienie: zasilanie, EEPROM FT232H, WinUSB, test płytki |
 | [Program konfiguracyjny](doc/app/index.md) | koncepcja, wymagania, architektura, obsługa programatora, narzędzia, pamięci, model danych, interfejs, testy, plan |
 | [Decyzje (ADR)](doc/adr/README.md) | kontekst, warianty i konsekwencje decyzji projektowych |
 | [Konfiguracje narzędzi](fw/README.md) | konfiguracje OpenOCD generowane z mapy GPIO |

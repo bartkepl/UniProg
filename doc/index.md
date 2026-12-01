@@ -8,6 +8,7 @@ Uniwersalny programator **JTAG / SWD / SPI / I2C** na bazie FTDI FT232H (MPSSE),
 |---|---|
 | [Specyfikacja sprzętu](uniprog.md) | pinouty, architektura, zasilanie, połączenia FT232H, mux, translatory, port I2C, mapa GPIO, tryby pracy, BOM, wytyczne PCB, konfiguracje narzędzi, uruchomienie |
 | [Weryfikacja płytki rev. A](pcb-rev-a.md) | reguły projektowe, zgodność połączeń, para USB, zasilanie, symulacje, pliki produkcyjne |
+| [Uruchomienie płytki rev. A](uruchomienie-rev-a.md) | zasilanie, EEPROM FT232H, sterownik WinUSB, test płytki — wartości oczekiwane |
 | [Program konfiguracyjny](app/index.md) | koncepcja, wymagania, architektura, obsługa programatora, narzędzia zewnętrzne, pamięci, model danych, interfejs, testy, plan |
 | [Decyzje (ADR)](adr/README.md) | rejestr decyzji projektowych z uzasadnieniem |
 

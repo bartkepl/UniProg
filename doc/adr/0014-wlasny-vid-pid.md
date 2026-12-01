@@ -38,6 +38,6 @@ Wariant 4.
 
 - Inne urządzenia FT232H na komputerze użytkownika zachowują swoje sterowniki.
 - PID testowy nie jest unikalny: inne urządzenie testowe z parą 0x1209:0x0001 podłączone do tego samego komputera dostanie WinUSB, a program może je uznać za Uniprog. Program rozróżnia urządzenia dodatkowo po opisie `Uniprog` w EEPROM.
-- Programator z pustym lub obcym EEPROM (0403:6014) jest rozpoznawany jako „programator bez konfiguracji”; program prowadzi przez zapis EEPROM w FT_PROG (WF-05). Odzyskanie po uszkodzeniu konfiguracji: wymazanie EEPROM w FT_PROG przywraca 0403:6014.
+- Programator z pustym lub obcym EEPROM (0403:6014) jest rozpoznawany jako „programator bez konfiguracji”; program prowadzi przez zapis EEPROM w FT_PROG (WF-05). Po zapisie pary Uniprog FT_PROG przestaje obsługiwać urządzenie — sterownik FTDI (D2XX/VCP) obejmuje wyłącznie VID 0x0403. Korekty i odzyskanie konfiguracji (zapis albo wymazanie EEPROM, powrót do 0403:6014) wykonuje się przez pyftdi przy sterowniku WinUSB; przed pierwszym zapisem w FT_PROG obraz EEPROM zapisuje się do pliku (zmiana 2026-12-01).
 - WF-41 (flashrom) przechodzi z v1 do v1.x. Silnik wbudowany nie obejmuje bazy układów flashroma (układy bez SFDP, nietypowe sekwencje kasowania i ochrony).
 - Profile i presety z silnikiem `flashrom` są nieaktywne do czasu instalacji własnego buildu.

@@ -51,6 +51,7 @@ nav:
   - Start: index.md
   - Specyfikacja: uniprog.md
   - Weryfikacja płytki rev. A: pcb-rev-a.md
+  - Uruchomienie płytki rev. A: uruchomienie-rev-a.md
   - Program konfiguracyjny:
       - app/index.md
       - Koncepcja: app/koncepcja.md
@@ -62,6 +63,7 @@ nav:
       - Model danych: app/dane.md
       - Interfejs: app/interfejs.md
       - Testy: app/testy.md
+      - Protokół testów sprzętowych: app/testy-sprzetowe.md
       - Plan: app/plan.md
   - Decyzje (ADR):
       - adr/README.md

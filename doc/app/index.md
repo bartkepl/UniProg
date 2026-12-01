@@ -15,6 +15,7 @@ Program z graficznym interfejsem do obsługi programatora Uniprog (Windows, Pyth
 | [Model danych](dane.md) | złącza, profile celów, presety projektów, ustawienia, log operacji |
 | [Interfejs](interfejs.md) | okno główne, zakładki, dialogi, zasady prezentacji |
 | [Testy](testy.md) | poziomy testów, symulator, testy sprzętowe, CI |
+| [Protokół testów sprzętowych](testy-sprzetowe.md) | wyniki TS-01…TS-12 na zmontowanych płytkach |
 | [Plan](plan.md) | etapy M0–M7, kroki poza kodem, ustalenia, zasady, ryzyka |
 
 Decyzje: ADR 0007 (technologia), 0008 (instalator i narzędzia), 0009 (architektura), 0010 (formaty danych i zależności), 0011 (sterownik USB), 0012 (openFPGALoader), 0013 (testy), 0014 (VID/PID, flashrom).

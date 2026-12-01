@@ -304,7 +304,7 @@ Przydział ACBUS3 i ACBUS4 wynika z kabla `ft232` w openFPGALoader, który ustaw
 | VCC | `3V3_FT` |
 | GND | `GND` |
 
-EEPROM jest montowany obowiązkowo. Bez niego lub przy pustej pamięci układ zgłasza się z VID 0403 i PID 6014 bez opisu, a ustawienia z tabeli poniżej nie obowiązują. Pierwszy zapis: FT_PROG (urządzenie 0403:6014 ma domyślnie sterownik FTDI). Kolejne zmiany: program konfiguracyjny (pyftdi `FtdiEeprom`) po instalacji WinUSB dla pary VID/PID Uniprog (ADR 0011, 0014).
+EEPROM jest montowany obowiązkowo. Bez niego lub przy pustej pamięci układ zgłasza się z VID 0403 i PID 6014 bez opisu, a ustawienia z tabeli poniżej nie obowiązują. Pierwszy zapis: FT_PROG (urządzenie 0403:6014 ma domyślnie sterownik FTDI). Kolejne zmiany i odzyskanie konfiguracji: program konfiguracyjny (pyftdi `FtdiEeprom`) po instalacji WinUSB dla pary VID/PID Uniprog (ADR 0011, 0014); FT_PROG nie obsługuje urządzenia z VID 0x1209. Procedura pierwszego uruchomienia: [uruchomienie-rev-a.md](uruchomienie-rev-a.md).
 
 Ustawienia EEPROM:
 
