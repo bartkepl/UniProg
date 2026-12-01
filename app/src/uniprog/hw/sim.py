@@ -11,7 +11,7 @@ import threading
 from dataclasses import dataclass, field
 
 from uniprog.errors import DeviceError, NackError
-from uniprog.hw import pins
+from uniprog.hw import ft_eeprom, pins
 from uniprog.hw.board import DeviceInfo
 from uniprog.hw.sim_memories import Sim24Cxx, SimSpiNor
 
@@ -38,6 +38,7 @@ class SimControlPort:
     def __init__(self, board: "SimBoard", mask: int = 0xFFFF) -> None:
         self._board = board
         self._mask = mask
+        self.outputs = pins.CONTROL_OUT
 
     def read(self) -> int:
         self._board.check_alive()
@@ -49,6 +50,11 @@ class SimControlPort:
         lines = self._board.lines
         lines.value = (lines.value & ~mask) | (value & mask)
         lines.history.append((value & mask, mask))
+
+    def set_outputs(self, outputs: int) -> None:
+        """GPIO session only: output set of the board test (``pins.TEST_OUTPUTS``)."""
+        self._board.check_alive()
+        self.outputs = outputs
 
 
 class SimSession:
@@ -116,6 +122,7 @@ class SimBoard:
         self.spi_device: SimSpiNor | None = None
         self.i2c_short = False
         """Fault injection: J4.8 shorted, the programmer supply does not rise (BL-4)."""
+        self.eeprom = ft_eeprom.build_image(serial)
         self._lock = threading.Lock()
         self._open_sessions = 0
 
@@ -139,6 +146,10 @@ class SimBoard:
         bus = SimSpiBus(self)
         bus.set_frequency(frequency_hz)
         return self._open(SPI_SESSION_MASK), bus
+
+    def read_eeprom(self) -> bytes:
+        self.check_alive()
+        return bytes(self.eeprom)
 
     def session_closed(self) -> None:
         with self._lock:
@@ -185,6 +196,10 @@ class SimProvider:
     def __init__(self, board: SimBoard | None = None, demo_memories: bool = True) -> None:
         self.board = board or SimBoard()
         self.connected = True
+        self.driver_ok = True
+        """False: the device is seen with another driver (ADR 0011)."""
+        self.configured = True
+        """False: FT232H with an empty EEPROM (0403:6014)."""
         if demo_memories and board is None:
             self.board.i2c_devices.append(Sim24Cxx(256, 8, 1, 0))
             self.board.spi_device = SimSpiNor()
@@ -192,7 +207,18 @@ class SimProvider:
     def scan(self) -> list[DeviceInfo]:
         if not self.connected or self.board.lost:
             return []
-        return [DeviceInfo(self.board.serial, pins.PRODUCT_DESCRIPTION, True, True)]
+        if not self.configured:
+            return [
+                DeviceInfo(
+                    self.board.serial,
+                    "FT232H",
+                    False,
+                    self.driver_ok,
+                    pins.FTDI_VID,
+                    pins.FT232H_PID,
+                )
+            ]
+        return [DeviceInfo(self.board.serial, pins.PRODUCT_DESCRIPTION, True, self.driver_ok)]
 
     def open(self, serial: str) -> SimBoard:
         if serial != self.board.serial or not self.connected:

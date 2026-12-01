@@ -106,6 +106,9 @@ CONTROL_OUT = sum(line.mask for line in LINES if line.direction is Direction.OUT
 """Output mask of the GPIO session (sprzet.md, chapter 1)."""
 CONTROL_OUT_AUX = CONTROL_OUT | AUX_DATA
 """Output mask when AUX is driven by the programmer."""
+TEST_OUTPUTS = CONTROL_OUT | MP_TCK | MP_TDI | MP_TMS
+"""Widest output set of the GPIO session (board test, translator checks); equals the
+OpenOCD direction 0xCDFB. ADBUS2 (MP_TDO) stays an input: the mux drives it."""
 
 
 # --- mode states (sprzet.md, chapter 2) ------------------------------------------

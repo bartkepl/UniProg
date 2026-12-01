@@ -13,7 +13,7 @@ Etapy, zakres, kryteria ukończenia i ustalenia obowiązujące przy realizacji. 
 | **M2** rdzeń i narzędzia | `core/` (DeviceService na symulatorze, zadania, blokady, zdarzenia), `tools/` (procesy, OpenOCD, openFPGALoader, wykrywanie), zakładki „Operacje” i „Log” dla ARM/FPGA | WF-20, WF-21, WF-23, WF-30, WF-60, WF-61, WN-03–WN-05 | operacje na atrapach narzędzi przechodzą pełny przebieg z postępem i logiem; generator `fw/openocd/*.cfg` | nie | ukończony |
 | **M3** pamięci wbudowane | `memories/` (24Cxx, SPI NOR, SFDP, porównanie, BIN/HEX), symulatory pamięci, podgląd hex z porównaniem | WF-40, WF-42, WF-50–WF-52, WF-55 | operacje na symulatorze, pokrycie ≥ 80 % | nie | ukończony |
 | **M4** menedżer narzędzi i instalator | `tools/manager.py`, dialog „Narzędzia”, `update/velopack.py`, PyInstaller `--onedir`, `vpk pack`, CI `app-release.yml`, `THIRD_PARTY_LICENSES.md`, ikona programu (SVG + ICO) | WF-90–WF-93, WN-07 | paczka budowana lokalnie i w CI; instalator na czystym Windows (TS-11) po pierwszym wydaniu | nie | ukończony (TS-11 po pierwszym wydaniu) |
-| **M5** sprzęt | `hw/usb.py`, `hw/board.py` (pyftdi), sterownik (`wdi-simple`), EEPROM FT232H, test płytki, zapis option bytes STM32 (WF-23, mapy pól rodzin), dialog pierwszego uruchomienia; testy TS-01…TS-10 | WF-01–WF-07, WN-04, WN-05 | protokół testów sprzętowych bez błędów krytycznych | **tak** | oczekuje na płytkę |
+| **M5** sprzęt | `hw/usb.py`, `hw/ftdi_board.py` (pyftdi), sterownik (`wdi-simple`), EEPROM FT232H, test płytki, zapis option bytes STM32 (WF-23, mapy pól rodzin), dialog pierwszego uruchomienia; testy TS-01…TS-10 | WF-01–WF-07, WN-04, WN-05 | protokół testów sprzętowych bez błędów krytycznych | **tak** | w toku ([index.md](index.md)) |
 | **M6** wydanie v1 | poprawki z M5, prędkości maksymalne do profili (TS-12), statyczny openFPGALoader w CI, dokumentacja użytkownika | wszystkie v1 | wydanie `app-v1.0.0` | tak | – |
 | **M7** v1.x | tryb seryjny, BOOT0 przez AUX, kabel `uniprog` w openFPGALoaderze, iCE40 SRAM, flashrom we własnym buildzie (`type=uniprog`) | WF-22, WF-31, WF-41, WF-43, WF-80 | – | tak | – |
 
@@ -21,7 +21,7 @@ Etapy, zakres, kryteria ukończenia i ustalenia obowiązujące przy realizacji. 
 
 | Krok | Moment | Opis |
 |---|---|---|
-| montaż płytki i pierwsze zasilenie | przed M5 | spec. rozdz. 18 pkt 1–2 |
+| montaż płytki i pierwsze zasilenie | przed M5 | spec. rozdz. 18 pkt 1–2, [karta uruchomienia](../uruchomienie-rev-a.md) U1 |
 | pierwszy zapis EEPROM FT232H | przed M5 | FT_PROG, wartości z tabeli w spec. rozdz. 6 (ADR 0014) |
 | upublicznienie repozytorium | przed pierwszym wydaniem | warunek aktualizacji programu i pobierania openFPGALoadera z wydań (ADR 0008) |
 | pierwsze wydanie `app-v0.1.0` | po upublicznieniu | tag uruchamia `app-release.yml`; następnie TS-11 na czystym systemie |

@@ -23,10 +23,12 @@ from PySide6.QtWidgets import (
 )
 
 from uniprog import __version__
-from uniprog.core import operations
+from uniprog.core import board_test, diagnostics, operations
 from uniprog.core.device import DeviceService
 from uniprog.core.events import (
+    BoardTestState,
     DeviceState,
+    EepromRead,
     Event,
     JobFinished,
     JobProgress,
@@ -39,6 +41,8 @@ from uniprog.errors import ProfileError
 from uniprog.gui import texts
 from uniprog.gui.bridge import EventBridge
 from uniprog.gui.dialogs.about_dialog import AboutDialog
+from uniprog.gui.dialogs.board_test_dialog import BoardTestDialog
+from uniprog.gui.dialogs.eeprom_dialog import EepromDialog
 from uniprog.gui.dialogs.hex_dialog import HexDialog
 from uniprog.gui.dialogs.tools_dialog import ToolsDialog
 from uniprog.gui.dialogs.update_dialog import UpdateDialog
@@ -47,10 +51,10 @@ from uniprog.gui.pages.log_page import LogPage
 from uniprog.gui.pages.operations import OperationsPage
 from uniprog.gui.widgets.target_panel import TargetPanel
 from uniprog.gui.worker import Background
-from uniprog.hw import pins
-from uniprog.hw.board import BoardProvider
+from uniprog.hw import ft_eeprom, pins
+from uniprog.hw.board import BoardProvider, DeviceInfo
 from uniprog.hw.sim import SimProvider
-from uniprog.storage import joblog, presets
+from uniprog.storage import applog, joblog, paths, presets
 from uniprog.storage import settings as settings_store
 from uniprog.storage.settings import Settings
 from uniprog.targets.model import Preset, Profile
@@ -84,6 +88,12 @@ class MainWindow(QMainWindow):
         self.lines: int | None = None
         self.busy = False
         self.hex_dialogs: list[HexDialog] = []
+        self.eeprom_images: dict[str, bytes] = {}
+        self.eeprom_errors: dict[str, str] = {}
+        self.eeprom_dialog: EepromDialog | None = None
+        self.test_dialog: BoardTestDialog | None = None
+        self.last_board_test = ""
+        self._hinted: set[tuple[str, str]] = set()
         self.scan_box: QMessageBox | None = None
 
         self.device_label = QLabel(texts.DEVICE_NONE)
@@ -200,6 +210,11 @@ class MainWindow(QMainWindow):
                 )
                 group.addAction(action)
 
+        menu_programmer.addSeparator()
+        menu_programmer.addAction(texts.ACTION_EEPROM).triggered.connect(self.open_eeprom)
+        menu_programmer.addAction(texts.ACTION_BOARD_TEST).triggered.connect(self.open_board_test)
+        menu_programmer.addAction(texts.ACTION_DRIVER_HELP).triggered.connect(self.show_driver_help)
+
         menu_tools = self.menuBar().addMenu(texts.MENU_TOOLS)
         manager_action = menu_tools.addAction(texts.ACTION_TOOLS_MANAGER)
         manager_action.triggered.connect(self.open_tools_dialog)
@@ -209,6 +224,8 @@ class MainWindow(QMainWindow):
         menu_help = self.menuBar().addMenu(texts.MENU_HELP)
         updates = menu_help.addAction(texts.ACTION_CHECK_UPDATES)
         updates.triggered.connect(lambda: self.check_updates(silent=False))
+        report = menu_help.addAction(texts.ACTION_DIAG_REPORT)
+        report.triggered.connect(self._save_report_interactive)
         about = menu_help.addAction(texts.ACTION_ABOUT)
         about.triggered.connect(self.open_about)
 
@@ -302,9 +319,21 @@ class MainWindow(QMainWindow):
                 if event.message:
                     self.log_page.add("uniprog", event.message, "warning")
                 self._update_device_bar()
+                self._device_hints()
+                if event.state is DeviceState.IDLE and event.serial not in self.eeprom_images:
+                    self.request_eeprom()
             case LinesChanged():
                 self.lines = event.value
                 self._update_device_bar()
+                if self.test_dialog is not None:
+                    self.test_dialog.set_lines(event.value)
+            case EepromRead():
+                self._eeprom_read(event)
+            case BoardTestState():
+                if self.test_dialog is not None:
+                    self.test_dialog.state_applied(
+                        event.value, event.outputs, event.ok, event.message
+                    )
             case JobStarted():
                 self.busy = True
                 self.progress.setValue(0)
@@ -340,6 +369,135 @@ class MainWindow(QMainWindow):
                 self._update_device_bar()
                 if event.ok:
                     self._show_results(event.title)
+
+    # --- bring-up: driver hints, EEPROM, board test, diagnostics ---------------------
+
+    def current_device(self) -> DeviceInfo | None:
+        if self.device is None:
+            return None
+        return next((d for d in self.device.devices if d.serial == self.device_serial), None)
+
+    def _device_hints(self) -> None:
+        """Explain a device without WinUSB or without the EEPROM configuration (WF-02, WF-05)."""
+        info = self.current_device()
+        if info is None:
+            return
+        if not info.configured:
+            key, text = (info.serial, "unconfigured"), texts.UNCONFIGURED_STATUS
+        elif not info.driver_ok:
+            key, text = (info.serial, "driver"), texts.DRIVER_STATUS
+        else:
+            return
+        self.statusBar().showMessage(text)
+        if key not in self._hinted:
+            self._hinted.add(key)
+            self.log_page.add("uniprog", text, "warning")
+
+    def show_driver_help(self) -> None:
+        info = self.current_device()
+        text = texts.UNCONFIGURED_HELP if info is not None and not info.configured else ""
+        QMessageBox.information(self, texts.DRIVER_TITLE, text + texts.DRIVER_HELP)
+
+    def request_eeprom(self) -> None:
+        if self.device is not None:
+            self.device.read_eeprom()
+
+    def _eeprom_read(self, event: EepromRead) -> None:
+        if event.data is None:
+            self.eeprom_errors[event.serial] = event.message
+            if self.eeprom_dialog is not None and self.eeprom_dialog.serial == event.serial:
+                self.eeprom_dialog.show_error(event.message)
+            return
+        first = event.serial not in self.eeprom_images
+        self.eeprom_images[event.serial] = event.data
+        self.eeprom_errors.pop(event.serial, None)
+        checks = ft_eeprom.compare(ft_eeprom.decode(event.data))
+        if self.eeprom_dialog is not None and self.eeprom_dialog.serial == event.serial:
+            self.eeprom_dialog.set_data(event.data)
+        if first:
+            bad = [c.field for c in checks if c.critical and not c.ok]
+            if bad:
+                text = texts.EEPROM_WARNING_LOG.format(serial=event.serial, fields=", ".join(bad))
+                self.log_page.add("uniprog", text, "warning")
+                self.statusBar().showMessage(text)
+            else:
+                self.log_page.add("uniprog", texts.EEPROM_OK_LOG.format(serial=event.serial))
+
+    def open_eeprom(self) -> EepromDialog | None:
+        if self.device is None or self.device_state is not DeviceState.IDLE:
+            QMessageBox.information(self, texts.EEPROM_TITLE, texts.NO_DEVICE_FOR_ACTION)
+            return None
+        dialog = EepromDialog(self.device_serial, self.request_eeprom, self)
+        self.eeprom_dialog = dialog
+        dialog.finished.connect(lambda _=0: setattr(self, "eeprom_dialog", None))
+        data = self.eeprom_images.get(self.device_serial)
+        if data is not None:
+            dialog.set_data(data)
+        dialog.reread()
+        dialog.show()
+        return dialog
+
+    def open_board_test(self) -> BoardTestDialog | None:
+        device = self.device
+        if device is None or self.device_state is not DeviceState.IDLE or self.busy:
+            QMessageBox.information(self, texts.TEST_TITLE, texts.NO_DEVICE_FOR_ACTION)
+            return None
+        dialog = BoardTestDialog(self.device_serial, device.apply_test_state, self)
+        if self.lines is not None:
+            dialog.set_lines(self.lines)
+        self.test_dialog = dialog
+        dialog.finished.connect(lambda _=0: self._board_test_closed(dialog))
+        dialog.show()
+        return dialog
+
+    def _board_test_closed(self, dialog: BoardTestDialog) -> None:
+        if self.device is not None:
+            self.device.end_test()
+        self.test_dialog = None
+        self.last_board_test = dialog.report()
+        counts = board_test.summary(dialog.results)
+        summary = ", ".join(f"{k}: {v}" for k, v in counts.items() if v)
+        self.log_page.add(
+            "uniprog", texts.TEST_SUMMARY_LOG.format(serial=dialog.serial, summary=summary)
+        )
+        try:
+            path = board_test.save(paths.logs_dir(), dialog.serial, dialog.results)
+        except OSError as exc:
+            log.warning("Board test results not saved: %s", exc)
+            return
+        self.log_page.add("uniprog", texts.TEST_SAVED.format(path=path))
+
+    def diagnostic_report(self) -> str:
+        serial = self.device_serial
+        data = diagnostics.DiagnosticData(
+            simulated=self.simulated,
+            state=self.device_state.value,
+            serial=serial,
+            devices=list(self.device.devices) if self.device is not None else [],
+            lines=self.lines,
+            eeprom=self.eeprom_images.get(serial),
+            eeprom_error=self.eeprom_errors.get(serial, ""),
+            board_test=self.last_board_test,
+            tools=self.tools_summary(),
+            log_file=applog.log_file(),
+        )
+        return diagnostics.build(data)
+
+    def save_report(self, path: Path) -> None:
+        path.write_text(self.diagnostic_report(), encoding="utf-8")
+
+    def _save_report_interactive(self) -> None:
+        default = f"uniprog-raport-{self.device_serial or 'brak'}.txt"
+        default = default.replace(" ", "_").replace(":", "-")
+        name, _ = QFileDialog.getSaveFileName(self, texts.DIAG_TITLE, default, texts.DIAG_FILTER)
+        if not name:
+            return
+        try:
+            self.save_report(Path(name))
+        except OSError as exc:
+            QMessageBox.warning(self, texts.DIAG_TITLE, str(exc))
+            return
+        self.statusBar().showMessage(texts.DIAG_SAVED.format(path=name))
 
     def _show_results(self, title: str) -> None:
         """Hex view after a memory read, address list after an I2C scan (WF-55)."""

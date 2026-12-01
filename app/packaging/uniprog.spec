@@ -15,6 +15,11 @@ binaries = collect_dynamic_libs("libusb_package")
 hiddenimports = [
     "uniprog.tools.fakes.openocd",
     "uniprog.tools.fakes.openfpgaloader",
+    # loaded by name: pyftdi selects the pyusb backend with import_module()
+    "usb.backend.libusb1",
+    "pyftdi.gpio",
+    "pyftdi.i2c",
+    "pyftdi.spi",
 ]
 
 a = Analysis(  # noqa: F821

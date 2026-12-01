@@ -75,7 +75,14 @@ Kolejność zapisów ma znaczenie: mux musi zostać przełączony, zanim transla
 | I2C | `I2cController` (drive-zero włączane przez pyftdi) | ADBUS0–2 | `get_gpio()` — bity 3–15 |
 | SPI | `SpiController(cs_count=1)` | ADBUS0–3 | `get_gpio()` — bity 4–15 |
 
-Adres urządzenia: `ftdi://0x1209:0x0001:<numer seryjny>/1` po zarejestrowaniu pary Uniprog w pyftdi (`Ftdi.add_custom_vendor`, `Ftdi.add_custom_product`, ADR 0014); programator bez konfiguracji EEPROM: `ftdi://ftdi:232h:<numer seryjny>/1`. Częstotliwość odpytywania stanu w sesji GPIO: 2 Hz. Po otwarciu każdej sesji pierwszy zapis GPIO ustawia `DEFAULT` (lub stan docelowy) i kierunek `CONTROL_OUT`.
+Adres urządzenia: `ftdi://0x1209:0x0001:<numer seryjny>/1` po zarejestrowaniu pary Uniprog w pyftdi (`Ftdi.add_custom_vendor`, `Ftdi.add_custom_product`, ADR 0014); urządzenie bez numeru seryjnego (pusty EEPROM): `ftdi://0x0403:0x6014:<magistrala>:<adres>/1` (wartości szesnastkowo). Częstotliwość odpytywania stanu w sesji GPIO: 2 Hz.
+
+Zasady implementacji (`hw/ftdi_board.py`):
+
+- Każda sesja otwiera silnik MPSSE od razu ze stanem docelowym linii (parametr `initial` pyftdi) i kierunkiem `CONTROL_OUT` — otwarcie nie daje szpilki na liniach DIR i EN.
+- Sesja I2C: `I2cController.configure()` wyznacza zbiór linii GPIO z wartości `initial`, dlatego po otwarciu sesja deklaruje wszystkie linie 3–15 (`set_gpio_direction`) i natychmiast zapisuje `DEFAULT`. Bez tego zapisu pyftdi używa w poleceniach magistrali młodszego bajtu równego 0, co zerowałoby `DIO_DIR` i `J1P3_DIR` przy pierwszej transakcji.
+- Test płytki rozszerza zbiór wyjść sesji GPIO do `TEST_OUTPUTS` = 0xCDFB (kierunek jak w OpenOCD); ADBUS2 (`MP_TDO`) pozostaje wejściem, bo steruje nim mux. Koniec testu zeruje te linie i przywraca `CONTROL_OUT`.
+- Wyjątki pyftdi, pyusb i błędy wyszukiwania urządzenia (`UsbToolsError`) są zamieniane na `DeviceError`; brak potwierdzenia I2C na `NackError`.
 
 ## 5. Blokady (`core/interlocks.py`)
 
@@ -94,7 +101,9 @@ Blokady BL-1…BL-5 sprawdzane są bezpośrednio przed operacją (świeży odczy
 
 ## 6. EEPROM FT232H (`hw/ft_eeprom.py`)
 
-Pierwszy zapis pustej pamięci wykonuje FT_PROG (urządzenie 0403:6014 ze sterownikiem FTDI, ADR 0014); program podaje wartości z tabeli poniżej. Program zapisuje EEPROM urządzenia z parą Uniprog i sterownikiem WinUSB. Obraz budowany na bazie odczytu, następnie:
+Pierwszy zapis pustej pamięci wykonuje FT_PROG (urządzenie 0403:6014 ze sterownikiem FTDI, ADR 0014; procedura: [uruchomienie-rev-a.md](../uruchomienie-rev-a.md), krok U2). Program odczytuje EEPROM po każdym podłączeniu programatora i porównuje go ze wzorcem (`ft_eeprom.compare`): niezgodność pól krytycznych daje ostrzeżenie w pasku stanu i w logu, a szczegóły pokazuje dialog Programator → EEPROM programatora (pole, miejsce w FT_PROG, wzorzec, odczyt). Suma kontrolna jest sprawdzana informacyjnie — FT232H z błędną sumą ignoruje EEPROM i zgłasza się jako 0403:6014.
+
+Zapis EEPROM przez program (urządzenie z parą Uniprog i sterownikiem WinUSB) następuje po weryfikacji odczytu na sprzęcie. Obraz budowany na bazie odczytu, następnie:
 
 | Adres | Pole | Wartość | Metoda |
 |---|---|---|---|
@@ -117,5 +126,7 @@ Numer seryjny: program proponuje kolejny wolny (`UP000001`, `UP000002`…) na po
 ## 7. Sterownik USB
 
 - Enumeracja przez pyusb (backend libusb z `libusb-package`) widzi urządzenie niezależnie od sterownika.
-- Otwarcie z błędem `LIBUSB_ERROR_NOT_SUPPORTED` lub `ACCESS` → stan BŁĄD_STEROWNIKA.
+- Odczyt numeru seryjnego i opisu przy enumeracji (`usb.util.get_string`) kończy się błędem `NotImplementedError` (`LIBUSB_ERROR_NOT_SUPPORTED`) lub `USBError` (brak dostępu), gdy urządzenie ma inny sterownik → `driver_ok = False`, stan BŁĄD_STEROWNIKA, podpowiedź w pasku stanu i instrukcja w Programator → Sterownik USB. Po odczycie uchwyt jest zwalniany (`dispose_resources`) — WinUSB dopuszcza jedno otwarcie urządzenia.
+- Urządzenie otwarte przez program nie daje się ponownie odpytać przy enumeracji; dostawca zachowuje dane z poprzedniego skanu.
+- Urządzenie 0403:6014 jest pokazywane jako programator bez konfiguracji EEPROM, z instrukcją zapisu w FT_PROG.
 - Instalacja WinUSB: `wdi-simple` (libwdi) z parametrami VID/PID Uniprog (ADR 0014), typ WinUSB, nazwa `Uniprog`; uruchomienie z podniesieniem uprawnień (UAC). Składnia wywołania i zachowanie przy podpisie sterownika do weryfikacji na sprzęcie (etap M5); ścieżka zastępcza: instrukcja Zadig w programie. ADR 0011.

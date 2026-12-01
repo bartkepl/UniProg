@@ -60,4 +60,32 @@ class JobFinished:
     duration_s: float
 
 
-Event = StateChanged | LinesChanged | JobStarted | JobProgress | LogLine | JobFinished
+@dataclass(frozen=True)
+class EepromRead:
+    """Result of ``DeviceService.read_eeprom``: image or error message."""
+
+    serial: str
+    data: bytes | None
+    message: str = ""
+
+
+@dataclass(frozen=True)
+class BoardTestState:
+    """Board test: state written (``ok``) or refused by an interlock (``message``)."""
+
+    value: int
+    outputs: int
+    ok: bool
+    message: str = ""
+
+
+Event = (
+    StateChanged
+    | LinesChanged
+    | JobStarted
+    | JobProgress
+    | LogLine
+    | JobFinished
+    | EepromRead
+    | BoardTestState
+)

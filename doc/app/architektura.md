@@ -10,9 +10,10 @@ Decyzje bazowe: ADR 0007 (Python + PySide6 + pyftdi), ADR 0009 (warstwy, wątek 
 app/src/uniprog/
 ├── hw/          dostęp do programatora (pyftdi), bez logiki operacji
 │   ├── pins.py        mapa GPIO, stany trybów — jedyne źródło prawdy w kodzie (sprzet.md)
-│   ├── usb.py         backend libusb, enumeracja, diagnoza sterownika
-│   ├── board.py       sesje MPSSE: GpioSession, I2cSession, SpiSession; ControlPort
-│   ├── ft_eeprom.py   obraz EEPROM FT232H: budowa, zapis, weryfikacja
+│   ├── usb.py         backend libusb, enumeracja (pyusb), diagnoza sterownika
+│   ├── board.py       interfejsy: Board, Session, ControlPort, I2cBus, SpiBus, DeviceInfo
+│   ├── ftdi_board.py  implementacja pyftdi: sesje GPIO / I2C / SPI, odczyt EEPROM, FtdiProvider
+│   ├── ft_eeprom.py   obraz EEPROM FT232H: dekodowanie, porównanie ze wzorcem, budowa
 │   ├── sim.py         symulowany programator (ControlPort, magistrale I2C/SPI)
 │   └── sim_memories.py  modele 24Cxx i SPI NOR, generator SFDP
 ├── memories/    sterowniki pamięci na abstrakcyjnej magistrali
@@ -37,6 +38,8 @@ app/src/uniprog/
 ├── errors.py    hierarchia wyjątków — wspólna dla wszystkich warstw
 ├── core/        logika operacji, niezależna od GUI
 │   ├── events.py      typy zdarzeń
+│   ├── board_test.py  test płytki: kroki spec. rozdz. 18, ocena, zapis wyników
+│   ├── diagnostics.py raport diagnostyczny (wersje, USB, linie, EEPROM, test, log)
 │   ├── device.py      DeviceService: właściciel urządzenia, automat stanów, odpytywanie
 │   ├── interlocks.py  blokady bezpieczeństwa (sprzet.md, rozdz. 5)
 │   ├── modes.py       przejścia trybów I2C/SPI (sprzet.md, rozdz. 3), BL-3…BL-5, BL-7
@@ -59,7 +62,8 @@ app/src/uniprog/
     ├── main_window.py
     ├── pages/         connection.py (Podłączenie), operations.py (Operacje), log_page.py (Log)
     ├── widgets/       connector_view.py, target_panel.py, hex_view.py
-    └── dialogs/       hex_dialog.py; pierwsze uruchomienie, narzędzia, EEPROM, test płytki
+    └── dialogs/       hex_dialog, tools_dialog, about_dialog, update_dialog, eeprom_dialog,
+                       board_test_dialog; pierwsze uruchomienie (M5)
 ```
 
 Zależności między warstwami (strzałka = „importuje”):
@@ -159,7 +163,7 @@ class JobContext(Protocol):
     cancelled: Callable[[], bool]
 ```
 
-Implementacje `Board`: `hw/board.py` (pyftdi) i `hw/sim.py` (symulator). Testy i tryb demonstracyjny używają symulatora.
+Implementacje `Board`: `hw/ftdi_board.py` (pyftdi) i `hw/sim.py` (symulator). Testy i tryb demonstracyjny używają symulatora.
 
 ## 5. Model zadań
 

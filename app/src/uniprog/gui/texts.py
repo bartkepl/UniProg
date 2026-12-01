@@ -250,3 +250,80 @@ UPDATE_UNSUPPORTED = (
 UPDATE_FAILED = "Nie udało się sprawdzić aktualizacji: {message}"
 UPDATE_AVAILABLE_BUTTON = "Dostępna aktualizacja {version}"
 NONE_MARK = "\u2013"
+
+# --- hardware bring-up: driver, EEPROM, board test, diagnostics ----------------------
+ACTION_EEPROM = "&EEPROM programatora…"
+ACTION_BOARD_TEST = "&Test płytki…"
+ACTION_DRIVER_HELP = "&Sterownik USB…"
+ACTION_DIAG_REPORT = "Zapisz &raport diagnostyczny…"
+DRIVER_TITLE = "Sterownik USB"
+DRIVER_HELP = (
+    "<p>Programator jest widoczny, ale nie ma sterownika <b>WinUSB</b> — program, OpenOCD "
+    "i openFPGALoader korzystają z libusb.</p>"
+    "<ol>"
+    "<li>Pobierz Zadig (zadig.akeo.ie) i uruchom go.</li>"
+    "<li>Options → <i>List All Devices</i>.</li>"
+    "<li>Wybierz „Uniprog” i sprawdź USB ID: <b>1209 0001</b>.</li>"
+    "<li>Sterownik docelowy: <b>WinUSB</b>, przycisk <i>Install Driver</i>.</li>"
+    "<li>Po instalacji: Programator → Odśwież listę programatorów.</li>"
+    "</ol>"
+    "<p>Instalacja dotyczy tylko pary 1209:0001; inne urządzenia FTDI zachowują swoje "
+    "sterowniki.</p>"
+)
+UNCONFIGURED_HELP = (
+    "<p>Wykryto FT232H z fabrycznym identyfikatorem <b>0403:6014</b> — programator bez "
+    "konfiguracji EEPROM (pusty EEPROM, port COM w systemie).</p>"
+    "<p>Zapisz EEPROM w FT_PROG według karty uruchomienia (doc/uruchomienie-rev-a.md, "
+    "krok U2), odłącz i podłącz płytkę, a następnie zainstaluj WinUSB dla pary "
+    "1209:0001 (krok U3).</p>"
+)
+DRIVER_STATUS = "Programator bez sterownika WinUSB — Programator → Sterownik USB"
+UNCONFIGURED_STATUS = (
+    "Programator bez konfiguracji EEPROM (0403:6014) — Programator → Sterownik USB"
+)
+NO_DEVICE_FOR_ACTION = "Programator nie jest gotowy."
+
+EEPROM_TITLE = "EEPROM programatora"
+EEPROM_READING = "Odczyt EEPROM…"
+EEPROM_ALL_OK = "Konfiguracja zgodna ze wzorcem (specyfikacja, rozdz. 6)."
+EEPROM_MISMATCH = "Konfiguracja niezgodna ze wzorcem — pola oznaczone ✗."
+EEPROM_BLANK = "EEPROM jest pusty."
+EEPROM_READ_FAILED = "Odczyt EEPROM nie powiódł się: {message}"
+EEPROM_COLUMNS = ("Pole", "Miejsce w FT_PROG", "Wzorzec", "Odczyt", "")
+EEPROM_MARK_OK = "✓"
+EEPROM_MARK_FAIL = "✗"
+EEPROM_MARK_WARN = "!"
+EEPROM_REREAD = "Odczytaj ponownie"
+EEPROM_SAVE = "Zapisz obraz…"
+EEPROM_FILTER = "Obraz EEPROM (*.bin)"
+EEPROM_WARNING_LOG = "EEPROM programatora {serial}: konfiguracja niezgodna ze wzorcem ({fields})."
+EEPROM_OK_LOG = "EEPROM programatora {serial}: konfiguracja zgodna ze wzorcem."
+CLOSE = "Zamknij"
+
+TEST_TITLE = "Test płytki"
+TEST_INTRO = (
+    "Kroki ze specyfikacji (rozdz. 18 pkt 3\u20136). Program ustawia linie po wybraniu kroku; "
+    "wartości oczekiwane podane przy polach. Wejścia VREF_OK, I2C_VCC_OK i MP_TDO są "
+    "sprawdzane automatycznie przy zatwierdzeniu."
+)
+TEST_INPUTS = "Wejścia (na żywo):"
+TEST_INPUT_EXPECTED = "{name} = {value} (oczekiwane {expected})"
+TEST_INPUT_MISMATCH = '<span style="color:#c62828"><b>{text}</b></span>'
+TEST_INPUT_FREE = "{name} = {value}"
+TEST_CONFIRM_CHOICES = ("—", "tak", "nie")
+TEST_EXPECTED = "oczekiwane {range}"
+TEST_ACCEPT = "Zatwierdź krok"
+TEST_SKIP = "Pomiń"
+TEST_NEXT = "Dalej"
+TEST_FINISH = "Zakończ i zapisz"
+TEST_NOTE = "Uwagi:"
+TEST_APPLIED = "Stan ustawiony: 0x{value:04X} (wyjścia 0x{outputs:04X})."
+TEST_REFUSED = "Program odmówił ustawienia stanu: {message}"
+TEST_REFUSED_EXPECTED = "Program odmówił ustawienia stanu — zgodnie z oczekiwaniem."
+TEST_BAD_NUMBER = "Nieprawidłowa liczba: {text}"
+TEST_SAVED = "Wyniki testu płytki zapisane: {path}"
+TEST_SUMMARY_LOG = "Test płytki {serial}: {summary}"
+
+DIAG_TITLE = "Raport diagnostyczny"
+DIAG_FILTER = "Raport tekstowy (*.txt)"
+DIAG_SAVED = "Raport zapisany: {path}"

@@ -16,7 +16,9 @@ from typing import Any
 
 from uniprog.core import interlocks
 from uniprog.core.events import (
+    BoardTestState,
     DeviceState,
+    EepromRead,
     Event,
     JobFinished,
     JobProgress,
@@ -26,7 +28,7 @@ from uniprog.core.events import (
     StateChanged,
 )
 from uniprog.core.jobs import Job, JobContext, JobResult, new_workdir, run_steps
-from uniprog.errors import CancelledError, DeviceError, UniprogError
+from uniprog.errors import CancelledError, DeviceError, InterlockError, UniprogError
 from uniprog.hw import pins
 from uniprog.hw.board import Board, BoardProvider, DeviceInfo, Session
 
@@ -61,6 +63,8 @@ class DeviceService:
         self.state = DeviceState.NONE
         self.busy = False
         self.last_result: JobResult | None = None
+        self.testing = False
+        """Board test active: the GPIO session holds a test state instead of DEFAULT."""
 
     # --- public API (any thread) ------------------------------------------------
 
@@ -93,6 +97,18 @@ class DeviceService:
 
     def cancel(self) -> None:
         self._cancel.set()
+
+    def read_eeprom(self) -> None:
+        """Read the configuration EEPROM; result as ``EepromRead``."""
+        self._commands.put(self._read_eeprom)
+
+    def apply_test_state(self, value: int, outputs: int = pins.CONTROL_OUT) -> None:
+        """Board test: drive ``value`` on ``outputs`` (sprzet.md, 5; doc/uniprog.md 18)."""
+        self._commands.put(lambda: self._apply_test_state(value, outputs))
+
+    def end_test(self) -> None:
+        """Leave the board test: default outputs and DEFAULT state (WN-04)."""
+        self._commands.put(self._end_test)
 
     def call(self, function: Callable[[], None]) -> None:
         """Run a function in the device thread (simulator controls, tests)."""
@@ -133,6 +149,7 @@ class DeviceService:
 
     def _scan(self) -> None:
         self._last_scan = time.monotonic()
+        previous = self.devices
         try:
             self.devices = self._provider.scan()
         except UniprogError as exc:
@@ -141,7 +158,10 @@ class DeviceService:
         serials = [d.serial for d in self.devices]
         if self.serial not in serials:
             self.serial = serials[0] if serials else ""
+        state = self.state
         self._open_selected()
+        if self.devices != previous and self.state is state:
+            self._emit(StateChanged(self.state, self.serial))  # device list changed
 
     def _select(self, serial: str) -> None:
         if serial == self.serial and self._session is not None:
@@ -198,6 +218,7 @@ class DeviceService:
         self._session = None
         self._board = None
         self._last_lines = None
+        self.testing = False
         self._set_state(DeviceState.NONE, exc.message)
 
     def _read(self) -> int:
@@ -216,11 +237,66 @@ class DeviceService:
 
     def _publish_lines(self, value: int, force: bool = False) -> None:
         inputs = pins.VREF_OK | pins.I2C_VCC_OK
+        if self.testing:
+            inputs |= pins.MP_TDO  # board test: TDO path check (doc/uniprog.md 18)
         if force or self._last_lines is None or (value ^ self._last_lines) & inputs:
             self._emit(
                 LinesChanged(value, bool(value & pins.VREF_OK), bool(value & pins.I2C_VCC_OK))
             )
         self._last_lines = value
+
+    def _read_eeprom(self) -> None:
+        if self._board is None or self.state is not DeviceState.IDLE:
+            self._emit(EepromRead(self.serial, None, "Programator nie jest gotowy."))
+            return
+        try:
+            data = self._board.read_eeprom()
+        except DeviceError as exc:
+            self._emit(EepromRead(self.serial, None, exc.message))
+            log.warning("EEPROM read failed: %s (%s)", exc.message, exc.details)
+            return
+        self._emit(EepromRead(self.serial, data))
+
+    def _set_outputs(self, outputs: int) -> None:
+        assert self._session is not None
+        set_outputs = getattr(self._session.control, "set_outputs", None)
+        if set_outputs is not None:
+            set_outputs(outputs)
+        elif outputs != pins.CONTROL_OUT:
+            raise DeviceError("Sesja nie pozwala zmienić kierunku linii.", hex(outputs))
+
+    def _apply_test_state(self, value: int, outputs: int) -> None:
+        if self._session is None or self.state is not DeviceState.IDLE or self.busy:
+            self._emit(BoardTestState(value, outputs, False, "Programator nie jest gotowy."))
+            return
+        try:
+            lines = self._read()
+            reason = interlocks.test_state_refusal(value, lines)
+            if reason:
+                self._emit(BoardTestState(value, outputs, False, reason))
+                return
+            self.testing = True
+            self._set_outputs(outputs)
+            self._session.control.write(value, outputs)
+            self._publish_lines(self._read(), force=True)
+        except DeviceError as exc:
+            self._lost(exc)
+            return
+        except ValueError as exc:
+            self._emit(BoardTestState(value, outputs, False, str(exc)))
+            return
+        self._emit(BoardTestState(value, outputs, True))
+
+    def _end_test(self) -> None:
+        self.testing = False
+        if self._session is None:
+            return
+        try:
+            self._session.control.write(pins.DEFAULT, pins.TEST_OUTPUTS)  # MPSSE lines low
+            self._set_outputs(pins.CONTROL_OUT)
+            self._publish_lines(self._read(), force=True)
+        except DeviceError as exc:
+            self._lost(exc)
 
     def _run_job(self, job: Job) -> None:
         start = time.monotonic()
@@ -243,6 +319,8 @@ class DeviceService:
             value = self._read()  # fresh read for BL-1 ... BL-5
             self._publish_lines(value, force=True)
             interlocks.check(job.requires, value)
+            if self.testing:
+                raise InterlockError("Zakończ test płytki przed operacją.")
             self._session.control.write(pins.DEFAULT, pins.CONTROL_OUT)
             if job.uses_tool:
                 self._close_session()

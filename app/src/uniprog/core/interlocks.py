@@ -56,3 +56,23 @@ def blocking_reason(requirements: Requirements, control_word: int | None) -> str
     except InterlockError as exc:
         return exc.message
     return ""
+
+
+MSG_TARGET_SUPPLIES_I2C = (
+    "Na J4.8 jest napięcie z płytki targetu: zasilanie pamięci z programatora "
+    "nie zostanie włączone."
+)
+
+
+def test_state_refusal(value: int, control_word: int) -> str:
+    """Board test: reason to refuse a control state, "" when it may be written.
+
+    The test writes arbitrary states, so the interlocks that protect the target apply
+    to every write: BL-2 (I2C buffer with a Tag-Connect cable attached) and BL-3
+    (programmer supply on J4.8 while the target supplies it)."""
+    if value & pins.I2C_EN and control_word & pins.VREF_OK:
+        return MSG_VREF_PRESENT
+    switching_on = value & pins.I2C_PWR_EN and not control_word & pins.I2C_PWR_EN
+    if switching_on and control_word & pins.I2C_VCC_OK:
+        return MSG_TARGET_SUPPLIES_I2C
+    return ""

@@ -1,11 +1,13 @@
 """Programmer access interfaces (doc/app/architektura.md, chapter 4).
 
-``Board`` is implemented by the pyftdi driver (doc/app/plan.md, M5) and by the simulator
+``Board`` is implemented by the pyftdi driver (``hw/ftdi_board.py``) and by the simulator
 (``hw/sim.py``). Only the device thread (``core/device.py``) calls these objects.
 """
 
 from dataclasses import dataclass
 from typing import Protocol
+
+from uniprog.hw import pins
 
 
 class ControlPort(Protocol):
@@ -65,6 +67,10 @@ class Board(Protocol):
         """SPI session; ``control`` covers bits 4-15 (ADBUS0-3 belong to the bus)."""
         ...
 
+    def read_eeprom(self) -> bytes:
+        """Configuration EEPROM image (256 bytes); allowed with the GPIO session open."""
+        ...
+
 
 @dataclass(frozen=True)
 class DeviceInfo:
@@ -76,6 +82,8 @@ class DeviceInfo:
     """False for an FT232H with an empty EEPROM (0403:6014, ADR 0014)."""
     driver_ok: bool
     """False when the device cannot be opened through libusb (no WinUSB, ADR 0011)."""
+    vid: int = pins.UNIPROG_VID
+    pid: int = pins.UNIPROG_PID
 
 
 class BoardProvider(Protocol):
@@ -84,15 +92,3 @@ class BoardProvider(Protocol):
     def scan(self) -> list[DeviceInfo]: ...
 
     def open(self, serial: str) -> Board: ...
-
-
-class NoHardwareProvider:
-    """Hardware access placeholder until the pyftdi driver is available (M5)."""
-
-    def scan(self) -> list[DeviceInfo]:
-        return []
-
-    def open(self, serial: str) -> Board:
-        from uniprog.errors import DeviceError
-
-        raise DeviceError("Obsługa sprzętu nie jest jeszcze dostępna.", serial)

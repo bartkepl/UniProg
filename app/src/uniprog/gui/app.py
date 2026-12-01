@@ -7,7 +7,8 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
 from uniprog.gui.main_window import MainWindow
-from uniprog.hw.board import BoardProvider, NoHardwareProvider
+from uniprog.hw.board import BoardProvider
+from uniprog.hw.ftdi_board import FtdiProvider
 from uniprog.hw.sim import SimProvider
 from uniprog.storage import applog, paths, settings
 from uniprog.targets import loader
@@ -20,7 +21,7 @@ def create_main_window(simulated: bool) -> MainWindow:
     profiles, errors = loader.load_all(paths.profiles_dir())
     for error in errors:
         log.warning("Profile error: %s (%s)", error.message, error.details)
-    provider: BoardProvider = SimProvider() if simulated else NoHardwareProvider()
+    provider: BoardProvider = SimProvider() if simulated else FtdiProvider()
     return MainWindow(
         profiles=profiles,
         settings=user_settings,
