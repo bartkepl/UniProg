@@ -81,3 +81,4 @@ nav:
       - "0012 openFPGALoader": adr/0012-openfpgaloader-build-i-kabel.md
       - "0013 Testy programu": adr/0013-strategia-testow-programu.md
       - "0014 VID/PID i flashrom": adr/0014-wlasny-vid-pid.md
+      - "0015 UART (proponowana)": adr/0015-uart-sprzetowy-i-programowy.md
