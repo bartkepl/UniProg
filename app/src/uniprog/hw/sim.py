@@ -32,6 +32,8 @@ class SimLines:
     """VREF_OK / I2C_VCC_OK levels set by the test or the demo menu."""
     history: list[tuple[int, int]] = field(default_factory=list)
     """(value, mask) of every write in order."""
+    outputs: int = pins.CONTROL_OUT
+    """Lines driven by the FT232H in the open GPIO session."""
 
 
 class SimControlPort:
@@ -55,6 +57,7 @@ class SimControlPort:
         """GPIO session only: output set of the board test (``pins.TEST_OUTPUTS``)."""
         self._board.check_alive()
         self.outputs = outputs
+        self._board.lines.outputs = outputs
 
 
 class SimSession:
@@ -113,6 +116,54 @@ class SimSpiBus:
         return hz
 
 
+class SimUart:
+    """UART session: with R59 and a loopback jumper (TC2030 pin 6 - pin 4) the
+    transmitted bytes come back; without R59 nothing reaches RXD (ADR 0015)."""
+
+    def __init__(self, board: "SimBoard", baudrate: int) -> None:
+        self._board = board
+        self._baudrate = baudrate
+        self._rx = bytearray()
+        self.written = bytearray()
+        self.closed = False
+
+    @property
+    def baudrate(self) -> int:
+        return self._baudrate
+
+    def set_baudrate(self, baudrate: int) -> int:
+        self._board.check_alive()
+        self._baudrate = baudrate
+        return baudrate
+
+    def write(self, data: bytes) -> None:
+        self._board.check_alive()
+        self.written += data
+        board = self._board
+        vref = bool(board.lines.inputs & pins.VREF_OK)
+        if board.r59 and board.uart_loopback and vref and self._baudrate <= board.uart_max_baud:
+            self._rx += data
+
+    def feed(self, data: bytes) -> None:
+        """Bytes sent by a simulated target."""
+        self._rx += data
+
+    def read(self, size: int, timeout_s: float) -> bytes:
+        self._board.check_alive()
+        data = bytes(self._rx[:size])
+        del self._rx[:size]
+        return data
+
+    def purge(self) -> None:
+        self._rx.clear()
+
+    def close(self) -> None:
+        if not self.closed:
+            self.closed = True
+            self._board.uart = None
+            self._board.session_closed()
+
+
 class SimBoard:
     def __init__(self, serial: str = SIM_SERIAL) -> None:
         self.serial = serial
@@ -123,6 +174,12 @@ class SimBoard:
         self.i2c_short = False
         """Fault injection: J4.8 shorted, the programmer supply does not rise (BL-4)."""
         self.eeprom = ft_eeprom.build_image(serial)
+        self.r59 = False
+        """R59 fitted (ADR 0015): MP_TDO follows MP_TDI without VREF, UART receives."""
+        self.uart_loopback = False
+        """Jumper TC2030 pin 6 (TX) - pin 4 (RX) for the loopback test."""
+        self.uart_max_baud = 3_000_000
+        self.uart: SimUart | None = None
         self._lock = threading.Lock()
         self._open_sessions = 0
 
@@ -147,6 +204,11 @@ class SimBoard:
         bus.set_frequency(frequency_hz)
         return self._open(SPI_SESSION_MASK), bus
 
+    def open_uart(self, baudrate: int) -> SimUart:
+        self._open(0)
+        self.uart = SimUart(self, baudrate)
+        return self.uart
+
     def read_eeprom(self) -> bytes:
         self.check_alive()
         return bytes(self.eeprom)
@@ -156,6 +218,7 @@ class SimBoard:
             self._open_sessions = max(0, self._open_sessions - 1)
         # Without a session the FT232H returns to UART mode: resistors define the lines.
         self.lines.value = pins.resistor_default()
+        self.lines.outputs = pins.CONTROL_OUT
 
     @property
     def is_open(self) -> bool:
@@ -178,7 +241,13 @@ class SimBoard:
         if self.lines.value & pins.I2C_PWR_EN and not self.i2c_short:
             inputs |= pins.I2C_VCC_OK  # programmer supplies the memory (Q1)
         mask = pins.VREF_OK | pins.I2C_VCC_OK
-        return (self.lines.value & ~mask) | (inputs & mask)
+        value = (self.lines.value & ~mask) | (inputs & mask)
+        if not inputs & pins.VREF_OK and not value & pins.MODE_SWD:
+            # U8 in Hi-Z: MP_TDO is pulled up, or follows MP_TDI through R59 (variant.py)
+            tdi_driven = bool(self.lines.outputs & pins.MP_TDI)
+            follows = self.r59 and tdi_driven and not value & pins.MP_TDI
+            value = (value & ~pins.MP_TDO) | (0 if follows else pins.MP_TDO)
+        return value
 
     def i2c_routed(self) -> bool:
         lines = self.read_lines()

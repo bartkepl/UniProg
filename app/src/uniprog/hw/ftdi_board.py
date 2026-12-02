@@ -1,7 +1,8 @@
 """pyftdi implementation of ``Board`` (doc/app/sprzet.md, chapter 4).
 
 Sessions: GPIO (``GpioMpsseController``, 16 lines), I2C (``I2cController``, GPIO on
-bits 3-15) and SPI (``SpiController``, GPIO on bits 4-15). Each session opens the
+bits 3-15), SPI (``SpiController``, GPIO on bits 4-15) and UART (``Ftdi`` in UART mode,
+ADR 0015). Each session opens the
 MPSSE engine with the control lines already at the requested state (``initial``),
 so opening never produces a glitch on DIR or enable lines. Closing returns the
 FT232H to UART mode, where the external resistors define the lines (DEFAULT).
@@ -216,6 +217,80 @@ class FtdiSpiBus:
         return _call("SPI", self._serial, run)
 
 
+# --- UART session (ADR 0015) ------------------------------------------------------------
+
+
+UART_LATENCY_MS = 2
+UART_READ_POLL_S = 0.002
+
+
+class FtdiUart:
+    """FT232H in UART mode on its own handle.
+
+    DTR# (ADBUS4 = ``DIO_DIR``) and RTS# (ADBUS2, through R9 to ``TDO_A``) are set
+    explicitly to the inactive level (pin high): ``DIO_DIR`` keeps its default state
+    and RTS# matches the idle level of RX, so no current flows through R9 at rest."""
+
+    def __init__(self, url: str, serial: str, baudrate: int) -> None:
+        import time
+
+        from pyftdi.ftdi import Ftdi
+
+        self._time = time
+        self._serial = serial
+        self._ftdi = Ftdi()
+
+        def run() -> None:
+            self._ftdi.open_from_url(url)
+            self._ftdi.set_bitmode(0, Ftdi.BitMode.RESET)
+            self._ftdi.set_latency_timer(UART_LATENCY_MS)
+            self._ftdi.set_line_property(8, 1, "N")
+            self._ftdi.set_flowctrl("")
+            self._ftdi.set_dtr_rts(False, False)
+            self._ftdi.set_baudrate(baudrate, constrain=True)
+            self._ftdi.purge_buffers()
+
+        try:
+            _call("otwarcie sesji UART", serial, run)
+        except DeviceError:
+            self.close()
+            raise
+
+    @property
+    def baudrate(self) -> int:
+        return int(self._ftdi.baudrate)
+
+    def set_baudrate(self, baudrate: int) -> int:
+        return int(_call("prędkość UART", self._serial, lambda: self._ftdi.set_baudrate(baudrate)))
+
+    def write(self, data: bytes) -> None:
+        _call("zapis UART", self._serial, lambda: self._ftdi.write_data(data))
+
+    def read(self, size: int, timeout_s: float) -> bytes:
+        received = bytearray()
+        deadline = self._time.monotonic() + timeout_s
+        while len(received) < size:
+            chunk = self._read_chunk(size - len(received))
+            received += chunk
+            if len(received) >= size or self._time.monotonic() >= deadline:
+                break
+            if not chunk:
+                self._time.sleep(UART_READ_POLL_S)
+        return bytes(received)
+
+    def _read_chunk(self, size: int) -> bytes:
+        return bytes(
+            _call("odczyt UART", self._serial, lambda: self._ftdi.read_data_bytes(size, attempt=1))
+        )
+
+    def purge(self) -> None:
+        _call("UART", self._serial, self._ftdi.purge_buffers)
+
+    def close(self) -> None:
+        with _guard("zamknięcie sesji UART", self._serial):
+            self._ftdi.close()
+
+
 # --- board and provider ---------------------------------------------------------------
 
 
@@ -275,6 +350,9 @@ class FtdiBoard:
         )
         port = _call("SPI", self.serial, lambda: controller.get_port(0, frequency_hz, 0))
         return BusSession(controller, self.serial, SPI_GPIO), FtdiSpiBus(port, self.serial)
+
+    def open_uart(self, baudrate: int) -> FtdiUart:
+        return FtdiUart(self.url, self.serial, baudrate)
 
     def read_eeprom(self) -> bytes:
         """Read the configuration EEPROM; uses the open GPIO session or a short one."""

@@ -16,6 +16,7 @@ Etapy, zakres, kryteria ukończenia i ustalenia obowiązujące przy realizacji. 
 | **M5** sprzęt | `hw/usb.py`, `hw/ftdi_board.py` (pyftdi), sterownik (`wdi-simple`), EEPROM FT232H, test płytki, zapis option bytes STM32 (WF-23, mapy pól rodzin), dialog pierwszego uruchomienia; testy TS-01…TS-10 | WF-01–WF-07, WN-04, WN-05 | protokół testów sprzętowych bez błędów krytycznych | **tak** | w toku ([index.md](index.md)) |
 | **M6** wydanie v1 | poprawki z M5, prędkości maksymalne do profili (TS-12), statyczny openFPGALoader w CI, dokumentacja użytkownika | wszystkie v1 | wydanie `app-v1.0.0` | tak | – |
 | **M7** v1.x | tryb seryjny, BOOT0 przez AUX, kabel `uniprog` w openFPGALoaderze, iCE40 SRAM, flashrom we własnym buildzie (`type=uniprog`) | WF-22, WF-31, WF-41, WF-43, WF-80 | – | tak | – |
+| **M8** v1.x UART | moduł UART wg ADR 0016: U-2 transport programowy, U-3 bootloader STM32, U-4 most RFC 2217 i esptool, U-5 AVR UPDI i MSP430 BSL, U-6 opcjonalnie com0com (U-0 wariant płytki i U-1 transport sprzętowy z terminalem — w M5) | – | – | tak | – |
 
 ## 2. Kroki poza kodem programu
 
@@ -41,6 +42,7 @@ Etapy, zakres, kryteria ukończenia i ustalenia obowiązujące przy realizacji. 
 | STM32 | zdjęcie RDP (1 → 0) i option bytes w v1; zapis option bytes po weryfikacji map pól na sprzęcie (M5) | WF-23 |
 | interfejs | wyłącznie interfejs graficzny (operacje bez trybu wiersza poleceń), język polski, podgląd hex bez edycji (edycja: „później”) | WF-55, WF-56 |
 | UART | v1.x: transport sprzętowy (R59) i programowy (MPSSE), most RFC 2217, opcjonalnie wirtualny COM przez com0com; etapy w ADR 0015 | ADR 0015 |
+| wariant płytki | ustawienie dla numeru seryjnego (automatycznie / z R59 / bez R59), wykrywanie R59 bez targetu | ADR 0016 |
 | tryb seryjny | v1.x; architektura v1 go umożliwia (zadania wywoływalne bez GUI) | WF-80, WF-81 |
 
 ## 4. Zasady realizacji

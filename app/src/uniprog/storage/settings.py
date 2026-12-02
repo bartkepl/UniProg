@@ -32,6 +32,8 @@ class Settings:
     log_level_file: str = "DEBUG"
     tool_paths: dict[str, str] = field(default_factory=dict)
     """User-selected tool executables by tool id (doc/app/narzedzia.md 5.3)."""
+    programmers: dict[str, dict[str, str]] = field(default_factory=dict)
+    """Per serial number: ``variant`` (auto/r59/base), ``detected``, ``detected_at`` (ADR 0016)."""
     raw: dict[str, Any] = field(default_factory=dict)
 
     def add_recent(self, preset_path: Path) -> None:
@@ -42,6 +44,9 @@ class Settings:
 
     def remove_recent(self, preset_path: Path) -> None:
         self.recent_presets = [p for p in self.recent_presets if Path(p) != preset_path]
+
+    def programmer(self, serial: str) -> dict[str, str]:
+        return self.programmers.setdefault(serial, {})
 
 
 def _table(data: dict[str, Any], key: str) -> dict[str, Any]:
@@ -70,6 +75,11 @@ def load(path: Path | None = None) -> Settings:
     log_table = _table(data, "log")
     recent = [p for p in _get(presets, "recent", list, []) if isinstance(p, str)]
     tools = {k: v for k, v in _table(data, "tools").items() if isinstance(v, str)}
+    programmers = {
+        serial: {k: v for k, v in entry.items() if isinstance(v, str)}
+        for serial, entry in _table(data, "programmers").items()
+        if isinstance(entry, dict)
+    }
     return Settings(
         geometry=_get(ui, "geometry", str, ""),
         last_profile=_get(ui, "last_profile", str, ""),
@@ -80,6 +90,7 @@ def load(path: Path | None = None) -> Settings:
         check_updates_on_start=_get(updates, "check_on_start", bool, True),
         log_level_file=_get(log_table, "level_file", str, "DEBUG"),
         tool_paths=tools,
+        programmers=programmers,
         raw=data,
     )
 
@@ -102,6 +113,9 @@ def save(settings: Settings, path: Path | None = None) -> None:
     }
     data["log"] = {**_table(data, "log"), "level_file": settings.log_level_file}
     data["tools"] = {**_table(data, "tools"), **settings.tool_paths}
+    data["programmers"] = {
+        serial: dict(entry) for serial, entry in settings.programmers.items() if entry
+    }
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(tomli_w.dumps(data), encoding="utf-8")

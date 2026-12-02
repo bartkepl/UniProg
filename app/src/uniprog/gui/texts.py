@@ -330,3 +330,64 @@ TEST_SUMMARY_LOG = "Test płytki {serial}: {summary}"
 DIAG_TITLE = "Raport diagnostyczny"
 DIAG_FILTER = "Raport tekstowy (*.txt)"
 DIAG_SAVED = "Raport zapisany: {path}"
+
+# --- board variant and UART (ADR 0015, ADR 0016) -------------------------------------
+ACTION_VARIANT = "&Wariant płytki…"
+ACTION_UART = "Terminal &UART (diagnostyka)…"
+VARIANT_TITLE = "Wariant płytki"
+VARIANT_INTRO = (
+    "R59 (4,7 kΩ między TDO_A a MP_TDI) doprowadza sygnał od targetu do wejścia RXD "
+    "FT232H — bez niego UART sprzętowy nie odbiera danych (ADR 0015). Wykrywanie działa "
+    "bez targetu: VREF musi być odłączony."
+)
+VARIANT_CHOICES = (
+    ("auto", "Automatycznie (wynik wykrywania)"),
+    ("r59", "Z R59"),
+    ("base", "Bez R59"),
+)
+VARIANT_DETECT = "Wykryj teraz"
+VARIANT_DETECTED = "Ostatnie wykrycie: {result} ({when})"
+VARIANT_NEVER = "Ostatnie wykrycie: brak"
+VARIANT_RESULTS = {
+    "r59": "R59 obecny",
+    "base": "brak R59",
+    "ambiguous": "niejednoznaczne (sprawdź, czy nic nie jest podłączone do J1/J2)",
+    "not_possible": "niemożliwe — VREF obecny, odłącz target",
+}
+VARIANT_IN_FORCE = "Obowiązuje: {variant}"
+VARIANT_NAMES = {"r59": "z R59", "base": "bez R59", None: "nieznany"}
+VARIANT_MISMATCH = (
+    "Wariant płytki {serial}: ustawiono „{setting}”, wykrywanie wskazuje „{detected}”. "
+    "Obowiązuje ustawienie ręczne."
+)
+VARIANT_LOG = "Wykrywanie R59 ({serial}): {result}"
+VARIANT_BAR = {"r59": "R59", "base": "bez R59", None: ""}
+UART_TITLE = "Terminal UART"
+UART_INTRO = (
+    "<b>Podłączenie Custom (listwa 2,54 mm):</b> TX = <code>TGT_CLK</code> (J1.6 / J2.4), "
+    "RX = <code>TGT_TDO</code> (J1.4 / J2.6), VREF = J1.1 / J2.1, GND = J1.5 / J2.3. "
+    "Pętla zwrotna: zworka J1.6 ↔ J1.4, VREF z zasilacza.<br>"
+    "<span style='color:#ef6c00'>W trybie UART odbierane dane pojawiają się też na J1.3 "
+    "(<code>TGT_P3</code>) i J2.8 (<code>TGT_TDI</code>) — tych pinów nie podłączać.</span>"
+)
+UART_OPEN = "Otwórz"
+UART_CLOSE = "Zamknij sesję"
+UART_SEND = "Wyślij"
+UART_LOOPBACK = "Test pętli zwrotnej"
+UART_HEX = "Szesnastkowo"
+UART_CLEAR = "Wyczyść"
+UART_BAUD = "Prędkość [bit/s]:"
+UART_ENDINGS = (("", "bez końca linii"), ("\n", "LF"), ("\r\n", "CR LF"), ("\r", "CR"))
+UART_OPENED = "Sesja UART otwarta: {baud} bit/s (8N1)."
+UART_CLOSED = "Sesja UART zamknięta, programator w stanie domyślnym."
+UART_REFUSED = "Sesja UART nie została otwarta: {message}"
+UART_NO_R59 = (
+    "Płytka bez R59: UART sprzętowy nie odbiera danych. Transport programowy (bez R59) "
+    "jest planowany w kolejnym etapie (ADR 0016, U-2)."
+)
+UART_UNKNOWN_VARIANT = (
+    "Wariant płytki nieznany — odbiór działa tylko z R59. Wykrywanie: Programator → "
+    "Wariant płytki (bez VREF)."
+)
+UART_LOOPBACK_RUNNING = "Test pętli zwrotnej w toku…"
+UART_LOOPBACK_DONE = "Test pętli zwrotnej: {ok} z {total} prędkości bez błędów."

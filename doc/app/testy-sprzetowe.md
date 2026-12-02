@@ -26,6 +26,8 @@ Oznaczenia wyniku: **OK** — zgodnie z oczekiwaniem, **ODCH** — działa z odc
 | TS-10 dwa programatory | | |
 | TS-11 instalacja | | |
 | TS-12 częstotliwości maksymalne | | |
+| TS-13 UART sprzętowy (pętla zwrotna) | | |
+| TS-15 wykrywanie R59 | | |
 
 Odchylenia i działania:
 ```

@@ -304,7 +304,39 @@ def _translator_steps() -> list[Step]:
     return steps
 
 
-STEPS: tuple[Step, ...] = tuple(_line_steps() + _detection_steps() + _translator_steps())
+def _r59_steps() -> list[Step]:
+    """R59 (ADR 0015): without VREF, MP_TDO follows MP_TDI (hw/variant.py)."""
+    d = pins.DEFAULT
+    group = "R59 (UART)"
+    note = (
+        "Tylko płytka z R59 (ADR 0015); płytkę bez R59 pominąć. "
+        f"{NO_TARGET} Program steruje MP_TDI, odczyt MP_TDO przez R59, TDO_A, mux ch2 i R9."
+    )
+    return [
+        Step(
+            "E1",
+            group,
+            "R59: MP_TDI = 0",
+            note,
+            d,
+            pins.TEST_OUTPUTS,
+            ((pins.VREF_OK, 0), (pins.MP_TDO, 0)),
+        ),
+        Step(
+            "E2",
+            group,
+            "R59: MP_TDI = 1",
+            note,
+            d | pins.MP_TDI,
+            pins.TEST_OUTPUTS,
+            ((pins.VREF_OK, 0), (pins.MP_TDO, 1)),
+        ),
+    ]
+
+
+STEPS: tuple[Step, ...] = tuple(
+    _line_steps() + _detection_steps() + _translator_steps() + _r59_steps()
+)
 
 
 class Verdict(Enum):

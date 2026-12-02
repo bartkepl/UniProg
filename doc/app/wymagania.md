@@ -21,6 +21,8 @@ Każde wymaganie v1 ma kryterium akceptacji; testy z [testy.md](testy.md) odwoł
 | WF-05 | Program ostrzega, gdy EEPROM nie ma konfiguracji Uniprog: dla urządzenia 0403:6014 prowadzi przez pierwszy zapis w FT_PROG (wartości z rozdz. 6 specyfikacji), dla urządzenia Uniprog z niezgodną konfiguracją proponuje zapis przez program. | v1 | Ostrzeżenie przy urządzeniu z pustym EEPROM lub innym opisem. |
 | WF-06 | Test płytki: przełączanie linii sterujących, LED ACT, odczyt komparatorów (procedura rozdz. 18 pkt 3–4 specyfikacji). | v1 | Kreator testu prowadzi przez kroki i zapisuje wynik do logu. |
 | WF-07 | Obsługa kilku programatorów podłączonych jednocześnie (wybór po numerze seryjnym). | v1 | Operacja trafia do urządzenia wybranego w pasku; narzędzia zewnętrzne dostają numer seryjny. |
+| WF-08 | Wariant płytki (R59, ADR 0015) ustawiany dla numeru seryjnego: automatycznie (wykrywanie bez targetu), z R59, bez R59; ustawienie ręczne ma pierwszeństwo (ADR 0016). | v1 | Płytka z R59 i bez R59 rozpoznana poprawnie (TS-15); wariant widoczny w pasku urządzenia i w raporcie diagnostycznym. |
+| WF-09 | Terminal UART (diagnostyka) z testem pętli zwrotnej na płytce z R59; podłączenie Custom (listwa 2,54 mm) z ostrzeżeniem o echu RX na J1.3 i J2.8 (ADR 0016). | v1 | Pętla zwrotna bez błędów do 1 Mbit/s (TS-13); zamknięcie sesji przywraca stan domyślny. |
 
 ## 2. Cele i podłączenie
 

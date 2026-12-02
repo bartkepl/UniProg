@@ -74,6 +74,7 @@ Kolejność zapisów ma znaczenie: mux musi zostać przełączony, zanim transla
 | GPIO | `GpioMpsseController` (szerokość 16) | – | `read()` / `write()` |
 | I2C | `I2cController` (drive-zero włączane przez pyftdi) | ADBUS0–2 | `get_gpio()` — bity 3–15 |
 | SPI | `SpiController(cs_count=1)` | ADBUS0–3 | `get_gpio()` — bity 4–15 |
+| UART | `Ftdi` w trybie UART (`set_bitmode(0, RESET)`), 8N1, bez kontroli przepływu | ADBUS0 (TXD), ADBUS1 (RXD przez R59) | brak — linie określają rezystory (stan spoczynkowy, spec. rozdz. 13) |
 
 Adres urządzenia: `ftdi://0x1209:0x0001:<numer seryjny>/1` po zarejestrowaniu pary Uniprog w pyftdi (`Ftdi.add_custom_vendor`, `Ftdi.add_custom_product`, ADR 0014); urządzenie bez numeru seryjnego (pusty EEPROM): `ftdi://0x0403:0x6014:<magistrala>:<adres>/1` (wartości szesnastkowo). Częstotliwość odpytywania stanu w sesji GPIO: 2 Hz.
 
@@ -82,6 +83,8 @@ Zasady implementacji (`hw/ftdi_board.py`):
 - Każda sesja otwiera silnik MPSSE od razu ze stanem docelowym linii (parametr `initial` pyftdi) i kierunkiem `CONTROL_OUT` — otwarcie nie daje szpilki na liniach DIR i EN.
 - Sesja I2C: `I2cController.configure()` wyznacza zbiór linii GPIO z wartości `initial`, dlatego po otwarciu sesja deklaruje wszystkie linie 3–15 (`set_gpio_direction`) i natychmiast zapisuje `DEFAULT`. Bez tego zapisu pyftdi używa w poleceniach magistrali młodszego bajtu równego 0, co zerowałoby `DIO_DIR` i `J1P3_DIR` przy pierwszej transakcji.
 - Test płytki rozszerza zbiór wyjść sesji GPIO do `TEST_OUTPUTS` = 0xCDFB (kierunek jak w OpenOCD); ADBUS2 (`MP_TDO`) pozostaje wejściem, bo steruje nim mux. Koniec testu zeruje te linie i przywraca `CONTROL_OUT`.
+- Sesja UART (ADR 0015, 0016): otwierana po sprawdzeniu BL-1 w sesji GPIO i jej zamknięciu; DTR# (ADBUS4 = `DIO_DIR`) i RTS# (ADBUS2, przez R9 na `TDO_A`) ustawiane jawnie na poziom nieaktywny (pin w stanie wysokim) — `DIO_DIR` zachowuje stan domyślny, a RTS# odpowiada poziomowi spoczynkowemu RX. Zamknięcie sesji otwiera sesję GPIO ze stanem `DEFAULT`.
+- Wykrywanie wariantu płytki (`hw/variant.py`): przy otwarciu programatora bez VREF sesja GPIO steruje `MP_TDI` (0, 1, 0) przy `MODE_SWD = 0` i odczytuje `MP_TDO`; odczyt podążający za `MP_TDI` oznacza R59, stały stan wysoki — brak R59. Wynik zapisywany w ustawieniach dla numeru seryjnego; ustawienie ręczne (Programator → Wariant płytki) ma pierwszeństwo.
 - Wyjątki pyftdi, pyusb i błędy wyszukiwania urządzenia (`UsbToolsError`) są zamieniane na `DeviceError`; brak potwierdzenia I2C na `NackError`.
 
 ## 5. Blokady (`core/interlocks.py`)

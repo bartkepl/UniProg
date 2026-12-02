@@ -44,6 +44,9 @@ Wykonywane na zmontowanej płytce; wynik zapisywany w logu programu i w `doc/app
 | TS-10 | dwa programatory jednocześnie | WF-07 |
 | TS-11 | instalacja Velopack na czystym systemie, menedżer narzędzi, aktualizacja | WF-90–WF-92 |
 | TS-12 | maksymalne stabilne częstotliwości (SWD, JTAG, SPI) przy 1.8 V i 3.3 V — wynik do profili (`speed.max`) | spec. otwarty punkt 2 |
+| TS-13 | UART sprzętowy: pętla zwrotna J1.6 ↔ J1.4 przy VREF 1.8 / 3.3 / 5.0 V, prędkości 9600 bit/s … 3 Mbit/s; poziom `DIO_DIR` (U7.5) w sesji UART; echo RX na J1.3 i J2.8 | ADR 0015, 0016 |
+| TS-14 | UART programowy: pętla zwrotna, prędkość maksymalna (etap U-2) | ADR 0016 |
+| TS-15 | wykrywanie R59: płytka z R59 i bez R59, wynik przy VREF obecnym (niemożliwe) | ADR 0016 |
 
 ## 4. CI (GitHub Actions)
 

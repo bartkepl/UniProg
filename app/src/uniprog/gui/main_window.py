@@ -2,11 +2,13 @@
 
 import logging
 import os
+from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, Qt
 from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
+    QDialog,
     QFileDialog,
     QHBoxLayout,
     QInputDialog,
@@ -23,7 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from uniprog import __version__
-from uniprog.core import board_test, diagnostics, operations
+from uniprog.core import board_test, diagnostics, operations, uart
 from uniprog.core.device import DeviceService
 from uniprog.core.events import (
     BoardTestState,
@@ -36,6 +38,10 @@ from uniprog.core.events import (
     LinesChanged,
     LogLine,
     StateChanged,
+    UartData,
+    UartLoopback,
+    UartState,
+    VariantDetected,
 )
 from uniprog.errors import ProfileError
 from uniprog.gui import texts
@@ -45,13 +51,15 @@ from uniprog.gui.dialogs.board_test_dialog import BoardTestDialog
 from uniprog.gui.dialogs.eeprom_dialog import EepromDialog
 from uniprog.gui.dialogs.hex_dialog import HexDialog
 from uniprog.gui.dialogs.tools_dialog import ToolsDialog
+from uniprog.gui.dialogs.uart_dialog import UartActions, UartDialog
 from uniprog.gui.dialogs.update_dialog import UpdateDialog
+from uniprog.gui.dialogs.variant_dialog import VariantDialog
 from uniprog.gui.pages.connection import ConnectionPage
 from uniprog.gui.pages.log_page import LogPage
 from uniprog.gui.pages.operations import OperationsPage
 from uniprog.gui.widgets.target_panel import TargetPanel
 from uniprog.gui.worker import Background
-from uniprog.hw import ft_eeprom, pins
+from uniprog.hw import ft_eeprom, pins, variant
 from uniprog.hw.board import BoardProvider, DeviceInfo
 from uniprog.hw.sim import SimProvider
 from uniprog.storage import applog, joblog, paths, presets
@@ -93,6 +101,9 @@ class MainWindow(QMainWindow):
         self.eeprom_dialog: EepromDialog | None = None
         self.test_dialog: BoardTestDialog | None = None
         self.last_board_test = ""
+        self.variant_dialog: VariantDialog | None = None
+        self.uart_dialog: UartDialog | None = None
+        self.last_uart_loopback = ""
         self._hinted: set[tuple[str, str]] = set()
         self.scan_box: QMessageBox | None = None
 
@@ -100,10 +111,17 @@ class MainWindow(QMainWindow):
         self.vref_label = QLabel()
         self.i2c_label = QLabel()
         self.mode_label = QLabel()
+        self.variant_label = QLabel()
         device_bar = QWidget()
         bar = QHBoxLayout(device_bar)
         bar.setContentsMargins(6, 4, 6, 4)
-        for widget in (self.device_label, self.vref_label, self.i2c_label, self.mode_label):
+        for widget in (
+            self.device_label,
+            self.variant_label,
+            self.vref_label,
+            self.i2c_label,
+            self.mode_label,
+        ):
             bar.addWidget(widget)
             bar.addSpacing(18)
         bar.addStretch(1)
@@ -213,6 +231,8 @@ class MainWindow(QMainWindow):
         menu_programmer.addSeparator()
         menu_programmer.addAction(texts.ACTION_EEPROM).triggered.connect(self.open_eeprom)
         menu_programmer.addAction(texts.ACTION_BOARD_TEST).triggered.connect(self.open_board_test)
+        menu_programmer.addAction(texts.ACTION_VARIANT).triggered.connect(self.open_variant)
+        menu_programmer.addAction(texts.ACTION_UART).triggered.connect(self.open_uart)
         menu_programmer.addAction(texts.ACTION_DRIVER_HELP).triggered.connect(self.show_driver_help)
 
         menu_tools = self.menuBar().addMenu(texts.MENU_TOOLS)
@@ -334,6 +354,18 @@ class MainWindow(QMainWindow):
                     self.test_dialog.state_applied(
                         event.value, event.outputs, event.ok, event.message
                     )
+            case VariantDetected():
+                self._variant_detected(event)
+            case UartState():
+                self._uart_state(event)
+            case UartData():
+                if self.uart_dialog is not None:
+                    self.uart_dialog.uart_data(event.data)
+            case UartLoopback():
+                self.last_uart_loopback = uart.summary(event.results)
+                self.log_page.add("uniprog", self.last_uart_loopback)
+                if self.uart_dialog is not None:
+                    self.uart_dialog.loopback_done(event.results)
             case JobStarted():
                 self.busy = True
                 self.progress.setValue(0)
@@ -481,6 +513,114 @@ class MainWindow(QMainWindow):
             self.last_board_test = dialog.report()
         self._save_report_interactive()
 
+    # --- board variant and UART (ADR 0015, ADR 0016) --------------------------------
+
+    def variant_info(self, serial: str) -> tuple[variant.Variant, variant.Detection | None, str]:
+        entry = self.settings.programmers.get(serial, {})
+        try:
+            setting = variant.Variant(entry.get("variant", "auto"))
+        except ValueError:
+            setting = variant.Variant.AUTO
+        try:
+            detected: variant.Detection | None = variant.Detection(entry["detected"])
+        except (KeyError, ValueError):
+            detected = None
+        return setting, detected, entry.get("detected_at", "")
+
+    def effective_variant(self, serial: str) -> variant.Variant | None:
+        setting, detected, _ = self.variant_info(serial)
+        return variant.effective(setting, detected)
+
+    def _save_settings(self) -> None:
+        try:
+            settings_store.save(self.settings, self.settings_path)
+        except OSError as exc:
+            log.warning("Settings not saved: %s", exc)
+
+    def _variant_detected(self, event: VariantDetected) -> None:
+        result = texts.VARIANT_RESULTS[event.detection.value]
+        self.log_page.add("uniprog", texts.VARIANT_LOG.format(serial=event.serial, result=result))
+        when = datetime.now().astimezone().isoformat(timespec="seconds")
+        if event.detection is not variant.Detection.NOT_POSSIBLE:
+            entry = self.settings.programmer(event.serial)
+            entry["detected"] = event.detection.value
+            entry["detected_at"] = when
+            self._save_settings()
+        setting, detected, _ = self.variant_info(event.serial)
+        if variant.mismatch(setting, detected):
+            self.log_page.add(
+                "uniprog",
+                texts.VARIANT_MISMATCH.format(
+                    serial=event.serial,
+                    setting=texts.VARIANT_NAMES[setting.value],
+                    detected=result,
+                ),
+                "warning",
+            )
+        if self.variant_dialog is not None and self.variant_dialog.serial == event.serial:
+            self.variant_dialog.set_detection(event.detection, when)
+        self._update_device_bar()
+
+    def open_variant(self) -> VariantDialog | None:
+        if not self.device_serial or self.device is None:
+            QMessageBox.information(self, texts.VARIANT_TITLE, texts.NO_DEVICE_FOR_ACTION)
+            return None
+        serial = self.device_serial
+        setting, detected, when = self.variant_info(serial)
+        device = self.device
+        dialog = VariantDialog(serial, setting, detected, when, device.detect_variant, self)
+        self.variant_dialog = dialog
+
+        def finished(result: int) -> None:
+            self.variant_dialog = None
+            if result == QDialog.DialogCode.Accepted:
+                self.settings.programmer(serial)["variant"] = dialog.setting.value
+                self._save_settings()
+                self._update_device_bar()
+
+        dialog.finished.connect(finished)
+        dialog.show()
+        return dialog
+
+    def open_uart(self) -> UartDialog | None:
+        device = self.device
+        if device is None or self.device_state is not DeviceState.IDLE or self.busy:
+            QMessageBox.information(self, texts.UART_TITLE, texts.NO_DEVICE_FOR_ACTION)
+            return None
+        effective = self.effective_variant(self.device_serial)
+        if effective is variant.Variant.BASE:
+            QMessageBox.information(self, texts.UART_TITLE, texts.UART_NO_R59)
+            return None
+        warning = texts.UART_UNKNOWN_VARIANT if effective is None else ""
+        actions = UartActions(
+            open=device.open_uart,
+            close=device.close_uart,
+            write=device.uart_write,
+            set_baudrate=device.uart_set_baudrate,
+            loopback=device.uart_loopback,
+        )
+        dialog = UartDialog(self.device_serial, actions, warning, self)
+        self.uart_dialog = dialog
+
+        def finished(_result: int) -> None:
+            self.uart_dialog = None
+
+        dialog.finished.connect(finished)
+        dialog.show()
+        return dialog
+
+    def _uart_state(self, event: UartState) -> None:
+        if event.message:
+            self.log_page.add(
+                "uniprog", texts.UART_REFUSED.format(message=event.message), "warning"
+            )
+        elif event.open:
+            self.log_page.add("uniprog", texts.UART_OPENED.format(baud=event.baudrate))
+        else:
+            self.log_page.add("uniprog", texts.UART_CLOSED)
+        if self.uart_dialog is not None:
+            self.uart_dialog.uart_state(event.open, event.baudrate, event.message)
+
     def diagnostic_report(self) -> str:
         serial = self.device_serial
         data = diagnostics.DiagnosticData(
@@ -494,8 +634,21 @@ class MainWindow(QMainWindow):
             board_test=self.last_board_test,
             tools=self.tools_summary(),
             log_file=applog.log_file(),
+            variant=self._variant_report(serial),
+            uart=self.last_uart_loopback,
         )
         return diagnostics.build(data)
+
+    def _variant_report(self, serial: str) -> str:
+        if not serial:
+            return ""
+        setting, detected, when = self.variant_info(serial)
+        effective = variant.effective(setting, detected)
+        found = texts.VARIANT_RESULTS[detected.value] if detected else "-"
+        return (
+            f"ustawienie: {setting.value}, wykrycie: {found} ({when or '-'}), "
+            f"obowiązuje: {texts.VARIANT_NAMES[effective.value if effective else None]}"
+        )
 
     def save_report(self, path: Path) -> None:
         path.write_text(self.diagnostic_report(), encoding="utf-8")
@@ -541,6 +694,8 @@ class MainWindow(QMainWindow):
         if self.simulated:
             text += texts.SIM_SUFFIX
         self.device_label.setText(text)
+        effective = self.effective_variant(self.device_serial) if self.device_serial else None
+        self.variant_label.setText(texts.VARIANT_BAR[effective.value if effective else None])
         for label, name, mask in (
             (self.vref_label, texts.INDICATOR_VREF, pins.VREF_OK),
             (self.i2c_label, texts.INDICATOR_I2C_VCC, pins.I2C_VCC_OK),

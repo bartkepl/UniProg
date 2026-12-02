@@ -33,6 +33,10 @@ class DiagnosticData:
     board_test: str = ""
     tools: str = ""
     log_file: Path | None = None
+    variant: str = ""
+    """Board variant setting and last R59 detection (ADR 0016)."""
+    uart: str = ""
+    """Last UART loopback test summary (TS-13)."""
 
 
 def _versions() -> list[str]:
@@ -103,12 +107,14 @@ def build(data: DiagnosticData) -> str:
                 f"tryb: {'symulacja' if data.simulated else 'sprzęt'}",
                 f"stan: {data.state or '-'}",
                 f"wybrany: {data.serial or '-'}",
+                f"wariant płytki: {data.variant or '-'}",
             ],
         ),
         ("Urządzenia USB", _device_rows(data.devices)),
         ("Linie sterujące", _line_rows(data.lines) if data.lines is not None else ["(brak)"]),
         ("EEPROM FT232H", _eeprom_rows(data.eeprom, data.eeprom_error)),
         ("Test płytki", data.board_test.splitlines() or ["(nie wykonano)"]),
+        ("Test pętli zwrotnej UART", data.uart.splitlines() or ["(nie wykonano)"]),
         ("Narzędzia zewnętrzne", data.tools.splitlines() or ["(brak danych)"]),
         ("Log programu (końcówka)", _log_tail(data.log_file)),
     ]

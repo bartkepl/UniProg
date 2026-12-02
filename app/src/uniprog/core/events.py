@@ -3,6 +3,9 @@
 from dataclasses import dataclass
 from enum import Enum
 
+from uniprog.core.uart import LoopbackResult
+from uniprog.hw.variant import Detection
+
 
 class DeviceState(Enum):
     """Device state machine (doc/app/architektura.md, chapter 3)."""
@@ -79,6 +82,37 @@ class BoardTestState:
     message: str = ""
 
 
+@dataclass(frozen=True)
+class VariantDetected:
+    """Result of the R59 detection (hw/variant.py, ADR 0016)."""
+
+    serial: str
+    detection: Detection
+
+
+@dataclass(frozen=True)
+class UartState:
+    """UART session opened (``open``) or closed; ``message`` explains a refusal or error."""
+
+    open: bool
+    baudrate: int = 0
+    message: str = ""
+
+
+@dataclass(frozen=True)
+class UartData:
+    """Bytes received in the UART session."""
+
+    data: bytes
+
+
+@dataclass(frozen=True)
+class UartLoopback:
+    """Loopback test results, one per baud rate (TS-13)."""
+
+    results: tuple[LoopbackResult, ...]
+
+
 Event = (
     StateChanged
     | LinesChanged
@@ -88,4 +122,8 @@ Event = (
     | JobFinished
     | EepromRead
     | BoardTestState
+    | VariantDetected
+    | UartState
+    | UartData
+    | UartLoopback
 )

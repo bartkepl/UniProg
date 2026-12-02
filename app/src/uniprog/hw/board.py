@@ -46,6 +46,30 @@ class SpiBus(Protocol):
     def set_frequency(self, hz: float) -> float: ...
 
 
+class UartPort(Protocol):
+    """FT232H in UART mode (ADR 0015): TXD = ADBUS0 -> TGT_CLK, RXD = ADBUS1 <- R59 <- TDO_A.
+
+    The control lines are not available in this mode: the external resistors define
+    them (doc/uniprog.md, chapter 13). ``close`` leaves the FT232H in UART mode."""
+
+    @property
+    def baudrate(self) -> int:
+        """Effective baud rate of the FT232H divider."""
+        ...
+
+    def set_baudrate(self, baudrate: int) -> int: ...
+
+    def write(self, data: bytes) -> None: ...
+
+    def read(self, size: int, timeout_s: float) -> bytes:
+        """Up to ``size`` bytes; returns earlier when ``size`` bytes arrived."""
+        ...
+
+    def purge(self) -> None: ...
+
+    def close(self) -> None: ...
+
+
 class Session(Protocol):
     @property
     def control(self) -> ControlPort: ...
@@ -69,6 +93,10 @@ class Board(Protocol):
 
     def read_eeprom(self) -> bytes:
         """Configuration EEPROM image (256 bytes); allowed with the GPIO session open."""
+        ...
+
+    def open_uart(self, baudrate: int) -> UartPort:
+        """UART session (8N1, no flow control); no other session may be open."""
         ...
 
 

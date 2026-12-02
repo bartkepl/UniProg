@@ -11,10 +11,11 @@ app/src/uniprog/
 ├── hw/          dostęp do programatora (pyftdi), bez logiki operacji
 │   ├── pins.py        mapa GPIO, stany trybów — jedyne źródło prawdy w kodzie (sprzet.md)
 │   ├── usb.py         backend libusb, enumeracja (pyusb), diagnoza sterownika
-│   ├── board.py       interfejsy: Board, Session, ControlPort, I2cBus, SpiBus, DeviceInfo
-│   ├── ftdi_board.py  implementacja pyftdi: sesje GPIO / I2C / SPI, odczyt EEPROM, FtdiProvider
+│   ├── board.py       interfejsy: Board, Session, ControlPort, I2cBus, SpiBus, UartPort, DeviceInfo
+│   ├── ftdi_board.py  implementacja pyftdi: sesje GPIO / I2C / SPI / UART, odczyt EEPROM, FtdiProvider
+│   ├── variant.py     wariant płytki (R59): wykrywanie bez targetu, ustawienie (ADR 0016)
 │   ├── ft_eeprom.py   obraz EEPROM FT232H: dekodowanie, porównanie ze wzorcem, budowa
-│   ├── sim.py         symulowany programator (ControlPort, magistrale I2C/SPI)
+│   ├── sim.py         symulowany programator (ControlPort, magistrale I2C/SPI, UART, R59)
 │   └── sim_memories.py  modele 24Cxx i SPI NOR, generator SFDP
 ├── memories/    sterowniki pamięci na abstrakcyjnej magistrali
 │   ├── i2c_eeprom.py  24C01…24CM01
@@ -39,6 +40,7 @@ app/src/uniprog/
 ├── core/        logika operacji, niezależna od GUI
 │   ├── events.py      typy zdarzeń
 │   ├── board_test.py  test płytki: kroki spec. rozdz. 18, ocena, zapis wyników
+│   ├── uart.py        test pętli zwrotnej UART, prędkości terminala (ADR 0016)
 │   ├── diagnostics.py raport diagnostyczny (wersje, USB, linie, EEPROM, test, log)
 │   ├── device.py      DeviceService: właściciel urządzenia, automat stanów, odpytywanie
 │   ├── interlocks.py  blokady bezpieczeństwa (sprzet.md, rozdz. 5)

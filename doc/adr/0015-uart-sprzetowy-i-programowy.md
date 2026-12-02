@@ -43,7 +43,8 @@ Wariant 3 razem z wariantem 2 (rozwiązanie mieszane), uzupełniony opcjonalnie 
 | JTAG / SPI | ADBUS1 jest wyjściem FT232H; obciążenie ≤ 0,7 mA; U8 (±50 mA) utrzymuje poziom `TDO_A` — odczyt TDO bez zmian |
 | SWD | jak wyżej (ADBUS1 jest wyjściem SWDIO) |
 | I2C | VREF = 0 → U8 w Hi-Z, `TDO_A` nieobciążony |
-| VREF = 0 | TDI przenika na `TDO_A`; bez znaczenia — operacje SWD/JTAG/SPI wymagają VREF (BL-1) |
+| VREF = 0 | TDI przenika na `TDO_A`; bez znaczenia — operacje SWD/JTAG/SPI wymagają VREF (BL-1); wykorzystane do wykrywania R59 (ADR 0016) |
+| UART — echo RX | sygnał RX (`MP_TDI`) przechodzi przez mux ch3 i U12 (DIR z R19) na J1.3 (`TGT_P3`) oraz przez U9 na J2.8 (`TGT_TDI`); przy podłączeniu Custom piny wolne (ADR 0016), pomiar w regresji |
 
 ### Przypisanie linii
 

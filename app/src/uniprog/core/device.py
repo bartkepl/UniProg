@@ -14,7 +14,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from uniprog.core import interlocks
+from uniprog.core import interlocks, uart
 from uniprog.core.events import (
     BoardTestState,
     DeviceState,
@@ -26,16 +26,22 @@ from uniprog.core.events import (
     LinesChanged,
     LogLine,
     StateChanged,
+    UartData,
+    UartLoopback,
+    UartState,
+    VariantDetected,
 )
 from uniprog.core.jobs import Job, JobContext, JobResult, new_workdir, run_steps
 from uniprog.errors import CancelledError, DeviceError, InterlockError, UniprogError
-from uniprog.hw import pins
-from uniprog.hw.board import Board, BoardProvider, DeviceInfo, Session
+from uniprog.hw import pins, variant
+from uniprog.hw.board import Board, BoardProvider, DeviceInfo, Session, UartPort
 
 log = logging.getLogger(__name__)
 
 POLL_INTERVAL_S = 0.5
 SCAN_INTERVAL_S = 1.0
+UART_POLL_S = 0.02
+UART_CHUNK = 4096
 
 
 class DeviceService:
@@ -45,6 +51,7 @@ class DeviceService:
         listener: Callable[[Event], None],
         job_log: Callable[[dict[str, Any]], None] | None = None,
         poll_interval_s: float = POLL_INTERVAL_S,
+        detect_variant: bool = True,
     ) -> None:
         self._provider = provider
         self._listener = listener
@@ -65,6 +72,8 @@ class DeviceService:
         self.last_result: JobResult | None = None
         self.testing = False
         """Board test active: the GPIO session holds a test state instead of DEFAULT."""
+        self._detect_on_open = detect_variant
+        self._uart: UartPort | None = None
 
     # --- public API (any thread) ------------------------------------------------
 
@@ -110,6 +119,38 @@ class DeviceService:
         """Leave the board test: default outputs and DEFAULT state (WN-04)."""
         self._commands.put(self._end_test)
 
+    @property
+    def uart_open(self) -> bool:
+        return self._uart is not None
+
+    def detect_variant(self) -> None:
+        """R59 detection (hw/variant.py); result as ``VariantDetected``."""
+        self._commands.put(self._detect_variant)
+
+    def open_uart(self, baudrate: int) -> None:
+        """Hardware UART session (ADR 0015); result as ``UartState``."""
+        self._commands.put(lambda: self._open_uart(baudrate))
+
+    def uart_write(self, data: bytes) -> None:
+        self._commands.put(lambda: self._uart_call(lambda port: port.write(data)))
+
+    def uart_set_baudrate(self, baudrate: int) -> None:
+        def run(port: UartPort) -> None:
+            actual = port.set_baudrate(baudrate)
+            self._emit(UartState(True, actual))
+
+        self._commands.put(lambda: self._uart_call(run))
+
+    def uart_loopback(self, bauds: tuple[int, ...] = uart.LOOPBACK_BAUDS) -> None:
+        def run(port: UartPort) -> None:
+            self._emit(UartLoopback(tuple(uart.run_loopback(port, bauds))))
+
+        self._commands.put(lambda: self._uart_call(run))
+
+    def close_uart(self) -> None:
+        """Leave the UART session: GPIO session with DEFAULT (WN-04)."""
+        self._commands.put(self._close_uart)
+
     def call(self, function: Callable[[], None]) -> None:
         """Run a function in the device thread (simulator controls, tests)."""
         self._commands.put(function)
@@ -129,8 +170,9 @@ class DeviceService:
 
     def _loop(self) -> None:
         while True:
+            timeout = UART_POLL_S if self._uart is not None else self._poll_interval
             try:
-                command = self._commands.get(timeout=self._poll_interval)
+                command = self._commands.get(timeout=timeout)
             except queue.Empty:
                 command = self._idle_tick
             if command is None:
@@ -139,10 +181,13 @@ class DeviceService:
                 command()
             except Exception:
                 log.exception("Device command failed")
+        self._drop_uart()
         self._close_session()
 
     def _idle_tick(self) -> None:
-        if self.state is DeviceState.IDLE:
+        if self._uart is not None:
+            self._uart_call(self._uart_receive)
+        elif self.state is DeviceState.IDLE:
             self._poll()
         elif time.monotonic() - self._last_scan > SCAN_INTERVAL_S:
             self._scan()
@@ -192,6 +237,8 @@ class DeviceService:
             return
         self._set_state(DeviceState.IDLE)
         self._poll()
+        if self._detect_on_open and self._session is not None:
+            self._detect_variant(quiet=True)
 
     def _open_session(self) -> None:
         assert self._board is not None
@@ -256,6 +303,94 @@ class DeviceService:
             log.warning("EEPROM read failed: %s (%s)", exc.message, exc.details)
             return
         self._emit(EepromRead(self.serial, data))
+
+    # --- board variant and UART (ADR 0015, ADR 0016) ---------------------------------
+
+    def _detect_variant(self, quiet: bool = False) -> None:
+        """``quiet``: automatic detection on open, skipped silently when not possible."""
+        if self._session is None or self.state is not DeviceState.IDLE or self.busy:
+            return
+        if self.testing or not hasattr(self._session.control, "set_outputs"):
+            return
+        try:
+            detection = variant.detect(self._session.control)  # type: ignore[arg-type]
+            self._publish_lines(self._read(), force=True)
+        except DeviceError as exc:
+            self._lost(exc)
+            return
+        if quiet and detection is variant.Detection.NOT_POSSIBLE:
+            return
+        log.info("Board variant detection %s: %s", self.serial, detection.value)
+        self._emit(VariantDetected(self.serial, detection))
+
+    def _open_uart(self, baudrate: int) -> None:
+        if self._uart is not None:
+            self._emit(UartState(True, self._uart.baudrate))
+            return
+        if self._session is None or self.state is not DeviceState.IDLE or self.busy:
+            self._emit(UartState(False, 0, "Programator nie jest gotowy."))
+            return
+        if self.testing:
+            self._emit(UartState(False, 0, "Zakończ test płytki przed sesją UART."))
+            return
+        assert self._board is not None
+        try:
+            lines = self._read()
+            self._publish_lines(lines, force=True)
+            interlocks.check(interlocks.Requirements(interlocks.Vref.REQUIRED), lines)
+        except InterlockError as exc:
+            self._emit(UartState(False, 0, exc.message))
+            return
+        except DeviceError as exc:
+            self._lost(exc)
+            return
+        self.busy = True
+        self._session.control.write(pins.DEFAULT, pins.CONTROL_OUT)
+        self._close_session()
+        try:
+            self._uart = self._board.open_uart(baudrate)
+        except DeviceError as exc:
+            self.busy = False
+            self._emit(UartState(False, 0, exc.message))
+            log.warning("UART open failed: %s (%s)", exc.message, exc.details)
+            self._finish_job(True)
+            return
+        self._set_state(DeviceState.BUSY_INTERNAL)
+        self._emit(UartState(True, self._uart.baudrate))
+
+    def _uart_receive(self, port: UartPort) -> None:
+        data = port.read(UART_CHUNK, 0)
+        if data:
+            self._emit(UartData(data))
+
+    def _uart_call(self, action: Callable[[UartPort], None]) -> None:
+        port = self._uart
+        if port is None:
+            return
+        try:
+            action(port)
+        except DeviceError as exc:
+            self._drop_uart()
+            self.busy = False
+            self._emit(UartState(False, 0, exc.message))
+            self._lost(exc)
+
+    def _drop_uart(self) -> None:
+        port = self._uart
+        self._uart = None
+        if port is not None:
+            try:
+                port.close()
+            except DeviceError:
+                log.debug("UART close failed", exc_info=True)
+
+    def _close_uart(self) -> None:
+        if self._uart is None:
+            return
+        self._drop_uart()
+        self.busy = False
+        self._finish_job(True)
+        self._emit(UartState(False))
 
     def _set_outputs(self, outputs: int) -> None:
         assert self._session is not None

@@ -763,7 +763,7 @@ Dokumentacja programu (wymagania, architektura, obsługa programatora, plan): [`
 11. **I2C, zasilanie z programatora:** 24C02 w klipsie, `I2C_PWR_EN = 1`, napięcie na J4.8 ok. 3.0 V, LED D5, skan adresów, odczyt i zapis.
 12. **I2C, zasilanie z targetu:** płytka zasilana 1.8 V i 3.3 V, `I2C_VCC_OK = 1`, program nie włącza Q1; odczyt/zapis; WP podciągnięty na płytce i wymuszony przez Q3.
 13. **Prędkość:** maksymalny stabilny zegar na kablu Tag-Connect przy 1.8 V.
-14. **Po montażu R59 (ADR 0015):** powtórzenie pkt 3–12 (regresja), pętla zwrotna UART (zworka pin 6 ↔ pin 4 TC2030) przy VREF 1.8 / 3.3 / 5.0 V.
+14. **Po montażu R59 (ADR 0015):** powtórzenie pkt 3–12 (regresja), wykrycie R59 i kroki E1–E2 testu płytki, pętla zwrotna UART (zworka J1.6 ↔ J1.4, podłączenie Custom) przy VREF 1.8 / 3.3 / 5.0 V, poziom `DIO_DIR` i echo RX na J1.3 w sesji UART (ADR 0016).
 
 ---
 
