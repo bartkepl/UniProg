@@ -16,6 +16,7 @@ import re
 import shutil
 import tempfile
 import tomllib
+import urllib.error
 import urllib.request
 import zipfile
 from collections.abc import Callable
@@ -160,6 +161,10 @@ def latest_release(tool: str, http: Http) -> Release | None:
     url = API.format(repo=source.repo) + ("" if source.tag_prefix else "/latest")
     try:
         payload = json.loads(http.get(url))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:  # private repository or nothing published yet
+            return None
+        raise ToolError("Nie udało się pobrać listy wydań z GitHub.", str(exc)) from exc
     except Exception as exc:
         raise ToolError("Nie udało się pobrać listy wydań z GitHub.", str(exc)) from exc
     releases = payload if isinstance(payload, list) else [payload]

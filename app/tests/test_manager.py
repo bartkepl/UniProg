@@ -3,8 +3,10 @@
 import hashlib
 import io
 import json
+import urllib.error
 import zipfile
 from collections.abc import Callable
+from email.message import Message
 from pathlib import Path
 
 import pytest
@@ -100,6 +102,14 @@ def test_latest_releases() -> None:
     assert openocd.checksum_url == BASE + "sha"
     ofl = manager.latest_release("openfpgaloader", http)
     assert ofl is not None and ofl.version == "1.1.1"
+
+
+def test_latest_release_not_published() -> None:
+    class NotFound(FakeHttp):
+        def get(self, url: str) -> bytes:
+            raise urllib.error.HTTPError(url, 404, "Not Found", Message(), None)
+
+    assert manager.latest_release("openfpgaloader", NotFound({})) is None
 
 
 def test_latest_release_network_error() -> None:

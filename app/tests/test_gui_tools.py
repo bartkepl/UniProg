@@ -30,6 +30,21 @@ def test_tools_dialog_check_and_install(
     assert "menedżer" in dialog.table.item(0, 3).text()
 
 
+def test_tools_dialog_one_source_failing(
+    qtbot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr(locate, "probe_version", lambda spec, command: (0, 12, 0))
+    monkeypatch.setenv("PATH", str(tmp_path))
+    http = openocd_http()
+    http.routes = {u: d for u, d in http.routes.items() if "UniProg" not in u}
+    dialog = ToolsDialog(Settings(), http=http)
+    qtbot.addWidget(dialog)
+    dialog.check_latest()
+    qtbot.waitUntil(lambda: dialog.check_button.isEnabled(), timeout=5000)
+    assert dialog.table.item(0, 2).text() == "0.12.0-7"
+    assert "openFPGALoader" in dialog.status.text()
+
+
 def test_tools_dialog_user_path(qtbot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     monkeypatch.setattr(locate, "probe_version", lambda spec, command: (0, 12, 0))
     monkeypatch.setenv("PATH", str(tmp_path))

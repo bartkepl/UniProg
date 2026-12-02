@@ -126,20 +126,33 @@ class ToolsDialog(QDialog):
         self.check_button.setEnabled(False)
         self.status.setText(texts.TOOLS_CHECKING)
 
-        def work(_progress: object) -> dict[str, manager.Release | None]:
-            return {name: manager.latest_release(name, self.http) for name in locate.TOOLS}
+        def work(_progress: object) -> tuple[dict[str, manager.Release | None], list[str]]:
+            # one tool failing (network, rate limit) must not hide the other's result
+            latest: dict[str, manager.Release | None] = {}
+            errors: list[str] = []
+            for name in locate.TOOLS:
+                try:
+                    latest[name] = manager.latest_release(name, self.http)
+                except UniprogError as exc:
+                    latest[name] = None
+                    errors.append(f"{locate.TOOLS[name].title}: {exc.message}")
+            return latest, errors
 
         self._start(work, self._latest_done, self._failed)
 
-    def _latest_done(self, latest: dict[str, manager.Release | None]) -> None:
+    def _latest_done(self, result: tuple[dict[str, manager.Release | None], list[str]]) -> None:
+        latest, errors = result
         self.latest = latest
         self.check_button.setEnabled(True)
-        missing = [locate.TOOLS[n].title for n, r in latest.items() if r is None]
-        self.status.setText(
-            texts.TOOLS_NO_RELEASE.format(tools=", ".join(missing))
-            if missing
-            else texts.TOOLS_CHECKED
-        )
+        failed = {e.split(":", 1)[0] for e in errors}
+        missing = [
+            locate.TOOLS[n].title
+            for n, r in latest.items()
+            if r is None and locate.TOOLS[n].title not in failed
+        ]
+        parts = [texts.TOOLS_NO_RELEASE.format(tools=", ".join(missing))] if missing else []
+        parts += [texts.TOOLS_FAILED.format(message=e) for e in errors]
+        self.status.setText(" ".join(parts) or texts.TOOLS_CHECKED)
         self.refresh()
 
     def install(self, tool: str) -> None:
