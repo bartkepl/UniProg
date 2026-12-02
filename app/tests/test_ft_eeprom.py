@@ -37,6 +37,23 @@ def test_template_image_matches_the_specification() -> None:
     assert ft_eeprom.all_ok(checks)
 
 
+def test_template_equals_the_ft_prog_image() -> None:
+    # EEPROM written by FT_PROG on board UP000001 (rev. A bring-up, U2), only non-zero bytes
+    image = ft_eeprom.build_image("UP000001")
+    expected_head = bytes.fromhex("0000091201000009 80FA080000 00A010 B010C012".replace(" ", ""))
+    assert image[:0x14] == expected_head
+    assert image[0x1E] == 0x56
+    assert (image[0x5C], image[0x5D], image[0x8A]) == (0x02, 0x03, 0x48)
+    assert image[0xFE:] == bytes.fromhex("BC45")
+
+
+def test_missing_ft_prog_bytes_are_critical() -> None:
+    image = patched(ft_eeprom.build_image("UP000001"), 0x8A, 0x00)
+    checks = ft_eeprom.compare(ft_eeprom.decode(image))
+    assert not by_field(checks)["Bajty nieopisane (0x5C, 0x5D, 0x8A)"].ok
+    assert not ft_eeprom.all_ok(checks)
+
+
 def test_checksum_agrees_with_pyftdi() -> None:
     body = ft_eeprom.build_image("UP000042")[: ft_eeprom.SIZE - 2]
     stub = SimpleNamespace(device_version=0x0900)

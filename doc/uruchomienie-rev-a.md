@@ -45,12 +45,14 @@ Pomiary multimetrem względem `GND`: pin 5 J1, pin 4 J4 lub pole masy kondensato
 
 4. *Program* (ikona błyskawicy), następnie odłączenie i ponowne podłączenie płytki.
 
-   Zamiennie, bez FT_PROG: zapis obrazu wzorcowego (`ft_eeprom.build_image`) słowami przez bibliotekę D2XX sterownika FTDI (`FT_WriteEE`), weryfikacja odczytem (`FT_ReadEE`) i ponowna enumeracja (`FT_CyclePort`). Wymaga urządzenia 0403:6014 ze sterownikiem FTDI.
+   Zamiennie, bez FT_PROG: zapis obrazu wzorcowego (`ft_eeprom.build_image`, identyczny z obrazem FT_PROG, specyfikacja rozdz. 6) słowami przez bibliotekę D2XX sterownika FTDI (`FT_WriteEE`), weryfikacja odczytem (`FT_ReadEE`) i ponowna enumeracja (`FT_CyclePort`). Wymaga urządzenia 0403:6014 ze sterownikiem FTDI.
 5. Oczekiwane: Menedżer urządzeń pokazuje „Uniprog” bez sterownika (Inne urządzenia), port COM znika; FT_PROG nie widzi już urządzenia (ADR 0014).
+6. Po ponownym podłączeniu: pomiar `3V3_FT` i VCORE jak w U1 (wartości zależą od zawartości EEPROM, specyfikacja rozdz. 6).
 
 | Sprawdzenie | Oczekiwane | Wynik |
 |---|---|---|
 | Identyfikator sprzętu (Menedżer urządzeń → Właściwości → Szczegóły) | `USB\VID_1209&PID_0001` | `USB\VID_1209&PID_0001\UP000001` |
+| `3V3_FT` po zapisie i ponownym podłączeniu | 3,20–3,40 V | 3,24 V (zapis FT_PROG) |
 | Opis urządzenia | `Uniprog` | `Uniprog` (bez sterownika) |
 
 ## U3. Sterownik WinUSB (Zadig)
@@ -78,6 +80,7 @@ Pomoc → *Zapisz raport diagnostyczny*: wersje programu i narzędzi, lista urz�
 
 | Objaw | Możliwa przyczyna | Działanie |
 |---|---|---|
+| `3V3_FT` ≈ 3,6 V i VCORE ≈ 2,0 V po zapisie EEPROM, przy pustej pamięci poprawne | obraz EEPROM bez bajtów 0x5C, 0x5D, 0x8A zapisywanych przez FT_PROG (specyfikacja rozdz. 6) | odłączyć płytkę; zapis obrazu wzorcowego lub FT_PROG, ponowne podłączenie i pomiar |
 | brak enumeracji, `3V3_FT` ≈ 0 V | VREGIN / VCCD, zwarcie na `3V3_FT` | pomiar rezystancji `3V3_FT`–GND bez zasilania |
 | brak enumeracji, napięcia poprawne | kwarc Y1 / C20, C21, para USB, RESET# (R14) | oscyloskop na XCSO (12 MHz) |
 | enumeracja „Unknown device” (błąd deskryptora) | niestabilny zegar, przerwy na D+/D− | kontrola lutowania U1, U3, J3 |

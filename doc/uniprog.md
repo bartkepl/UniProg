@@ -321,6 +321,8 @@ Ustawienia EEPROM:
 | Power | bus powered, max 500 mA | budżet z rozdz. 4.4 |
 | Driver | D2XX (VCP wyłączony) | Windows nie tworzy portu COM, gdyby urządzenie zgłosiło się z PID obsługiwanym przez sterownik FTDI; dla pary Uniprog obowiązuje WinUSB (ADR 0011) |
 
+Obraz zapisywany przez program (`ft_eeprom.build_image`) jest identyczny bajt w bajt z obrazem FT_PROG dla powyższych ustawień. Poza polami z tabeli obejmuje on bajty niewidoczne w FT_PROG i nieopisane w dokumentacji producenta: 0x1E = 0x56 (typ pamięci 93C56), 0x5C–0x5D = 0x02 0x03 i 0x8A = 0x48. Bajty 0x5C, 0x5D i 0x8A są obowiązkowe: obraz z wartościami 0x00 w tych miejscach (przy poprawnej sumie kontrolnej i pozostałych polach) podnosi napięcia wewnętrznych regulatorów FT232H do ok. 3.64 V na VCCD i 2.01 V na VCORE — powyżej zakresu pracy VCCIO (3.63 V) i VCORE (1.98 V), VCORE na granicy wartości maksymalnej 2.0 V (DS tab. 5.1, 5.2). Pomiar: płytka rev. A UP000001, [uruchomienie-rev-a.md](uruchomienie-rev-a.md), krok U2. Porównanie odczytu ze wzorcem obejmuje te bajty jako pole krytyczne.
+
 ---
 
 ## 7. Mux trybu (SN74CBTLV3257, U5)

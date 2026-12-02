@@ -7,6 +7,10 @@ Layout of the FT232H image (93LC56B, 256 bytes, little-endian words):
   0x09 max power / 2 mA; 0x0A bit 2 pull-down in suspend, bit 3 serial number enabled,
 - 0x0E / 0x10 / 0x12 string pointers (offset, length) of manufacturer, product, serial,
 - 0x18-0x1C ACBUS0-9 functions, one nibble each (0 = TRISTATE, FT_PROG "Tristate-PU"),
+- 0x1E EEPROM chip type (0x56 = 93C56),
+- 0x5C-0x5D and 0x8A: undocumented bytes written by FT_PROG (``FTPROG_FIXED``); with
+  0x00 there, the internal regulators of FT232H rev. A board UP000001 gave VCCD 3.64 V
+  and VCORE 2.01 V instead of 3.3 / 1.8 V (doc/uruchomienie-rev-a.md, U2),
 - 0xFE-0xFF checksum over 0x00-0xFD (FTDI algorithm, ``Ftdi.calc_eeprom_checksum``).
 
 The module is pure: it works on bytes and is tested without hardware.
@@ -24,6 +28,9 @@ CBUS_TRISTATE = 0
 CBUS_CHECKED = (0, 1, 2, 3, 4, 5, 6, 8, 9)
 """ACBUS pins configured as TRISTATE (doc/uniprog.md, chapter 6); ACBUS7 is GPIOH7."""
 MAX_POWER_MA = 500
+CHIP_TYPE_93C56 = 0x56
+FTPROG_FIXED = {0x5C: 0x02, 0x5D: 0x03, 0x8A: 0x48}
+"""Undocumented bytes as written by FT_PROG for FT232H; required (see module docstring)."""
 
 CBUS_NAMES = {
     0: "Tristate-PU",
@@ -71,6 +78,7 @@ class EepromConfig:
     serial: str
     cbus: tuple[int, ...]
     checksum_ok: bool
+    ftprog_fixed_ok: bool = True
 
 
 def _string(data: bytes, pointer: int) -> str:
@@ -106,6 +114,7 @@ def decode(data: bytes) -> EepromConfig:
         serial="" if blank else _string(data, 0x12),
         cbus=cbus,
         checksum_ok=not blank and checksum(data[: SIZE - 2]) == stored,
+        ftprog_fixed_ok=all(data[o] == v for o, v in FTPROG_FIXED.items()),
     )
 
 
@@ -206,6 +215,16 @@ def compare(config: EepromConfig) -> list[Check]:
             not config.self_powered and config.max_power_ma == MAX_POWER_MA,
         ),
     ]
+    checks.append(
+        # Not shown by FT_PROG; wrong values raise the FT232H supply rails above spec.
+        Check(
+            "Bajty nieopisane (0x5C, 0x5D, 0x8A)",
+            "- (zapisuje FT_PROG)",
+            " ".join(f"{v:02X}" for v in FTPROG_FIXED.values()),
+            "zgodne" if config.ftprog_fixed_ok else "niezgodne",
+            config.ftprog_fixed_ok,
+        )
+    )
     for pin in CBUS_CHECKED:
         value = config.cbus[pin]
         checks.append(
@@ -248,7 +267,9 @@ def build_image(serial: str, manufacturer: str = pins.PRODUCT_DESCRIPTION) -> by
     data[0x08] = 0x80  # bus powered, no remote wakeup
     data[0x09] = MAX_POWER_MA // 2
     data[0x0A] = 0x08  # serial number enabled
-    data[0x1E] = 0x56  # EEPROM chip type 93C56 (as written by FT_PROG; pyftdi chipoff)
+    data[0x1E] = CHIP_TYPE_93C56
+    for offset_fixed, value_fixed in FTPROG_FIXED.items():
+        data[offset_fixed] = value_fixed
     offset = STRINGS_START
     for pointer, text in ((0x0E, manufacturer), (0x10, pins.PRODUCT_DESCRIPTION), (0x12, serial)):
         body = text.encode("utf-16-le")
