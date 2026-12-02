@@ -8,20 +8,20 @@ Stan wyjściowy: płytka zmontowana, kable Tag-Connect i kabel I2C odłączone, 
 
 ## U1. Zasilanie
 
-Pomiary multimetrem względem GND (np. obudowa J3, pin 5 J1). Bez kabli do targetu.
+Pomiary multimetrem względem `GND`: pin 5 J1, pin 4 J4 lub pole masy kondensatora przy punkcie pomiaru. Obudowa J3 nie jest punktem odniesienia — ekran USB łączy się z `GND` przez R6 1 MΩ ‖ C3 4.7 nF (rozdz. 4.2), co z rezystancją wejściową multimetru (10 MΩ) zaniża odczyt o ok. 9 %. Bez kabli do targetu.
 
 | Punkt | Miejsce pomiaru | Oczekiwane | Wynik |
 |---|---|---|---|
-| `5V_USB` | C1 / C2 (przy U2) | 4,75–5,25 V | |
-| `3V3` | C4 / C5 (wyjście U2) | 3,20–3,40 V | |
-| `3V3_FT` | C8 / C9 (FT232H VCCD, pin 39) | 3,20–3,40 V | |
-| VCCA FT232H | pin 37 (kondensator przy pinie) | ok. 1,8 V | |
-| VCORE FT232H | pin 38 (kondensator przy pinie) | ok. 1,8 V | |
-| `VREF` | C27 | 0 V (bez targetu) | |
-| `I2C_VCC` | J4.8 | 0 V (`I2C_PWR_EN` = 0 przez R25) | |
-| Pobór z USB | miernik USB lub zasilacz z ograniczeniem | ok. 50–100 mA (FT232H w trybie High-Speed); > 150 mA — przerwać i sprawdzić zwarcia | |
-| LED | – | PWR (D6) świeci; TARGET (D7) i I2C PWR (D5) zgaszone; ACT (D1) przy pustym EEPROM nieokreślona | |
-| Temperatura | dotyk / termometr | żaden układ nie nagrzewa się wyczuwalnie po 1 min | |
+| `5V_USB` | C1 / C2 (przy U2) | 4,75–5,25 V | 4,962 V |
+| `3V3` | C4 / C5 (wyjście U2) | 3,20–3,40 V | 3,304 V |
+| `3V3_FT` | C8 / C9 (FT232H VCCD, pin 39) | 3,20–3,40 V | 3,302 V |
+| VCCA FT232H | pin 37 (kondensator przy pinie) | ok. 1,8 V | w normie |
+| VCORE FT232H | pin 38 (kondensator przy pinie) | ok. 1,8 V | 1,807 V |
+| `VREF` | C27 | 0 V (bez targetu) | w normie |
+| `I2C_VCC` | J4.8 | 0 V (`I2C_PWR_EN` = 0 przez R25) | w normie |
+| Pobór z USB | miernik USB lub zasilacz z ograniczeniem | ok. 50–100 mA (FT232H w trybie High-Speed); > 150 mA — przerwać i sprawdzić zwarcia | pominięty (brak miernika); rezystancje bez zasilania: `3V3`–GND 80 kΩ, `3V3_FT`–GND 53 kΩ, `3V3`–`3V3_FT` 92 kΩ |
+| LED | – | PWR (D6) świeci; TARGET (D7) i I2C PWR (D5) zgaszone; ACT (D1) przy pustym EEPROM nieokreślona | w normie |
+| Temperatura | dotyk / termometr | żaden układ nie nagrzewa się wyczuwalnie po 1 min | w normie |
 
 ## U2. EEPROM FT232H (FT_PROG)
 
@@ -44,12 +44,14 @@ Pomiary multimetrem względem GND (np. obudowa J3, pin 5 J1). Bez kabli do targe
 | Hardware Specific → IO Controls | C0–C6, C8, C9 | Tristate-PU | |
 
 4. *Program* (ikona błyskawicy), następnie odłączenie i ponowne podłączenie płytki.
+
+   Zamiennie, bez FT_PROG: zapis obrazu wzorcowego (`ft_eeprom.build_image`) słowami przez bibliotekę D2XX sterownika FTDI (`FT_WriteEE`), weryfikacja odczytem (`FT_ReadEE`) i ponowna enumeracja (`FT_CyclePort`). Wymaga urządzenia 0403:6014 ze sterownikiem FTDI.
 5. Oczekiwane: Menedżer urządzeń pokazuje „Uniprog” bez sterownika (Inne urządzenia), port COM znika; FT_PROG nie widzi już urządzenia (ADR 0014).
 
 | Sprawdzenie | Oczekiwane | Wynik |
 |---|---|---|
-| Identyfikator sprzętu (Menedżer urządzeń → Właściwości → Szczegóły) | `USB\VID_1209&PID_0001` | |
-| Opis urządzenia | `Uniprog` | |
+| Identyfikator sprzętu (Menedżer urządzeń → Właściwości → Szczegóły) | `USB\VID_1209&PID_0001` | `USB\VID_1209&PID_0001\UP000001` |
+| Opis urządzenia | `Uniprog` | `Uniprog` (bez sterownika) |
 
 ## U3. Sterownik WinUSB (Zadig)
 

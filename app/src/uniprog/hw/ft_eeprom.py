@@ -248,6 +248,7 @@ def build_image(serial: str, manufacturer: str = pins.PRODUCT_DESCRIPTION) -> by
     data[0x08] = 0x80  # bus powered, no remote wakeup
     data[0x09] = MAX_POWER_MA // 2
     data[0x0A] = 0x08  # serial number enabled
+    data[0x1E] = 0x56  # EEPROM chip type 93C56 (as written by FT_PROG; pyftdi chipoff)
     offset = STRINGS_START
     for pointer, text in ((0x0E, manufacturer), (0x10, pins.PRODUCT_DESCRIPTION), (0x12, serial)):
         body = text.encode("utf-16-le")
