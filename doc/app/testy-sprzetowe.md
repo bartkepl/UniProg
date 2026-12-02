@@ -32,4 +32,27 @@ Odchylenia i działania:
 
 ## Wpisy
 
-Brak wpisów.
+## 2026-12-02 — płytka rev. A, SN UP000001, program 0.0.1
+
+| Id | Wynik | Uwagi |
+|---|---|---|
+| U1 zasilanie | OK | [uruchomienie-rev-a.md](../uruchomienie-rev-a.md), U1 |
+| U2 EEPROM (FT_PROG) | ODCH | obraz bez bajtów 0x5C, 0x5D, 0x8A podnosił VCCD do 3,64 V i VCORE do 2,01 V; po zapisie obrazu FT_PROG 3,24 V i 1,80 V; wzorzec programu poprawiony (specyfikacja rozdz. 6) |
+| U3 WinUSB | OK | |
+| TS-01 enumeracja, sterownik | OK | `Uniprog UP000001: gotowy`, sterownik WinUSB |
+| TS-02 EEPROM, ponowna enumeracja | OK | odczyt zgodny ze wzorcem, suma kontrolna poprawna |
+| TS-03 test płytki | OK | 24 kroki OK, C33Z pominięty (brak rezystora) |
+| TS-04 stan domyślny | – | |
+| TS-05 STM32 SWD | ODCH | zamiennie nRF52 (Cortex-M4), tylko odczyt: połączenie SWD przez TC2030 poprawne — `SWD DPIDR 0x2ba01477` przy 1 MHz w trzech kolejnych zadaniach; dostęp do rdzenia zablokowany (UICR APPROTECT), odczyt pamięci niemożliwy bez kasowania układu — przerwano; zapis, weryfikacja i option bytes STM32 niesprawdzone |
+| TS-06 FPGA | – | |
+| TS-07 SPI NOR | – | |
+| TS-08 I2C EEPROM | – | |
+| TS-09 blokady | – | B3 w teście płytki: odmowa stanu BL-3 |
+| TS-10 dwa programatory | – | |
+| TS-11 instalacja | – | |
+| TS-12 częstotliwości maksymalne | – | |
+
+Odchylenia i działania:
+
+- U2: przyczyna i zasada w specyfikacji rozdz. 6 (bajty nieopisane, zachowywane z obrazu FT_PROG).
+- TS-05: operacje *Identyfikuj* i *Reset* zgłosiły wynik OK mimo komunikatu OpenOCD `Examination failed` (blokada APPROTECT); *Odczyt* zakończony błędem z komunikatem OpenOCD bez wyjaśnienia przyczyny. Do poprawy w programie: rozpoznanie blokady dostępu i wynik identyfikacji z DPIDR.
