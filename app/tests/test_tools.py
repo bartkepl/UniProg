@@ -77,6 +77,30 @@ def test_openocd_parser() -> None:
     assert failed.verify_failed and failed.error.startswith("checksum")
 
 
+NRF52_LOCKED = (  # OpenOCD 0.12.0-7 (xPack), nRF52 with APPROTECT, board UP000001
+    "Info : SWD DPIDR 0x2ba01477",
+    "Error: [nrf52.cpu] Could not find MEM-AP to control the core",
+    "Error: [nrf52.cpu] Examination failed",
+    "nRF52 device has AP lock engaged (see UICR APPROTECT register).",
+    "Debug access is denied.",
+    "Warn : target nrf52.cpu examination failed",
+    "shutdown command invoked",
+)
+
+
+def test_openocd_parser_locked_target() -> None:
+    parser = openocd.OpenOcdParser()
+    for line in NRF52_LOCKED:
+        parser.feed(line)
+    assert parser.access_locked and parser.dpidr == "0x2BA01477"
+    assert "APPROTECT" in parser.failure() and "0x2BA01477" in parser.failure()
+    unreachable = openocd.OpenOcdParser()
+    for line in NRF52_LOCKED[:3]:
+        unreachable.feed(line)
+    assert unreachable.failure().startswith("Rdzeń niedostępny")
+    assert openocd.OpenOcdParser().failure() == ""
+
+
 def test_fpga_arguments_and_parser(tmp_path: Path) -> None:
     args = fpga.arguments("program-flash", "UP000001", tmp_path / "a.fs", 6_000_000)
     assert args[:6] == ["-c", "ft232", "--vid", "0x1209", "--pid", "0x0001"]

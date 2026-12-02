@@ -55,4 +55,4 @@ Odchylenia i działania:
 Odchylenia i działania:
 
 - U2: przyczyna i zasada w specyfikacji rozdz. 6 (bajty nieopisane, zachowywane z obrazu FT_PROG).
-- TS-05: operacje *Identyfikuj* i *Reset* zgłosiły wynik OK mimo komunikatu OpenOCD `Examination failed` (blokada APPROTECT); *Odczyt* zakończony błędem z komunikatem OpenOCD bez wyjaśnienia przyczyny. Do poprawy w programie: rozpoznanie blokady dostępu i wynik identyfikacji z DPIDR.
+- TS-05: operacje *Identyfikuj* i *Reset* zgłosiły wynik OK mimo komunikatu OpenOCD `Examination failed` (blokada APPROTECT); *Odczyt* zakończony błędem z komunikatem OpenOCD bez wyjaśnienia przyczyny. Poprawione: niezbadany rdzeń i blokada dostępu kończą operację błędem z podaniem DPIDR i przyczyny ([narzedzia.md](narzedzia.md), rozdz. 2.3).

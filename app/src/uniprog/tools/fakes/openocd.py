@@ -1,4 +1,5 @@
-"""Simulated OpenOCD 0.12.0 (output recorded from STM32 sessions)."""
+"""Simulated OpenOCD 0.12.0 (output recorded from STM32 sessions; ``locked``: nRF52 with
+APPROTECT, recorded on board UP000001)."""
 
 import re
 
@@ -19,6 +20,19 @@ CONNECT = [
     "Info : flash size = 512 KiB",
 ]
 
+LOCKED = [
+    "Info : clock speed 1000 kHz",
+    "Info : SWD DPIDR 0x2ba01477",
+    "Error: [nrf52.cpu] Could not find MEM-AP to control the core",
+    "Error: [nrf52.cpu] Examination failed",
+    "****** WARNING ******",
+    "nRF52 device has AP lock engaged (see UICR APPROTECT register).",
+    "Debug access is denied.",
+    "Use 'nrf52_recover' to erase and unlock the device.",
+    "Warn : target nrf52.cpu examination failed",
+    "shutdown command invoked",
+]
+
 
 def main(args: list[str]) -> int:
     if "--version" in args:
@@ -29,6 +43,9 @@ def main(args: list[str]) -> int:
     if scenario() == "error":
         emit(["Error: libusb_open() failed with LIBUSB_ERROR_NOT_FOUND", "Error: open failed"])
         return 1
+    if scenario() == "locked":
+        emit(LOCKED, 0.02)
+        return 0  # OpenOCD exits with 0 after init although the core is not examined
     emit(CONNECT, 0.02)
     if commands.startswith("program "):
         emit(["** Programming Started **", "Info : erasing sector 0", "Info : erasing sector 1"])

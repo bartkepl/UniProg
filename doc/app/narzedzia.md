@@ -74,8 +74,11 @@ Adres jest wymagany dla plików BIN (WF-21); dla ELF i HEX pomijany. Bez pliku k
 | `verified \d+ bytes` | weryfikacja OK (polecenie `verify_image`) |
 | `Error: ` | komunikat błędu (pierwszy zapamiętany) |
 | `checksum mismatch`, `Verify Failed` | `VerifyError` |
+| `DPIDR 0x…` | identyfikator portu debugowania, podawany w komunikacie o niedostępnym rdzeniu |
+| `Examination failed` | rdzeń niedostępny — błąd operacji |
+| `AP lock engaged`, `Debug access is denied` | układ zablokowany (nRF52: UICR APPROTECT) — błąd operacji z informacją, że zdjęcie blokady kasuje cały układ |
 
-Sukces = kod wyjścia 0 i brak błędu weryfikacji. Wersja minimalna: 0.12.0.
+Sukces = kod wyjścia 0, brak błędu weryfikacji i rdzeń zbadany. OpenOCD kończy `init` kodem 0 także wtedy, gdy rdzenia nie zbadał (pomiar: nRF52 z APPROTECT, [testy-sprzetowe.md](testy-sprzetowe.md), sesja 2026-12-02); bez tego warunku identyfikacja i reset zablokowanego układu kończyłyby się wynikiem pomyślnym. Wersja minimalna: 0.12.0.
 
 ### 2.4 Atrapy narzędzi (`tools/fakes/`)
 

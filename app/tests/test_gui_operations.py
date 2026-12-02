@@ -74,6 +74,16 @@ def test_failed_operation_switches_to_log(qtbot, window, monkeypatch, tmp_path: 
     assert win.tabs.currentWidget() is win.log_page
 
 
+def test_locked_target_is_not_ok(qtbot, window, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    win, _ = window
+    monkeypatch.setenv("UNIPROG_FAKE_SCENARIO", "locked")
+    win.target_panel.select("cortex-m-swd", family_id="nrf52", connector_id="tc2030")
+    set_vref(qtbot, win, True)
+    run(qtbot, win, "identify")
+    assert "błąd" in win.statusBar().currentMessage()
+    assert "APPROTECT" in win.log_page.visible_text()
+
+
 def test_cancel_running_operation(qtbot, window, monkeypatch, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     win, _ = window
     monkeypatch.setenv("UNIPROG_FAKE_SCENARIO", "slow")

@@ -161,6 +161,9 @@ class ToolStep:
         ctx.results["info"] = list(self.parser.info)
         if isinstance(self.parser, openocd.OpenOcdParser) and self.parser.verify_failed:
             raise VerifyError("Weryfikacja nie powiodła się: dane różnią się od pliku.", 0)
+        if isinstance(self.parser, openocd.OpenOcdParser) and self.parser.failure():
+            # OpenOCD exits with 0 after init even when the core could not be examined
+            raise ToolError(self.parser.failure())
         if result.returncode != 0:
             reason = self.parser.error or f"kod wyjścia {result.returncode}"
             raise ToolError(f"{info.spec.title}: {reason}")

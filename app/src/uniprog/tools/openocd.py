@@ -148,6 +148,10 @@ class OpenOcdParser:
     verify_failed: bool = False
     error: str = ""
     info: list[str] = field(default_factory=list)
+    dpidr: str = ""
+    examination_failed: bool = False
+    access_locked: bool = False
+    """Debug access denied by the target (nRF52 UICR APPROTECT)."""
 
     _STEPS = (
         ("** Programming Started **", 0.10),
@@ -171,9 +175,28 @@ class OpenOcdParser:
             return 1.0
         if "checksum mismatch" in line or "Verify Failed" in line:
             self.verify_failed = True
+        dpidr = re.search(r"DPIDR (0x[0-9a-fA-F]+)", line)
+        if dpidr:
+            self.dpidr = dpidr.group(1).upper().replace("0X", "0x")
+        if "Examination failed" in line or "examination failed" in line:
+            self.examination_failed = True
+        if "AP lock engaged" in line or "Debug access is denied" in line:
+            self.access_locked = True
         if line.startswith("Error: ") and not self.error:
             self.error = line.removeprefix("Error: ").strip()
         info = self._INFO.search(line)
         if info:
             self.info.append(info.group(1))
         return None
+
+    def failure(self) -> str:
+        """Reason the core was not reachable, also when OpenOCD exits with code 0."""
+        link = f"połączenie SWD/JTAG działa (DPIDR {self.dpidr}), " if self.dpidr else ""
+        if self.access_locked:
+            return (
+                f"Układ zablokowany: {link}dostęp debugera do rdzenia i pamięci jest "
+                "wyłączony (nRF52: UICR APPROTECT). Zdjęcie blokady kasuje cały układ."
+            )
+        if self.examination_failed:
+            return f"Rdzeń niedostępny: {link}OpenOCD nie zbadał rdzenia ({self.error})."
+        return ""
