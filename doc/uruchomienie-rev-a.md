@@ -73,14 +73,36 @@ Instalacja dotyczy wyłącznie pary 1209:0001; inne urządzenia FTDI zachowują 
 
 Programator → *Test płytki*: kroki z rozdziału 18 pkt 3–6 specyfikacji z oczekiwanymi wartościami; program ustawia linie sterujące, odczytuje komparatory i zapisuje wyniki pomiarów do logu i pliku raportu. Potrzebne: multimetr, zasilacz laboratoryjny z ograniczeniem prądu (0–5,5 V, ≤ 20 mA) do VREF (J1.1 / J2.1) i J4.8; do kroku C33Z (Hi-Z przy DIR = L) rezystor 10 kΩ.
 
-| Sprawdzenie | Oczekiwane | Wynik |
-|---|---|---|
-| Kroki A1–D0 | wszystkie w zakresie | zgodne (UP000001) |
-| Krok C33Z (Hi-Z przy DIR = L, 10 kΩ do GND) | J1.2, J1.3 ≤ 0,1 V | pominięty — do wykonania |
+Wyniki płytki UP000001 (2026-12-02, zapis programu `board-test-UP000001-20261202-220409.json`); wszystkie wykonane kroki OK.
+
+| Krok | Sprawdzenie | Oczekiwane | Wynik |
+|---|---|---|---|
+| A1 | stan domyślny: U7.5 / U12.5 (DIO_DIR, J1P3_DIR) | 3,00–3,45 V | 3,240 / 3,257 V |
+| A1 | U10.5, U5.1, IC1.5 | 0,00–0,30 V | 0,000 V |
+| A1 | `VREF_OK`, `I2C_VCC_OK` | 0, 0 | 0, 0 |
+| A2 | LED ACT | świeci | potwierdzone |
+| A3 | MODE_SWD = 1: U5.1 | 3,00–3,45 V | 3,221 V |
+| A4 | DIO_DIR = 0: U7.5 | 0,00–0,30 V | 0,020 V |
+| A5 | J1P3_DIR = 0: U12.5 | 0,00–0,30 V | 0,021 V |
+| A6 | RST10_DIR = 1: U10.5 | 3,00–3,45 V | 3,221 V |
+| A7 | AUX_DIR = 1: U11.5 | 3,00–3,45 V | 3,190 V |
+| A8 | I2C_EN = 1: IC1.5 | 3,00–3,45 V | 3,221 V |
+| A9 | I2C_WP_LO = 1: Q3.1 / J4.7 | 3,00–3,45 V / 0,00–0,10 V | 3,221 V / 0,020 V |
+| A10 | I2C_PWR_EN = 1: J4.8, `I2C_VCC_OK` | 2,80–3,25 V, 1 | 3,129 V, 1 |
+| B1 | próg `VREF_OK` | 0,75–1,00 V | 0,90 V |
+| B2 | próg `I2C_VCC_OK` | 0,45–0,70 V | 0,60 V |
+| B3 | blokada BL-3 | odmowa ustawienia stanu | odmowa |
+| C12H / C12L | VREF 1,2 V: J1.6, J1.2, J1.3, J2.8 | 1,08–1,27 V / ≤ 0,15 V | 1,188 V / 0,010 V |
+| C18H / C18L | VREF 1,8 V: jw. | 1,62–1,89 V / ≤ 0,15 V | 1,776 V / 0,000 V |
+| C33H / C33L | VREF 3,3 V: jw. | 2,97–3,42 V / ≤ 0,15 V | 3,284 V / 0,000 V |
+| C50H / C50L | VREF 5,0 V: jw. | 4,50–5,15 V / ≤ 0,15 V | 4,956 V / 0,020 V |
+| C33Z | Hi-Z przy DIR = L (rezystor 1–100 kΩ do GND): J1.2, J1.3 | ≤ 0,10 V | pominięty — do wykonania |
+| C33T1 / C33T0 | TDO: `MP_TDO` spoczynek / stan niski | 1 / 0 | 1 / 0 |
+| D0 | VREF = 0 V: J1.6, J1.2, J2.8 | ≤ 0,10 V | 0,000 V |
 
 ## U5. Raport
 
-Pomoc → *Zapisz raport diagnostyczny*: wersje programu i narzędzi, lista urządzeń i sterowników, odczyt EEPROM z porównaniem ze wzorcem, stan linii, wyniki testu płytki, końcówka logu — jeden plik tekstowy dołączany do zgłoszeń i protokołu.
+Pomoc → *Zapisz raport diagnostyczny* lub przycisk o tej nazwie w oknie testu płytki: wersje programu i narzędzi, lista urządzeń i sterowników, odczyt EEPROM z porównaniem ze wzorcem, stan linii, wyniki testu płytki, końcówka logu — jeden plik tekstowy dołączany do zgłoszeń i protokołu.
 
 ## Problemy
 

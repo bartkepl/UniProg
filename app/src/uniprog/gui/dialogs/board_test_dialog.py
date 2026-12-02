@@ -49,6 +49,7 @@ class BoardTestDialog(QDialog):
         serial: str,
         apply_state: Callable[[int, int], None],
         parent: QWidget | None = None,
+        save_report: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(f"{texts.TEST_TITLE} — {serial}")
@@ -89,6 +90,10 @@ class BoardTestDialog(QDialog):
         self.skip_button = QPushButton(texts.TEST_SKIP)
         self.next_button = QPushButton(texts.TEST_NEXT)
         self.finish_button = QPushButton(texts.TEST_FINISH)
+        self.report_button = QPushButton(texts.TEST_SAVE_REPORT)
+        self.report_button.setVisible(save_report is not None)
+        if save_report is not None:
+            self.report_button.clicked.connect(save_report)
         self.accept_button.clicked.connect(self.accept_step)
         self.skip_button.clicked.connect(self.skip_step)
         self.next_button.clicked.connect(self.next_step)
@@ -119,6 +124,7 @@ class BoardTestDialog(QDialog):
         for button in (self.accept_button, self.skip_button, self.next_button):
             buttons.addWidget(button)
         buttons.addStretch(1)
+        buttons.addWidget(self.report_button)
         buttons.addWidget(self.finish_button)
         right.addLayout(buttons)
 
@@ -212,6 +218,9 @@ class BoardTestDialog(QDialog):
         verdict = board_test.evaluate(self.step, result)
         self.status.setText(f"{self.step.id}: {verdict.value}")
         if verdict is not Verdict.PENDING:
+            if self.step_list.currentRow() + 1 == self.step_list.count():
+                self.status.setText(f"{self.step.id}: {verdict.value}. {texts.TEST_DONE}")
+                self.report_button.setDefault(True)
             self.next_step()
 
     def skip_step(self) -> None:
@@ -267,6 +276,12 @@ class BoardTestDialog(QDialog):
             self.status.setText(texts.TEST_APPLIED.format(value=value, outputs=outputs))
         else:
             self.status.setText(texts.TEST_REFUSED.format(message=message))
+
+    def has_results(self) -> bool:
+        return any(
+            board_test.evaluate(step, self.results[step.id]) is not Verdict.PENDING
+            for step in board_test.STEPS
+        )
 
     def report(self) -> str:
         return board_test.report_text(self.serial, self.results)

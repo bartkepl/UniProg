@@ -442,7 +442,12 @@ class MainWindow(QMainWindow):
         if device is None or self.device_state is not DeviceState.IDLE or self.busy:
             QMessageBox.information(self, texts.TEST_TITLE, texts.NO_DEVICE_FOR_ACTION)
             return None
-        dialog = BoardTestDialog(self.device_serial, device.apply_test_state, self)
+        dialog = BoardTestDialog(
+            self.device_serial,
+            device.apply_test_state,
+            self,
+            save_report=lambda: self._save_report_from_test(dialog),
+        )
         if self.lines is not None:
             dialog.set_lines(self.lines)
         self.test_dialog = dialog
@@ -454,6 +459,10 @@ class MainWindow(QMainWindow):
         if self.device is not None:
             self.device.end_test()
         self.test_dialog = None
+        if not dialog.has_results():
+            # reopened and closed without entering anything: keep the previous run
+            self.log_page.add("uniprog", texts.TEST_EMPTY_LOG.format(serial=dialog.serial))
+            return
         self.last_board_test = dialog.report()
         counts = board_test.summary(dialog.results)
         summary = ", ".join(f"{k}: {v}" for k, v in counts.items() if v)
@@ -466,6 +475,11 @@ class MainWindow(QMainWindow):
             log.warning("Board test results not saved: %s", exc)
             return
         self.log_page.add("uniprog", texts.TEST_SAVED.format(path=path))
+
+    def _save_report_from_test(self, dialog: BoardTestDialog) -> None:
+        if dialog.has_results():
+            self.last_board_test = dialog.report()
+        self._save_report_interactive()
 
     def diagnostic_report(self) -> str:
         serial = self.device_serial

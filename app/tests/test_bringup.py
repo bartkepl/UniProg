@@ -179,6 +179,13 @@ def test_board_test_dialog_flow(qtbot, isolated_home: Path) -> None:  # type: ig
     qtbot.waitUntil(lambda: provider.board.lines.value == pins.DEFAULT, timeout=5000)
     assert "A2" in win.last_board_test
     assert list((isolated_home / "logs").glob("board-test-*.json"))
+    # reopening and closing without results must not overwrite the previous run
+    again = win.open_board_test()
+    assert again is not None and again.report_button.isVisibleTo(again)
+    again.accept()
+    qtbot.waitUntil(lambda: win.test_dialog is None, timeout=5000)
+    assert "A2     OK" in win.last_board_test
+    assert len(list((isolated_home / "logs").glob("board-test-*.json"))) == 1
     win.shutdown()
 
 
