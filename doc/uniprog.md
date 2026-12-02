@@ -323,6 +323,9 @@ Ustawienia EEPROM:
 
 Obraz zapisywany przez program (`ft_eeprom.build_image`) jest identyczny bajt w bajt z obrazem FT_PROG dla powyższych ustawień. Poza polami z tabeli obejmuje on bajty niewidoczne w FT_PROG i nieopisane w dokumentacji producenta: 0x1E = 0x56 (typ pamięci 93C56), 0x5C–0x5D = 0x02 0x03 i 0x8A = 0x48. Bajty 0x5C, 0x5D i 0x8A są obowiązkowe: obraz z wartościami 0x00 w tych miejscach (przy poprawnej sumie kontrolnej i pozostałych polach) podnosi napięcia wewnętrznych regulatorów FT232H do ok. 3.64 V na VCCD i 2.01 V na VCORE — powyżej zakresu pracy VCCIO (3.63 V) i VCORE (1.98 V), VCORE na granicy wartości maksymalnej 2.0 V (DS tab. 5.1, 5.2). Pomiar: płytka rev. A UP000001, [uruchomienie-rev-a.md](uruchomienie-rev-a.md), krok U2. Porównanie odczytu ze wzorcem obejmuje te bajty jako pole krytyczne.
 
+!!! warning "Bajty 0x5C, 0x5D, 0x8A — znaczenie nieopisane"
+    Producent nie opisuje tych bajtów (DS_FT232H, dokumentacja FT_PROG i D2XX), a FT_PROG nie pokazuje ich ani nie zapisuje w pliku XML. Zmiana napięć obu regulatorów o ten sam względny przyrost wskazuje na wspólne napięcie odniesienia, przypisanie wpływu do konkretnego bajtu nie jest jednak ustalone i nie jest badane doświadczalnie (ryzyko przekroczenia wartości maksymalnej VCORE). Obowiązuje zasada: wartości 0x5C–0x5D i 0x8A przepisywane bez zmian z obrazu FT_PROG; każde narzędzie zapisujące EEPROM (pyftdi, `ftdi_eeprom`, D2XX) wymaga sprawdzenia, czy zachowuje te bajty, a po każdym zapisie — pomiaru `3V3_FT` i VCORE po ponownym podłączeniu.
+
 ---
 
 ## 7. Mux trybu (SN74CBTLV3257, U5)

@@ -53,6 +53,7 @@ Pomiary multimetrem względem `GND`: pin 5 J1, pin 4 J4 lub pole masy kondensato
 |---|---|---|
 | Identyfikator sprzętu (Menedżer urządzeń → Właściwości → Szczegóły) | `USB\VID_1209&PID_0001` | `USB\VID_1209&PID_0001\UP000001` |
 | `3V3_FT` po zapisie i ponownym podłączeniu | 3,20–3,40 V | 3,24 V (zapis FT_PROG) |
+| VCORE po zapisie i ponownym podłączeniu | 1,62–1,98 V | 1,799 V / 1,800 V (zapis FT_PROG) |
 | Opis urządzenia | `Uniprog` | `Uniprog` (bez sterownika) |
 
 ## U3. Sterownik WinUSB (Zadig)
