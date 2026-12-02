@@ -71,7 +71,12 @@ Instalacja dotyczy wyłącznie pary 1209:0001; inne urządzenia FTDI zachowują 
 
 ## U4. Test płytki w programie
 
-Programator → *Test płytki*: kroki z rozdziału 18 pkt 3–6 specyfikacji z oczekiwanymi wartościami; program ustawia linie sterujące, odczytuje komparatory i zapisuje wyniki pomiarów do logu i pliku raportu. Potrzebne: multimetr, zasilacz laboratoryjny z ograniczeniem prądu (0–5,5 V, ≤ 20 mA) do VREF (J1.1 / J2.1) i J4.8.
+Programator → *Test płytki*: kroki z rozdziału 18 pkt 3–6 specyfikacji z oczekiwanymi wartościami; program ustawia linie sterujące, odczytuje komparatory i zapisuje wyniki pomiarów do logu i pliku raportu. Potrzebne: multimetr, zasilacz laboratoryjny z ograniczeniem prądu (0–5,5 V, ≤ 20 mA) do VREF (J1.1 / J2.1) i J4.8; do kroku C33Z (Hi-Z przy DIR = L) rezystor 10 kΩ.
+
+| Sprawdzenie | Oczekiwane | Wynik |
+|---|---|---|
+| Kroki A1–D0 | wszystkie w zakresie | zgodne (UP000001) |
+| Krok C33Z (Hi-Z przy DIR = L, 10 kΩ do GND) | J1.2, J1.3 ≤ 0,1 V | pominięty — do wykonania |
 
 ## U5. Raport
 
