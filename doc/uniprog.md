@@ -55,7 +55,9 @@ Obsługa odbywa się przez program konfiguracyjny (rozdz. 17.7): użytkownik wyb
 | Obsługa | program konfiguracyjny: wybór celu, ustawienie trybu, instrukcja podłączenia, uruchomienie narzędzia |
 | Brak elementów konfigurowanych ręcznie | wszystkie ustawienia przez GPIO FT232H; brak przełączników i zworek |
 
-Poza zakresem: UART, SWO, zasilanie targetu przez Tag-Connect, I2C 5 V.
+UART (bootloadery ESP, STM32, AVR UPDI, MSP430 BSL, terminal): od v1.x, tor odbioru przez R59 i transport programowy na MPSSE (ADR 0015).
+
+Poza zakresem: SWO, zasilanie targetu przez Tag-Connect, I2C 5 V.
 
 ---
 
@@ -268,7 +270,7 @@ Tabela obejmuje wszystkie elementy dołączone do pinów ADBUS/ACBUS. Mapa bitó
 | Pin FT232H | Nr | Net | Kierunek | Element szeregowy / dokąd | Rezystor podciągający (stan domyślny, rozdz. 13) |
 |---|---|---|---|---|---|
 | ADBUS0 | 13 | `MP_TCK` | out | U6.A, IC1.SCLB | R16 10 kΩ do `3V3` (pull-up SCL strony B IC1, rozdz. 9) |
-| ADBUS1 | 14 | `MP_TDI` | out | U9.A, MUX ch3.B1; R10 330 Ω → `SWDIO_OUT` → MUX ch1.B2 | – |
+| ADBUS1 | 14 | `MP_TDI` | out | U9.A, MUX ch3.B1; R10 330 Ω → `SWDIO_OUT` → MUX ch1.B2; R59 4.7 kΩ ↔ `TDO_A` (RXD w trybie UART, ADR 0015) | – |
 | ADBUS2 | 15 | `MP_TDO` | in | R9 330 Ω → `TDO_MUX` → MUX ch2.A | – |
 | ADBUS3 | 16 | `MP_TMS` | out | MUX ch1.B1 | – |
 | ADBUS4 | 17 | `DIO_DIR` | out | U7.DIR | R18 10 kΩ do `3V3` |
@@ -340,6 +342,8 @@ Pinout TSSOP-16: 1 S, 2 1B1, 3 1B2, 4 1A, 5 2B1, 6 2B2, 7 2A, 8 GND, 9 3A, 10 3B
 | ch2 | `TDO_MUX` (ADBUS2 przez R9) | `TDO_A` (U8.A) | `DIO_A` (SWDIO in / SDA in) |
 | ch3 | `P3_A` (U12.A) | `MP_TDI` | `RST_A6` (10 kΩ do GND, R55) |
 | ch4 | R43 10 kΩ do GND | NC | NC |
+
+**R59 4.7 kΩ między `TDO_A` (pin 5, 2B1) a `MP_TDI` (pin 11, 3B1)** doprowadza sygnał od targetu (`TGT_TDO` → U8) do ADBUS1, czyli wejścia RXD FT232H w trybie UART. W trybach MPSSE ADBUS1 jest wyjściem, a `TDO_A` utrzymuje U8; obciążenie ≤ 0.7 mA nie zmienia odczytu TDO (ADR 0015). Rev. A: element dolutowany (płytka UP000001), poza schematem i PCB; kolejna rewizja: footprint 0603.
 
 Rezystor 330 Ω (R10) to klasyczne rozwiązanie SWD na FTDI: gdy U7 jest w kierunku B→A, translator wygrywa z ADBUS1. W trybie I2C ten sam rezystor łączy wyjście SDA (ADBUS1) z węzłem SDA (`DIO_A`).
 
@@ -474,6 +478,7 @@ Obudowy z kluczem wymuszają orientację wtyków IDC. Sitodruk: nazwa złącza, 
 | `DIO_DIR`, `J1P3_DIR`, `RST10_DIR`, `I2C_EN` | sterowanie (ADBUS4–7) |
 | `MODE_SWD`, `AUX_DATA`, `AUX_DIR`, `LED_ACT`, `VREF_OK`, `I2C_VCC_OK`, `I2C_PWR_EN`, `I2C_WP_LO` | ACBUS0–7 |
 | `SWDIO_OUT` | ADBUS1 za rezystorem 330 Ω |
+| `TDO_A` ↔ `MP_TDI` | połączone przez R59 4.7 kΩ (RXD w trybie UART, ADR 0015; rev. A dolutowany) |
 | `DIO_A`, `TDO_A`, `P3_A`, `AUX_A`, `RST_A6`, `RST_A10` | strona A translatorów (`DIO_A` = też SDA strony B bufora I2C) |
 | `TGT_CLK`, `TGT_DIO`, `TGT_TDO`, `TGT_TDI`, `TGT_RST`, `TGT_AUX`, `TGT_P3` | strona targetu Tag-Connect |
 | `VREF_IN`, `VREF` | VREF z targetu, przed i za 10 Ω |
@@ -573,6 +578,7 @@ Montaż ręczny. Numery LCSC mają charakter informacyjny (podane tam, gdzie spr
 | R1, R2, R3, R14, R16, R17, R18, R19, R34, R43, R55, R56, R57 | 13 | 10 kΩ | 0603 | – |
 | R20–R26, R28, R29 | 9 | 4.7 kΩ | 0603 | – |
 | R27, R30, R33, R36, R37, R38, R39, R58 | 8 | 100 kΩ | 0603 | – |
+| R59 | 1 | 4.7 kΩ (rev. A: dolutowany między U5.5 a U5.11, poza schematem; ADR 0015) | 0603 | – |
 | R11, R12, R15, R31, R32, R40, R45, R50 | 8 | 1 kΩ | 0603 | – |
 | R44, R46, R47, R48, R49, R51, R52, R53 | 8 | 33 Ω | 0603 | – |
 | R9, R10 | 2 | 330 Ω | 0603 | – |
@@ -757,6 +763,7 @@ Dokumentacja programu (wymagania, architektura, obsługa programatora, plan): [`
 11. **I2C, zasilanie z programatora:** 24C02 w klipsie, `I2C_PWR_EN = 1`, napięcie na J4.8 ok. 3.0 V, LED D5, skan adresów, odczyt i zapis.
 12. **I2C, zasilanie z targetu:** płytka zasilana 1.8 V i 3.3 V, `I2C_VCC_OK = 1`, program nie włącza Q1; odczyt/zapis; WP podciągnięty na płytce i wymuszony przez Q3.
 13. **Prędkość:** maksymalny stabilny zegar na kablu Tag-Connect przy 1.8 V.
+14. **Po montażu R59 (ADR 0015):** powtórzenie pkt 3–12 (regresja), pętla zwrotna UART (zworka pin 6 ↔ pin 4 TC2030) przy VREF 1.8 / 3.3 / 5.0 V.
 
 ---
 

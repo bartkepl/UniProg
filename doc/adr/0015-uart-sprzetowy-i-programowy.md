@@ -1,6 +1,6 @@
 # 0015. UART: rezystor R59 na płytce i transport programowy na MPSSE
 
-**Stan:** proponowana · **Data:** 2026-12-02
+**Stan:** przyjęta · **Data:** 2026-12-02
 **Dotyczy:** pcb, app, doc
 
 ## Kontekst
@@ -110,4 +110,5 @@ narzędzie użytkownika ── COMn ══ [com0com: para portów, sterownik ją
 | brak przekazywania prędkości przez com0com do programu | prędkość z profilu lub presetu; narzędzia z RFC 2217 bez com0com |
 | podpis sterownika com0com na Windows 11 z Secure Boot | wydanie podpisane; w przeciwnym razie tryb testowy (opisany w dokumentacji użytkownika) |
 
+- Wykonanie na rev. A: płytka UP000001 — R59 4,7 kΩ dolutowany 2026-12-02 nad U5, między pinem 5 (2B1, `TDO_A`) a pinem 11 (3B1, `MP_TDI`). Przed modyfikacją wykonano U1–U4, TS-01…TS-03 i TS-05 w zakresie połączenia SWD ([testy-sprzetowe.md](../app/testy-sprzetowe.md)); pozostałe testy etapu 1 przechodzą do regresji po R59 (etap 2), której wyniki dotyczą konfiguracji z R59.
 - Etapy (v1.x, po wydaniu v1): 1) testy rev A bez zmian, 2) R59 i regresja, 3) moduł UART — transport sprzętowy, pętla zwrotna, terminal, 4) most RFC 2217 i ESP, 5) UPDI, MSP430 BSL, bootloader STM32, 6) transport programowy jako ścieżka bez R59, 7) opcjonalnie wirtualny port COM przez com0com — po teście instalacji sterownika na Windows 11 i sprawdzeniu przekazywania prędkości.

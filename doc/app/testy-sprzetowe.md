@@ -54,5 +54,6 @@ Odchylenia i działania:
 
 Odchylenia i działania:
 
+- Po sesji: R59 4,7 kΩ dolutowany (U5 pin 5 `TDO_A` ↔ pin 11 `MP_TDI`, ADR 0015). Kolejne sesje dotyczą konfiguracji z R59; regresja: specyfikacja rozdz. 18 pkt 14.
 - U2: przyczyna i zasada w specyfikacji rozdz. 6 (bajty nieopisane, zachowywane z obrazu FT_PROG).
 - TS-05: operacje *Identyfikuj* i *Reset* zgłosiły wynik OK mimo komunikatu OpenOCD `Examination failed` (blokada APPROTECT); *Odczyt* zakończony błędem z komunikatem OpenOCD bez wyjaśnienia przyczyny. Poprawione: niezbadany rdzeń i blokada dostępu kończą operację błędem z podaniem DPIDR i przyczyny ([narzedzia.md](narzedzia.md), rozdz. 2.3).

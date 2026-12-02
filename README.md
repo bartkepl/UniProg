@@ -68,7 +68,8 @@ Wygenerowane pliki: [schemat (PDF)](prod/sch/UniProg.pdf) · [PCB (PDF)](prod/pc
 | Identyfikacja USB | VID/PID 0x1209:0x0001, opis `Uniprog`, numer seryjny |
 | Narzędzia | OpenOCD (sterownik `ftdi`), openFPGALoader (kabel `ft232`), wbudowane SPI NOR i I2C EEPROM (pyftdi); flashrom od v1.x |
 | PCB | 4 warstwy, 88 × 32 mm, 1,6 mm, 3 otwory M2,5 |
-| Poza zakresem | UART, SWO, zasilanie targetu przez Tag-Connect, I2C 5 V |
+| UART | od v1.x: bootloadery (ESP, STM32, AVR UPDI, MSP430 BSL) i terminal; odbiór przez R59, most RFC 2217 (ADR 0015) |
+| Poza zakresem | SWO, zasilanie targetu przez Tag-Connect, I2C 5 V |
 
 ---
 

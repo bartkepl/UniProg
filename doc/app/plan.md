@@ -40,6 +40,7 @@ Etapy, zakres, kryteria ukończenia i ustalenia obowiązujące przy realizacji. 
 | aktualizacje | wyłącznie z publicznych GitHub Releases, bez tokenów dostępu | ADR 0008 |
 | STM32 | zdjęcie RDP (1 → 0) i option bytes w v1; zapis option bytes po weryfikacji map pól na sprzęcie (M5) | WF-23 |
 | interfejs | wyłącznie interfejs graficzny (operacje bez trybu wiersza poleceń), język polski, podgląd hex bez edycji (edycja: „później”) | WF-55, WF-56 |
+| UART | v1.x: transport sprzętowy (R59) i programowy (MPSSE), most RFC 2217, opcjonalnie wirtualny COM przez com0com; etapy w ADR 0015 | ADR 0015 |
 | tryb seryjny | v1.x; architektura v1 go umożliwia (zadania wywoływalne bez GUI) | WF-80, WF-81 |
 
 ## 4. Zasady realizacji
