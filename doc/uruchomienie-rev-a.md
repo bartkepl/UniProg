@@ -63,8 +63,8 @@ Instalacja dotyczy wyłącznie pary 1209:0001; inne urządzenia FTDI zachowują 
 
 | Sprawdzenie | Oczekiwane | Wynik |
 |---|---|---|
-| Program konfiguracyjny, pasek urządzenia | `Uniprog UP000001: gotowy`, `VREF ○ brak`, `I2C VCC ○ brak` | |
-| Programator → EEPROM programatora | wszystkie pola zgodne ze wzorcem | |
+| Program konfiguracyjny, pasek urządzenia | `Uniprog UP000001: gotowy`, `VREF ○ brak`, `I2C VCC ○ brak` | zgodne |
+| Programator → EEPROM programatora | wszystkie pola zgodne ze wzorcem | zgodne, suma kontrolna poprawna |
 
 ## U4. Test płytki w programie
 

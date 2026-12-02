@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMessageBox
 
 from uniprog.core import board_test
@@ -167,6 +168,8 @@ def test_board_test_dialog_flow(qtbot, isolated_home: Path) -> None:  # type: ig
     step = board_test.STEPS[1]  # A2: LED ACT
     dialog.step_list.setCurrentRow(1)
     qtbot.waitUntil(lambda: bool(provider.board.lines.value & pins.LED_ACT), timeout=5000)
+    # all inputs as expected -> no tags in the text; separators must still render as spaces
+    assert dialog.inputs_label.textFormat() is Qt.TextFormat.RichText
     dialog.confirm.setCurrentIndex(1)
     dialog.accept_step()
     assert board_test.evaluate(step, dialog.results[step.id]) is Verdict.OK

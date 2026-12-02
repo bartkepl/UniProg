@@ -72,6 +72,9 @@ class BoardTestDialog(QDialog):
         self.instruction = QLabel()
         self.instruction.setWordWrap(True)
         self.inputs_label = QLabel()
+        # Rich text always: Qt's auto-detection treats a line without tags as plain text
+        # and would show the &nbsp; separators literally when all inputs match.
+        self.inputs_label.setTextFormat(Qt.TextFormat.RichText)
         self.inputs_label.setWordWrap(True)
         self.form_host = QWidget()
         self.form = QFormLayout(self.form_host)
