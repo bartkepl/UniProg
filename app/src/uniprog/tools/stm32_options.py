@@ -59,6 +59,8 @@ F2_FIELDS = (
     OptionField("nRST_STOP", 1 << 6, "1 — bez resetu przy wejściu w STOP"),
     OptionField("nRST_STDBY", 1 << 7, "1 — bez resetu przy wejściu w STANDBY"),
 )
+# FLASH_OPTR bit positions: ST CMSIS device headers (stm32l476xx.h, stm32g474xx.h,
+# FLASH_OPTR_*_Pos); meanings: RM0351, RM0440.
 L4_FIELDS = (
     OptionField("BOR_LEV", 0b111 << 8, "próg BOR 0…4 (RM0351)"),
     OptionField("nRST_STOP", 1 << 12, "1 — bez resetu przy wejściu w STOP"),
@@ -73,12 +75,33 @@ L4_FIELDS = (
     OptionField("nBOOT1", 1 << 23, "wybór startu razem z BOOT0"),
     OptionField("SRAM2_PE", 1 << 24, "0 — kontrola parzystości SRAM2 włączona"),
     OptionField("SRAM2_RST", 1 << 25, "0 — SRAM2 kasowana przy resecie systemu"),
+)
+G4_FIELDS = (
+    OptionField("BOR_LEV", 0b111 << 8, "próg BOR 0…4"),
+    OptionField("nRST_STOP", 1 << 12, "1 — bez resetu przy wejściu w STOP"),
+    OptionField("nRST_STDBY", 1 << 13, "1 — bez resetu przy wejściu w STANDBY"),
+    OptionField("nRST_SHDW", 1 << 14, "1 — bez resetu przy wejściu w SHUTDOWN"),
+    OptionField("IWDG_SW", 1 << 16, "1 — IWDG programowy"),
+    OptionField("IWDG_STOP", 1 << 17, "1 — IWDG pracuje w STOP"),
+    OptionField("IWDG_STDBY", 1 << 18, "1 — IWDG pracuje w STANDBY"),
+    OptionField("WWDG_SW", 1 << 19, "1 — WWDG programowy"),
+    OptionField("BFB2", 1 << 20, "1 — start z banku 2"),
+    OptionField("DBANK", 1 << 22, "1 — tryb dwóch banków (układy kategorii 3)"),
+    OptionField("nBOOT1", 1 << 23, "wybór startu razem z BOOT0"),
+    OptionField("SRAM_PE", 1 << 24, "0 — kontrola parzystości SRAM włączona"),
+    OptionField("CCMSRAM_RST", 1 << 25, "0 — CCM SRAM kasowana przy resecie systemu"),
     OptionField("nSWBOOT0", 1 << 26, "0 — BOOT0 z bitu nBOOT0 zamiast z wyprowadzenia"),
     OptionField("nBOOT0", 1 << 27, "stan BOOT0 przy nSWBOOT0 = 0"),
+    OptionField(
+        "NRST_MODE",
+        0b11 << 28,
+        "tryb wyprowadzenia NRST (1 — wejście resetu, 2 — GPIO, 3 — wejście/wyjście)",
+    ),
+    OptionField("IRHEN", 1 << 30, "1 — wewnętrzny reset wyprowadzany na NRST"),
 )
 
 DRIVER_FIELDS: dict[str, tuple[OptionField, ...]] = {"stm32f1x": F1_FIELDS, "stm32f2x": F2_FIELDS}
-FAMILY_FIELDS: dict[str, tuple[OptionField, ...]] = {"l4": L4_FIELDS}
+FAMILY_FIELDS: dict[str, tuple[OptionField, ...]] = {"l4": L4_FIELDS, "g4": G4_FIELDS}
 """Field maps of single families; families without a map are edited as a register value."""
 
 RDP_MASK = {"stm32l4x": 0xFF, "stm32h7x": 0xFF << 8}

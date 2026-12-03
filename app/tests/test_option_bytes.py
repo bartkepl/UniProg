@@ -72,6 +72,9 @@ def test_parse_f2_f7_l4_h7() -> None:
 def test_field_maps() -> None:
     assert stm32_options.fields_for("stm32l4x", "l4") == stm32_options.L4_FIELDS
     assert stm32_options.fields_for("stm32l4x", "g0") == ()  # register value only
+    g4 = {f.name: f for f in stm32_options.fields_for("stm32l4x", "g4")}
+    assert g4["DBANK"].mask == 1 << 22 and g4["NRST_MODE"].mask == 0x30000000
+    assert "nBOOT0" not in {f.name for f in stm32_options.L4_FIELDS}
     bor = stm32_options.L4_FIELDS[0]
     assert (bor.shift, bor.width) == (8, 3)
     assert bor.put(0xFFEFF8AA, 4) == 0xFFEFFCAA

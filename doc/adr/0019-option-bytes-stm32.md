@@ -25,7 +25,7 @@
 Wariant 1 (`tools/stm32_options.py`, okno *Option bytes*).
 
 - Stan option bytes: jedna wartość na sterownik — `stm32f1x`: bit 0 WDG_SW, 1 nRST_STOP, 2 nRST_STDBY, bity 16–31 dane użytkownika; `stm32f2x`: `user_options` (adresy startu przepisywane bez zmian); `stm32l4x`, `stm32h7x`: wartość rejestru opcji.
-- Mapy pól: `stm32f1x` (WDG_SW, nRST_STOP, nRST_STDBY, DATA) i `stm32f2x` (BOR_LEV, WDG_SW, nRST_STOP, nRST_STDBY) — znaczenie ustalone przez polecenia OpenOCD; rodzina STM32L4 — FLASH_OPTR wg RM0351. Pozostałe rodziny (G0, G4, WB, U5, H7): edycja wartości rejestru z listą zmienionych bitów.
+- Mapy pól: `stm32f1x` (WDG_SW, nRST_STOP, nRST_STDBY, DATA) i `stm32f2x` (BOR_LEV, WDG_SW, nRST_STOP, nRST_STDBY) — znaczenie ustalone przez polecenia OpenOCD; rodziny STM32L4 i STM32G4 — FLASH_OPTR (pozycje bitów z nagłówków CMSIS ST `stm32l476xx.h`, `stm32g474xx.h`; znaczenie wg RM0351, RM0440). Pozostałe rodziny (G0, WB, U5, H7): edycja wartości rejestru z listą zmienionych bitów.
 - Zapis zablokowany, gdy zmienia bity spoza pól zapisywalnych: RDP (`stm32l4x` bity 7:0, `stm32h7x` bity 15:8) oraz bity, których polecenie `options_write` nie zmienia (`stm32f1x`, `stm32f2x`); RDP zmienia wyłącznie operacja „Zdejmij RDP”, poziom 2 nie jest osiągalny z programu.
 - Przebieg: operacja *Option bytes* (odczyt) → okno z polami → zapis z potwierdzeniem i listą zmian (pole: stara → nowa) → zadanie OpenOCD z zapisem i odczytem w jednej sesji (`stm32f1x`: odczyt po `reset halt`) → porównanie bitów zapisywalnych; niezgodność kończy operację błędem weryfikacji. Wpis w logu operacji z zapisaną wartością.
 - Zapis maskowany (`stm32l4x`, `stm32h7x`): maska obejmuje wyłącznie zmienione bity zapisywalne.

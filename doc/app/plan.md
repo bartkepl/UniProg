@@ -78,7 +78,7 @@ FPGA (TS-06), SPI NOR (TS-07), I2C EEPROM (TS-08) i praca dwóch programatorów 
 | narzędzia zewnętrzne | zmiany w narzędziach wyłącznie jako lokalne łatki we własnych buildach w CI tego repozytorium; projekt nie zgłasza zmian do innych projektów | ADR 0012, 0014 |
 | instalator | Velopack, bez podpisu (ostrzeżenie SmartScreen przy pierwszej instalacji) | ADR 0008 |
 | aktualizacje | wyłącznie z publicznych GitHub Releases, bez tokenów dostępu | ADR 0008 |
-| STM32 | zdjęcie RDP (1 → 0) i option bytes w v1; mapy pól `stm32f1x`, `stm32f2x`, STM32L4, pozostałe rodziny — wartość rejestru; RDP poza zapisem option bytes | WF-23, ADR 0019 |
+| STM32 | zdjęcie RDP (1 → 0) i option bytes w v1; mapy pól `stm32f1x`, `stm32f2x`, STM32L4, STM32G4, pozostałe rodziny — wartość rejestru; RDP poza zapisem option bytes | WF-23, ADR 0019 |
 | interfejs | wyłącznie interfejs graficzny (operacje bez trybu wiersza poleceń), język polski, podgląd hex bez edycji (edycja: „później”) | WF-55, WF-56 |
 | UART | v1.x: transport sprzętowy (R59) i programowy (MPSSE), most RFC 2217, opcjonalnie wirtualny COM przez com0com; etapy w ADR 0015 | ADR 0015 |
 | wariant płytki | ustawienie dla numeru seryjnego (automatycznie / z R59 / bez R59), wykrywanie R59 bez targetu | ADR 0016 |
