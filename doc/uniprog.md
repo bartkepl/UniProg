@@ -67,37 +67,39 @@ Kable Tag-Connect TC2030-IDC-NL i TC2050-IDC-NL mają mapowanie 1:1: pin n stopk
 
 ### 2.1 6-pin (TC2030), pinout z przetestowanej płytki ST-LINK V3
 
-| Pin | SWD | JTAG | SPI | Net (strona programatora) |
-|---|---|---|---|---|
-| 1 | VREF | VREF | VREF | `VREF_IN` |
-| 2 | SWDIO | TMS | CS# | `TGT_DIO` |
-| 3 | nRESET | TDI | MOSI | `TGT_P3` |
-| 4 | SWO (nieużywany) | TDO | MISO | `TGT_TDO` |
-| 5 | GND | GND | GND | `GND` |
-| 6 | SWCLK | TCK | SCK | `TGT_CLK` |
+| Pin | SWD | JTAG | SPI | UART | Net (strona programatora) |
+|---|---|---|---|---|---|
+| 1 | VREF | VREF | VREF | VREF | `VREF_IN` |
+| 2 | SWDIO | TMS | CS# | – | `TGT_DIO` |
+| 3 | nRESET | TDI | MOSI | – | `TGT_P3` |
+| 4 | SWO (nieużywany) | TDO | MISO | RXD | `TGT_TDO` |
+| 5 | GND | GND | GND | GND | `GND` |
+| 6 | SWCLK | TCK | SCK | TXD | `TGT_CLK` |
 
 - Pary SWDIO/TMS, SWCLK/TCK i SWO/TDO pokrywają się z ARM SWJ-DP.
 - JTAG i SPI mają identyczne mapowanie MPSSE (TCK=SCK, TDI=MOSI, TDO=MISO, TMS=CS). Programator przełącza tylko tryb SWD ↔ (JTAG/SPI).
+- UART (ADR 0015, ADR 0016): TXD — wyjście programatora do wejścia RX targetu, RXD — wejście programatora z wyjścia TX targetu. Podłączenie przewodami do listwy J1/J2 (Custom), nie kablem Tag-Connect. Na złączu 6-pin brak linii sterujących: wejście do bootloadera targetu ręcznie. W transporcie sprzętowym (R59) odbierane dane pojawiają się także na pinie 3 (echo RX, ADR 0016) — pin pozostaje niepodłączony.
 - **Pin 3 decyduje się na etapie projektu PCB targetu:** na płytkach SWD jest nRESET, na płytkach JTAG/SPI jest TDI/MOSI.
 - Stopka TC2030 (widok od strony elementów, rysunek TC2030-IDC-NL-FP): górny rząd 2-4-6, dolny 1-3-5, pin 1 naprzeciw pinu 2; jeden otwór ustalający z lewej, dwa z prawej.
 
 ### 2.2 10-pin (TC2050), układ sygnałów ARM Cortex Debug 10-pin
 
-| Pin | SWD | JTAG | SPI | Net |
-|---|---|---|---|---|
-| 1 | VREF | VREF | VREF | `VREF_IN` |
-| 2 | SWDIO | TMS | CS# | `TGT_DIO` |
-| 3 | GND | GND | GND | `GND` |
-| 4 | SWCLK | TCK | SCK | `TGT_CLK` |
-| 5 | GND | GND | GND | `GND` |
-| 6 | SWO (nieużywany) | TDO | MISO | `TGT_TDO` |
-| 7 | AUX | AUX | AUX | `TGT_AUX` |
-| 8 | – | TDI | MOSI | `TGT_TDI` |
-| 9 | GND | GND | GND | `GND` |
-| 10 | nRESET | nRESET | RST hosta | `TGT_RST` |
+| Pin | SWD | JTAG | SPI | UART | Net |
+|---|---|---|---|---|---|
+| 1 | VREF | VREF | VREF | VREF | `VREF_IN` |
+| 2 | SWDIO | TMS | CS# | – | `TGT_DIO` |
+| 3 | GND | GND | GND | GND | `GND` |
+| 4 | SWCLK | TCK | SCK | TXD | `TGT_CLK` |
+| 5 | GND | GND | GND | GND | `GND` |
+| 6 | SWO (nieużywany) | TDO | MISO | RXD | `TGT_TDO` |
+| 7 | AUX | AUX | AUX | AUX | `TGT_AUX` |
+| 8 | – | TDI | MOSI | – | `TGT_TDI` |
+| 9 | GND | GND | GND | GND | `GND` |
+| 10 | nRESET | nRESET | RST hosta | nRESET | `TGT_RST` |
 
 - **Pin 10** jest uniwersalnym resetem open-drain: NRST MCU, PROGRAM_B (Xilinx), CRESET_B (Lattice), nCONFIG (Altera), RECONFIG_N (Gowin).
 - **Pin 7 (AUX)** jest push-pull, kierunek konfigurowalny: BOOT0, WP#, CDONE (odczyt), JTAGSEL_N (Gowin). W standardzie ARM to KEY; kabel TC2050-IDC-NL wyprowadza go normalnie.
+- UART na złączu 10-pin: pin 7 (AUX) i pin 10 (nRESET) wykonują sekwencje wejścia do bootloadera (BOOT0, GPIO0, TEST — `app/src/uniprog/core/uart_entry.py`); w transporcie sprzętowym echo RX pojawia się na pinie 8 (ADR 0016) — pin pozostaje niepodłączony.
 - Stopka TC2050: piny 1–5 w jednym rzędzie, 6–10 w drugim w kolejności odwrotnej (pin 1 naprzeciw pinu 10). Numeracja różni się od numeracji złącza IDC (nieparzyste/parzyste), ale kabel mapuje numery 1:1.
 
 ### 2.3 Kiedy potrzebny jest 10-pin

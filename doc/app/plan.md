@@ -35,7 +35,7 @@ Zadania realizowane kolejno.
 | S5 | samodzielny plik openFPGALoadera z buildu w CI | M6 | CI | wykonane (ADR 0012); publikacja wydania po upublicznieniu repozytorium |
 | S6 | UART programowy (ADR 0016, U-2) | M8 | symulator | wykonane; prędkość maksymalna z TS-14 (H6) |
 | S7 | M7: tryb seryjny, BOOT0 przez AUX, kabel `uniprog` w openFPGALoaderze, iCE40 SRAM, flashrom `type=uniprog` (łatki we własnych buildach) | M7 | symulator, atrapy | wykonane; wydania narzędzi po upublicznieniu repozytorium |
-| S8 | M8: bootloader STM32 przez UART, most RFC 2217 i esptool, AVR UPDI, MSP430 BSL, opcjonalnie com0com (ADR 0016, U-3…U-6) | M8 | symulator | – |
+| S8 | M8: bootloader STM32 przez UART, most RFC 2217 i esptool, AVR UPDI, MSP430 BSL, opcjonalnie com0com (ADR 0016, U-3…U-6) | M8 | symulator | w toku: bootloader STM32 wykonany |
 | S9 | dokumentacja użytkownika, tabela stanu w [index.md](index.md), oznaczenie funkcji niesprawdzonych na sprzęcie | M6 | – | – |
 | S10 | instrukcje testów TS-06…TS-08 i TS-10 dla sprzętu niedostępnego: potrzebny sprzęt, połączenie, kroki, oczekiwane wyniki, wpis do protokołu | M6 | – | – |
 
@@ -51,7 +51,7 @@ Wykonywane niezależnie od toru S, po zadaniu wskazanym w kolumnie „Po”; wyn
 | H4 | TS-05 STM32 SWD: odczyt, zapis, weryfikacja, option bytes, zdjęcie RDP | S4 (option bytes) | – |
 | H5 | TS-12 prędkości maksymalne SWD przy 1,8 V i 3,3 V | H4 | – |
 | H6 | TS-13 pętla zwrotna UART przy VREF 1,8 V i 5,0 V, echo RX na J1.3; TS-14 | S6 (TS-14) | 3,3 V wykonane 2026-12-03 |
-| H7 | bootloader STM32 przez UART | S8 | – |
+| H7 | bootloader STM32 przez UART (TS-16) | S8 | – |
 
 ### 2.3. Funkcje bez testu sprzętowego
 

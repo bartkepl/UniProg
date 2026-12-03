@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from uniprog.hw import pins
+from uniprog.hw.uart import FORMAT_8N1, LineFormat
 
 
 class ControlPort(Protocol):
@@ -105,11 +106,11 @@ class Board(Protocol):
         the caller verifies the write by reading back."""
         ...
 
-    def open_uart(self, baudrate: int) -> UartPort:
-        """UART session (8N1, no flow control); no other session may be open."""
+    def open_uart(self, baudrate: int, line: LineFormat = FORMAT_8N1) -> UartPort:
+        """UART session (no flow control); no other session may be open."""
         ...
 
-    def open_soft_uart(self, baudrate: int) -> UartPort:
+    def open_soft_uart(self, baudrate: int, line: LineFormat = FORMAT_8N1) -> UartPort:
         """Software UART on synchronous bitbang (ADR 0016, ``hw/uart/soft.py``): TX on
         ``MP_TCK``, RX from ``MP_TDO``, works without R59; no other session may be open."""
         ...

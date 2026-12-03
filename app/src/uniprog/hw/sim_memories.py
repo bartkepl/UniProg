@@ -2,6 +2,7 @@
 
 import struct
 import time
+from collections.abc import Generator
 
 # --- I2C EEPROM -------------------------------------------------------------------
 
@@ -218,3 +219,147 @@ class SimIce40:
         if start >= 0 and dummy >= self.MIN_DUMMY:
             self.cdone = True
             self.loaded = body[start:]
+
+
+class SimStm32Boot:
+    """STM32 on the UART lines (AN3155): the system bootloader starts when reset ends with
+    BOOT0 (AUX) high; otherwise the application runs and ignores the UART. Flash keeps
+    AND semantics (writes need an erase), ``flash_size_reg`` holds the size in KiB."""
+
+    def __init__(
+        self,
+        pid: int = 0x435,
+        flash_kib: int = 256,
+        flash_size_reg: int = 0x1FFF75E0,
+        boot: bool = True,
+    ) -> None:
+        from uniprog.hw.uart import LineFormat
+
+        self.line = LineFormat("E", 1)
+        self.pid = pid
+        self.flash_base = 0x08000000
+        self.flash = bytearray(b"\xff" * (flash_kib * 1024))
+        self.info = {flash_size_reg: flash_kib.to_bytes(2, "little")}
+        self.mode = "bootloader" if boot else "app"
+        """"bootloader", "app" or "reset"; ``boot=True`` stands for a BOOT0 jumper."""
+        self.boot0_jumper = boot
+        self.started_at: int | None = None
+        """Address of the last GO."""
+        self.resets = 0
+        self._aux: bool | None = None
+        self._buffer = bytearray()
+        self._session = self._run()
+        next(self._session)
+
+    # --- pins ---------------------------------------------------------------------
+
+    def pins(self, reset: bool, aux: bool | None) -> None:
+        if reset:
+            if self.mode != "reset":
+                self.resets += 1
+            self.mode = "reset"
+        elif self.mode == "reset":
+            boot0 = aux if aux is not None else self.boot0_jumper
+            self.mode = "bootloader" if boot0 else "app"
+            self._restart()
+        self._aux = aux
+
+    def _restart(self) -> None:
+        self._buffer.clear()
+        self._session = self._run()
+        next(self._session)
+
+    # --- UART ------------------------------------------------------------------------
+
+    def receive(self, data: bytes) -> bytes:
+        if self.mode != "bootloader":
+            return b""
+        out = bytearray()
+        for byte in data:
+            reply = self._session.send(byte)
+            if reply:
+                out += reply
+        return bytes(out)
+
+    def _memory(self, address: int, size: int) -> bytes | None:
+        offset = address - self.flash_base
+        if offset >= 0 and offset + size <= len(self.flash):
+            return bytes(self.flash[offset : offset + size])
+        for base, value in self.info.items():
+            if base <= address and address + size <= base + len(value):
+                return value[address - base : address - base + size]
+        return None
+
+    def _run(self) -> Generator[bytes, int]:
+        """Byte-driven protocol: each ``send`` gets one byte and returns the answer."""
+        ack, nack = bytes([0x79]), bytes([0x1F])
+        reply: bytes = b""
+
+        def take(n: int) -> Generator[bytes, int, bytes]:
+            nonlocal reply
+            data = bytearray()
+            while len(data) < n:
+                data.append((yield reply))
+                reply = b""
+            return bytes(data)
+
+        while (yield from take(1)) != b"\x7f":
+            pass
+        reply = ack
+        while True:
+            code, check = yield from take(2)
+            if code ^ check != 0xFF:
+                reply = nack
+                continue
+            if code == 0x00:
+                cmds = bytes([0x00, 0x01, 0x02, 0x11, 0x21, 0x31, 0x44, 0x63, 0x73, 0x82, 0x92])
+                reply = ack + bytes([len(cmds)]) + bytes([0x31]) + cmds + ack
+            elif code == 0x02:
+                reply = ack + bytes([1]) + self.pid.to_bytes(2, "big") + ack
+            elif code in (0x11, 0x21, 0x31):
+                reply = ack
+                raw = yield from take(5)
+                xor = raw[0] ^ raw[1] ^ raw[2] ^ raw[3]
+                address = int.from_bytes(raw[:4], "big")
+                if xor != raw[4]:
+                    reply = nack
+                    continue
+                if code == 0x21:
+                    self.started_at = address
+                    reply = ack
+                    self.mode = "app"
+                    while True:  # the answer to GO still goes out
+                        yield from take(1)
+                if code == 0x11:
+                    reply = ack
+                    n, n_check = yield from take(2)
+                    data = self._memory(address, n + 1)
+                    reply = ack + data if n ^ n_check == 0xFF and data is not None else nack
+                    continue
+                reply = ack
+                (n,) = yield from take(1)
+                body = yield from take(n + 2)
+                block, xor = body[:-1], body[-1]
+                frame_xor = n
+                for b in block:
+                    frame_xor ^= b
+                offset = address - self.flash_base
+                if frame_xor != xor or offset < 0 or offset + len(block) > len(self.flash):
+                    reply = nack
+                    continue
+                for i, b in enumerate(block):
+                    self.flash[offset + i] &= b
+                reply = ack
+            elif code == 0x44:
+                reply = ack
+                head = yield from take(2)
+                if head == b"\xff\xff":
+                    yield from take(1)
+                    self.flash[:] = b"\xff" * len(self.flash)
+                    reply = ack
+                else:
+                    count = int.from_bytes(head, "big") + 1
+                    yield from take(2 * count + 1)
+                    reply = ack
+            else:
+                reply = nack

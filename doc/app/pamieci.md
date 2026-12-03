@@ -76,7 +76,27 @@ Profil `ice40-spi`, złącze TC2050, operacja *Ładuj SRAM* (plik `.bin` bitstre
 
 Stan końcowy `DEFAULT` pozostawia CRESET_B zwolniony, więc załadowany projekt działa. Warunek sprzętowy: w trybie slave układ odbiera dane na SPI_SI, a na płytce z pamięcią flash linia MOSI złącza prowadzi do wejścia SI pamięci, czyli do wyjścia SPI_SO układu; ładowanie SRAM wymaga płytki z przełączeniem SI/SO (zworki, jak w iCEstick) albo złącza okablowanego dla trybu slave. Programator nie zamienia kierunków linii (translatory o stałym kierunku).
 
-## 3. Podgląd hex (WF-55)
+## 3. Bootloader STM32 przez UART (`memories/stm32_boot.py`, `core/uart_ops.py`)
+
+Silnik `stm32-uart` (ADR 0016, krok U-3) obsługuje bootloader systemowy STM32 według ST AN3155: ramka 8E1, synchronizacja bajtem 0x7F (automatyczne wykrycie prędkości), odpowiedzi ACK 0x79 / NACK 0x1F, suma XOR w blokach adresu i danych.
+
+| Operacja | Polecenia AN3155 |
+|---|---|
+| identyfikacja | GET (wersja, lista poleceń), GET ID (PID), READ MEMORY rejestru rozmiaru flash (`flash_size_reg`) |
+| odczyt | READ MEMORY w blokach 256 B od `flash_base` przez cały rozmiar flash |
+| kasowanie | EXTENDED ERASE 0xFFFF (kasowanie całości) albo ERASE 0xFF, zależnie od listy poleceń z GET |
+| zapis | kasowanie całości, WRITE MEMORY w blokach 256 B (dopełnienie do słowa 0xFF), weryfikacja odczytem, reset |
+| weryfikacja | READ MEMORY i porównanie; komunikat podaje pierwszy różniący się adres |
+| reset | sekwencja `reset` (pin 10) na złączu 10-pin; na złączu 6-pin polecenie GO na `flash_base` |
+
+- Zadanie działa w sesji UART (`Job.bus = "uart"`); transport sprzętowy na płytce z R59, programowy (do 115 200 bit/s) na płytce bez R59 — wybór z wariantu płytki (ADR 0016).
+- Złącze 10-pin: przed operacją sekwencja `stm32-boot0` — reset (pin 10) przy BOOT0 = 1 (AUX, pin 7), po zwolnieniu resetu AUX przestaje być sterowany. Linie sterujące ustawia krótka sesja GPIO między zamknięciem a ponownym otwarciem portu UART (`core/uart_entry.py`, `UartLink`). Opcję można wyłączyć w zakładce „Operacje” (bootloader uruchomiony inaczej).
+- Złącze 6-pin: brak linii sterujących — użytkownik ustawia BOOT0 i resetuje target przed operacją.
+- Plik HEX z adresem bazowym w obszarze flash zapisywany pod tym adresem; plik BIN od adresu z pola „Adres” albo od `flash_base`.
+- Brak odpowiedzi na 0x7F (trzy próby): komunikat o BOOT0, resecie, połączeniu TX/RX i VREF.
+- Ograniczenia: bez obsługi zabezpieczenia odczytu (READOUT PROTECT/UNPROTECT) i kasowania stronami; układy z RDP poziomu 1 odpowiadają NACK na READ MEMORY.
+
+## 4. Podgląd hex (WF-55)
 
 - widok 16 B na wiersz, adres, hex, ASCII; tylko odczyt,
 - porównanie z plikiem: różnice podświetlone, licznik różnic, „następna/poprzednia różnica”,
@@ -84,7 +104,7 @@ Stan końcowy `DEFAULT` pozostawia CRESET_B zwolniony, więc załadowany projekt
 - model danych niezależny od widżetu (`gui/widgets/hex_view.py` korzysta z `bytes` i listy zakresów różnic z `memories/compare.py`); widżet rysuje tylko widoczne wiersze,
 - porównanie obejmuje obszar pliku (od adresu bazowego pliku HEX lub od 0 dla BIN).
 
-## 4. Opcje w presecie
+## 5. Opcje w presecie
 
 | Klucz `[options]` | Znaczenie |
 |---|---|
@@ -92,3 +112,4 @@ Stan końcowy `DEFAULT` pozostawia CRESET_B zwolniony, więc załadowany projekt
 | `allow_power` | zasilanie pamięci z programatora przy braku napięcia na J4.8 (BL-5) |
 | `host_reset` | SPI na TC2050: host w resecie (WF-42) |
 | `speed_khz`, `verify` | prędkość magistrali, weryfikacja po zapisie |
+| `baudrate`, `entry` | silniki UART: prędkość, sekwencja wejścia i reset po zapisie (złącze 10-pin) |

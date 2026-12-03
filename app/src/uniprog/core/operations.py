@@ -29,6 +29,7 @@ DESTRUCTIVE = {"erase", "rdp-unlock", "program-flash", "unprotect"}
 
 ENGINE_TOOL = {"openocd": "openocd", "openfpgaloader": "openfpgaloader", "flashrom": "flashrom"}
 MEMORY_ENGINES = {"i2c-builtin", "spi-builtin"}
+UART_ENGINES = {"stm32-uart"}
 
 OPERATION_TITLES = {
     "identify": "Identyfikacja",
@@ -73,6 +74,12 @@ class OperationRequest:
     """AUX (TC2050 pin 7) level held for the whole operation; None: not driven (WF-22)."""
     jtagsel: bool = False
     """Gowin: JTAGSEL_N held low through AUX with the cable ``uniprog`` (WF-31)."""
+    baudrate: int | None = None
+    """UART engines: baud rate; None: profile default."""
+    entry: bool = True
+    """UART engines on the 10-pin connector: run the profile entry sequence (reset, AUX)."""
+    uart_software: bool = False
+    """UART over the software transport (board without R59); set from the board variant."""
 
 
 def parse_address(text: str) -> int | None:
@@ -228,6 +235,10 @@ def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
     )
     if not allowed:
         raise ProfileError(f"Profil {profile.name} nie obsługuje operacji {operation}.")
+    if request.engine in UART_ENGINES:
+        from uniprog.core.uart_ops import build_uart_job
+
+        return build_uart_job(request)
     if request.engine in MEMORY_ENGINES:
         from uniprog.core.memory_ops import build_memory_job
 

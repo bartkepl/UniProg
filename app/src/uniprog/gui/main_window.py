@@ -943,6 +943,11 @@ class MainWindow(QMainWindow):
     def run_operation(self, request: operations.OperationRequest) -> bool:
         if self.device is None:
             return False
+        if request.engine in operations.UART_ENGINES:
+            # ADR 0016: hardware transport unless the board is known to lack R59.
+            request.uart_software = (
+                self.effective_variant(self.device_serial) is variant.Variant.BASE
+            )
         try:
             job = operations.build_job(request, self.resolve_tool)
         except ProfileError as exc:

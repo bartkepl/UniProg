@@ -547,4 +547,13 @@ ENGINE_NAMES = {
     "flashrom": "flashrom (build Uniprog)",
     "spi-builtin": "wbudowany (SPI)",
     "i2c-builtin": "wbudowany (I2C)",
+    "stm32-uart": "wbudowany (bootloader STM32, UART)",
 }
+
+# --- UART engines (ADR 0016, U-3) ---------------------------------------------------------
+OP_BAUD = "Prędkość UART:"
+OP_UART_ENTRY = "Sekwencja wejścia i reset po zapisie (pin 10 i AUX, złącze TC2050)"
+OP_INFO_UART = (
+    "Operacje wykonuje wbudowany sterownik bootloadera dla celu „{profile}” (UART {line}). "
+    "Podłączenie przewodami do listwy: TXD → RX targetu, RXD ← TX targetu, VREF, GND."
+)

@@ -7,7 +7,7 @@ from typing import Any
 from uniprog.targets.connectors import Interface
 
 ENGINES: frozenset[str] = frozenset(
-    {"openocd", "openfpgaloader", "spi-builtin", "flashrom", "i2c-builtin"}
+    {"openocd", "openfpgaloader", "spi-builtin", "flashrom", "i2c-builtin", "stm32-uart"}
 )
 ENGINES_LATER: frozenset[str] = frozenset()
 """Engines listed in profiles but not yet available (none since the own flashrom build)."""
@@ -34,6 +34,7 @@ INTERFACE_ENGINES: dict[Interface, frozenset[str]] = {
     Interface.JTAG: frozenset({"openocd", "openfpgaloader"}),
     Interface.SPI: frozenset({"spi-builtin", "flashrom"}),
     Interface.I2C: frozenset({"i2c-builtin"}),
+    Interface.UART: frozenset({"stm32-uart"}),
 }
 
 
@@ -64,6 +65,12 @@ class Profile:
     (Gowin JTAGSEL_N held low by the openFPGALoader cable ``uniprog``, WF-31)."""
     speed_default: int | None = None
     speed_max: int | None = None
+    baud: int = 115_200
+    """UART profiles: default baud rate."""
+    line: str = "8N1"
+    """UART profiles: character frame ("8N1", "8E1", "8E2")."""
+    entry: str = ""
+    """UART profiles: entry sequence on the 10-pin connector (``core/uart_entry.py``)."""
     families: tuple[Family, ...] = ()
     order: int = 100
     """Position within the category on the target list."""

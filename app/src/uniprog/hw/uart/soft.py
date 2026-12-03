@@ -28,6 +28,7 @@ from typing import Protocol
 
 from uniprog.errors import DeviceError
 from uniprog.hw import pins
+from uniprog.hw.uart import FORMAT_8N1, LineFormat
 
 log = logging.getLogger(__name__)
 
@@ -68,20 +69,27 @@ class SampleIo(Protocol):
 # --- frames -----------------------------------------------------------------------------
 
 
-def frame_bits(byte: int) -> list[int]:
-    """8N1: start bit, 8 data bits LSB first, stop bit."""
-    return [0, *((byte >> i) & 1 for i in range(8)), 1]
+def frame_bits(byte: int, line: LineFormat = FORMAT_8N1) -> list[int]:
+    """Start bit, 8 data bits LSB first, optional parity bit, stop bits."""
+    parity = [line.parity_bit(byte)] if line.parity != "N" else []
+    return [0, *((byte >> i) & 1 for i in range(8)), *parity, *([1] * line.stop_bits)]
 
 
-def _frame_table(oversample: int, idle: int, tx: int) -> list[bytes]:
+def _frame_table(oversample: int, idle: int, tx: int, line: LineFormat) -> list[bytes]:
     high = bytes([idle | tx]) * oversample
     low = bytes([idle & ~tx & 0xFF]) * oversample
-    return [b"".join(high if bit else low for bit in frame_bits(b)) for b in range(256)]
+    return [b"".join(high if bit else low for bit in frame_bits(b, line)) for b in range(256)]
 
 
 class Encoder:
-    def __init__(self, oversample: int = OVERSAMPLE, idle: int = IDLE, tx: int = TX) -> None:
-        self._table = _frame_table(oversample, idle, tx)
+    def __init__(
+        self,
+        oversample: int = OVERSAMPLE,
+        idle: int = IDLE,
+        tx: int = TX,
+        line: LineFormat = FORMAT_8N1,
+    ) -> None:
+        self._table = _frame_table(oversample, idle, tx, line)
 
     def encode(self, data: bytes) -> bytes:
         return b"".join(self._table[b] for b in data)
@@ -90,14 +98,19 @@ class Encoder:
 class Decoder:
     """RX samples -> bytes. Start on a falling edge, each bit read in its middle; a frame
     whose start bit is no longer low at mid-bit is noise, a low stop bit counts as a
-    framing error (the byte is dropped). State is kept across ``feed`` calls."""
+    framing error and a wrong parity bit as a parity error (the byte is dropped in both
+    cases). State is kept across ``feed`` calls."""
 
-    def __init__(self, oversample: int = OVERSAMPLE, rx: int = RX) -> None:
+    def __init__(
+        self, oversample: int = OVERSAMPLE, rx: int = RX, line: LineFormat = FORMAT_8N1
+    ) -> None:
         self.oversample = oversample
+        self.line = line
         self._map = bytes(0x31 if v & rx else 0x30 for v in range(256))
         self._bits = b""
         """Undecoded tail as ASCII '0'/'1' (starts at the previous sample when idle)."""
         self.framing_errors = 0
+        self.parity_errors = 0
         self.noise = 0
 
     def reset(self) -> None:
@@ -106,7 +119,8 @@ class Decoder:
     def feed(self, samples: bytes) -> bytes:
         bits = self._bits + samples.translate(self._map)
         n = self.oversample
-        frame = 10 * n
+        frame = self.line.bits * n
+        parity = self.line.parity != "N"
         out = bytearray()
         pos = 0
         while True:
@@ -127,11 +141,13 @@ class Decoder:
             for i in range(8):
                 if bits[mid + (i + 1) * n] == 0x31:
                     value |= 1 << i
-            stop = mid + 9 * n
-            if bits[stop] == 0x31:
-                out.append(value)
-            else:
+            stop = mid + (9 + parity) * n
+            if bits[stop] != 0x31:
                 self.framing_errors += 1
+            elif parity and (bits[mid + 9 * n] == 0x31) != self.line.parity_bit(value):
+                self.parity_errors += 1
+            else:
+                out.append(value)
             # Resume at the stop bit: the next edge cannot come earlier.
             pos = stop
         self._bits = bits[pos:]
@@ -154,14 +170,16 @@ class SoftUart:
         oversample: int = OVERSAMPLE,
         chunk: int = CHUNK,
         depth: int = DEPTH,
+        line: LineFormat = FORMAT_8N1,
     ) -> None:
         self._io = io
+        self.line = line
         self._serial = serial
         self._oversample = oversample
         self._chunk = chunk
         self._depth = depth
-        self._encoder = Encoder(oversample)
-        self._decoder = Decoder(oversample)
+        self._encoder = Encoder(oversample, line=line)
+        self._decoder = Decoder(oversample, line=line)
         self._idle = bytes([IDLE]) * chunk
         self._lock = threading.Lock()
         self._tx = bytearray()
@@ -232,6 +250,10 @@ class SoftUart:
         return self._decoder.framing_errors
 
     @property
+    def parity_errors(self) -> int:
+        return self._decoder.parity_errors
+
+    @property
     def tx_pending(self) -> int:
         """Samples still to be sent."""
         with self._lock:
@@ -291,11 +313,16 @@ class SoftUart:
             self.elapsed_s += time.perf_counter() - started
 
 
-def open_with(factory: Callable[[], SampleIo], baudrate: int, serial: str = "") -> SoftUart:
+def open_with(
+    factory: Callable[[], SampleIo],
+    baudrate: int,
+    serial: str = "",
+    line: LineFormat = FORMAT_8N1,
+) -> SoftUart:
     """Open the stream and start the port; the stream is closed when the start fails."""
     io = factory()
     try:
-        return SoftUart(io, baudrate, serial)
+        return SoftUart(io, baudrate, serial, line=line)
     except BaseException:
         io.close()
         raise

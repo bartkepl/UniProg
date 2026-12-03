@@ -16,7 +16,7 @@ TAG_TABLES = {
     "tc2030": "### 2.1 6-pin (TC2030), pinout z przetestowanej płytki ST-LINK V3",
     "tc2050": "### 2.2 10-pin (TC2050), układ sygnałów ARM Cortex Debug 10-pin",
 }
-COLUMNS = {Interface.SWD: 1, Interface.JTAG: 2, Interface.SPI: 3}
+COLUMNS = {Interface.SWD: 1, Interface.JTAG: 2, Interface.SPI: 3, Interface.UART: 4}
 
 
 @pytest.mark.parametrize("connector_id", ["tc2030", "tc2050"])
@@ -26,7 +26,7 @@ def test_tag_connect_pinout_matches_spec(connector_id: str) -> None:
     assert len(rows) == len(connector.nets)
     for row in rows:
         pin = int(row[0])
-        assert connector.nets[pin] == strip_code(row[4]), pin
+        assert connector.nets[pin] == strip_code(row[5]), pin
         for interface, column in COLUMNS.items():
             assert SIGNALS[interface][connector_id][pin].name == row[column], (interface, pin)
 

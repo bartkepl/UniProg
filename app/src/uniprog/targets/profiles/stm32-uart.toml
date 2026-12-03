@@ -1,0 +1,64 @@
+schema = 1
+id = "stm32-uart"
+name = "STM32 (bootloader UART)"
+category = "ARM"
+order = 15
+interface = "uart"
+connectors = ["tc2050", "tc2030"]
+engines = ["stm32-uart"]
+operations = ["identify", "program", "verify", "erase", "read", "reset"]
+notes = [
+  "Bootloader systemowy (AN3155, 8E1): USART1 PA9 (TX) → RXD, PA10 (RX) ← TXD; połączenie przewodami do listwy (Custom).",
+  "TC2050: pin 7 (AUX) → BOOT0, pin 10 → NRST — wejście do bootloadera i reset po zapisie bez zworek.",
+  "TC2030: bez linii sterujących — BOOT0 = 1 i reset targetu ręcznie przed operacją.",
+]
+warnings = [
+  "TC2050: AUX steruje BOOT0 — na płytce BOOT0 przez rezystor (np. 10 kΩ do GND), bez połączenia na sztywno.",
+]
+labels = { "tc2050.7" = "BOOT0", "tc2050.4" = "TXD → PA10", "tc2050.6" = "RXD ← PA9", "tc2030.6" = "TXD → PA10", "tc2030.4" = "RXD ← PA9" }
+uart = { baud = 115200, format = "8E1", entry = "stm32-boot0" }
+
+# flash_size_reg: address of the flash size register (KiB, 16 bit; RM "Flash size data register").
+# pids: product IDs reported by GET ID (AN2606).
+
+[[family]]
+id = "f0"
+name = "STM32F0"
+flash_base = 0x08000000
+flash_size_reg = 0x1FFFF7CC
+pids = [0x440, 0x442, 0x444, 0x445, 0x448]
+
+[[family]]
+id = "f1"
+name = "STM32F1"
+flash_base = 0x08000000
+flash_size_reg = 0x1FFFF7E0
+pids = [0x410, 0x412, 0x414, 0x418, 0x420, 0x428, 0x430]
+
+[[family]]
+id = "f4"
+name = "STM32F4"
+flash_base = 0x08000000
+flash_size_reg = 0x1FFF7A22
+pids = [0x413, 0x419, 0x421, 0x423, 0x431, 0x433, 0x434, 0x441, 0x458, 0x463]
+
+[[family]]
+id = "g0"
+name = "STM32G0"
+flash_base = 0x08000000
+flash_size_reg = 0x1FFF75E0
+pids = [0x456, 0x460, 0x466, 0x467]
+
+[[family]]
+id = "g4"
+name = "STM32G4"
+flash_base = 0x08000000
+flash_size_reg = 0x1FFF75E0
+pids = [0x468, 0x469, 0x479]
+
+[[family]]
+id = "l4"
+name = "STM32L4"
+flash_base = 0x08000000
+flash_size_reg = 0x1FFF75E0
+pids = [0x415, 0x435, 0x461, 0x462, 0x464, 0x470, 0x471]

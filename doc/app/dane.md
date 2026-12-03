@@ -26,7 +26,7 @@ class Connector:
     footprint_layout: Grid    # target footprint, top view (Tag-Connect numbering)
 ```
 
-Nazwy sygnałów na pinach zależą od interfejsu (`swd`, `jtag`, `spi`, `i2c`) — tabela `SIGNALS[interface][connector][pin]` odwzorowuje rozdz. 2 specyfikacji. Profil może nadpisać etykiety (`labels`). Test jednostkowy porównuje model z tabelami w `doc/uniprog.md`.
+Nazwy sygnałów na pinach zależą od interfejsu (`swd`, `jtag`, `spi`, `i2c`, `uart`) — tabela `SIGNALS[interface][connector][pin]` odwzorowuje rozdz. 2 specyfikacji. Profil może nadpisać etykiety (`labels`). Test jednostkowy porównuje model z tabelami w `doc/uniprog.md`.
 
 Geometria stopek (widok od strony płytki, rysunki Tag-Connect):
 - TC2030: górny rząd 2-4-6, dolny 1-3-5, pojedynczy otwór ustalający z lewej,
@@ -44,9 +44,9 @@ Geometria stopek (widok od strony płytki, rysunki Tag-Connect):
 | `name` | str | tak | nazwa na liście |
 | `category` | str | tak | grupa na liście (`ARM`, `FPGA`, `Pamięci`) |
 | `order` | int | nie | kolejność w grupie (domyślnie 100) |
-| `interface` | str | tak | `swd`, `jtag`, `spi`, `i2c` |
+| `interface` | str | tak | `swd`, `jtag`, `spi`, `i2c`, `uart` |
 | `connectors` | list[str] | tak | dozwolone złącza |
-| `engines` | list[str] | tak | `openocd`, `openfpgaloader`, `spi-builtin`, `flashrom`, `i2c-builtin`; pierwszy = domyślny |
+| `engines` | list[str] | tak | `openocd`, `openfpgaloader`, `spi-builtin`, `flashrom`, `i2c-builtin`, `stm32-uart`; pierwszy = domyślny |
 | `operations` | list[str] | tak | `identify`, `program`, `verify`, `erase`, `read`, `reset`, `scan`, `load-sram`, `program-flash`, `unprotect` (SPI NOR), `rdp-unlock`, `option-bytes` (STM32, WF-23) |
 | `notes` | list[str] | nie | wymagania wobec płytki (lista kontrolna w instrukcji) |
 | `warnings` | list[str] | nie | ostrzeżenia wyróżnione w instrukcji i przed pierwszą operacją (WF-14) |
@@ -54,12 +54,14 @@ Geometria stopek (widok od strony płytki, rysunki Tag-Connect):
 | `host_reset` | bool | nie | opcja trzymania hosta w resecie (pin 10) |
 | `aux` | string | nie | rola pinu 7 TC2050 sterowanego przez program: `boot0` (WF-22), `jtagsel` (Gowin, kabel `uniprog`, WF-31) |
 | `speed` | table | nie | `default`, `max` (kHz) |
+| `uart` | table | nie | profile `uart`: `baud` (prędkość domyślna, bit/s), `format` (`8N1`, `8E1`, `8E2`, `8O1`), `entry` (sekwencja wejścia na złączu 10-pin: `stm32-boot0`, `esp-download`, `msp430-bsl`, `reset`; `core/uart_entry.py`) |
 | `[[family]]` | array of tables | nie | warianty: `id`, `name`, pola specyficzne dla silnika |
 
 Pola specyficzne:
 - OpenOCD: `target_cfg` (pusty = plik wskazywany w presecie), `flash_driver` (sterownik flash OpenOCD rodziny: `mass_erase`, `unlock`, option bytes), `erase_cmd` (gdy brak `flash_driver`), `flash_base`, `option_reg` (rejestr odczytu option bytes dla sterowników `stm32l4x`/`stm32h7x`),
 - I2C: `size`, `page`, `addr_bytes`, `block_bits`,
-- openFPGALoader: `fpga_part` (informacyjnie), `flash_kind` (`external`, `embedded`).
+- openFPGALoader: `fpga_part` (informacyjnie), `flash_kind` (`external`, `embedded`),
+- bootloader STM32 (`stm32-uart`): `flash_base`, `flash_size_reg` (adres rejestru rozmiaru flash w KiB, odczyt poleceniem READ MEMORY), `pids` (identyfikatory GET ID rodziny; inny PID — ostrzeżenie w logu).
 
 ### 2.2 Przykłady
 

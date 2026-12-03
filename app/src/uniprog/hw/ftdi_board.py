@@ -19,7 +19,7 @@ from typing import Any
 from uniprog.errors import DeviceError, NackError
 from uniprog.hw import pins, usb
 from uniprog.hw.board import DeviceInfo
-from uniprog.hw.uart import soft
+from uniprog.hw.uart import FORMAT_8N1, LineFormat, soft
 
 log = logging.getLogger(__name__)
 
@@ -99,9 +99,11 @@ class GpioControlPort:
         _call("zapis linii", self._serial, lambda: self._gpio.write(out))
 
     def set_outputs(self, outputs: int) -> None:
-        """Change the output set (CONTROL_OUT ... TEST_OUTPUTS); other lines become inputs."""
-        if outputs & ~pins.TEST_OUTPUTS:
-            raise ValueError(f"Lines 0x{outputs & ~pins.TEST_OUTPUTS:04X} cannot be outputs")
+        """Change the output set (CONTROL_OUT ... TEST_OUTPUTS, CONTROL_OUT_AUX for the UART
+        entry sequences); other lines become inputs."""
+        allowed = pins.TEST_OUTPUTS | pins.AUX_DATA
+        if outputs & ~allowed:
+            raise ValueError(f"Lines 0x{outputs & ~allowed:04X} cannot be outputs")
 
         def run() -> None:
             self._gpio.set_direction(0xFFFF, outputs)
@@ -246,20 +248,21 @@ class FtdiUart:
     explicitly to the inactive level (pin high): ``DIO_DIR`` keeps its default state
     and RTS# matches the idle level of RX, so no current flows through R9 at rest."""
 
-    def __init__(self, url: str, serial: str, baudrate: int) -> None:
+    def __init__(self, url: str, serial: str, baudrate: int, line: LineFormat = FORMAT_8N1) -> None:
         import time
 
         from pyftdi.ftdi import Ftdi
 
         self._time = time
         self._serial = serial
+        self.line = line
         self._ftdi = Ftdi()
 
         def run() -> None:
             self._ftdi.open_from_url(url)
             self._ftdi.set_bitmode(0, Ftdi.BitMode.RESET)
             self._ftdi.set_latency_timer(UART_LATENCY_MS)
-            self._ftdi.set_line_property(8, 1, "N")
+            self._ftdi.set_line_property(8, line.stop_bits, line.parity)
             self._ftdi.set_flowctrl("")
             self._ftdi.set_dtr_rts(False, False)
             self._ftdi.set_baudrate(baudrate, constrain=True)
@@ -443,11 +446,13 @@ class FtdiBoard:
         port = _call("SPI", self.serial, lambda: controller.get_port(0, frequency_hz, 0))
         return BusSession(controller, self.serial, SPI_GPIO), FtdiSpiBus(port, self.serial)
 
-    def open_uart(self, baudrate: int) -> FtdiUart:
-        return FtdiUart(self.url, self.serial, baudrate)
+    def open_uart(self, baudrate: int, line: LineFormat = FORMAT_8N1) -> FtdiUart:
+        return FtdiUart(self.url, self.serial, baudrate, line)
 
-    def open_soft_uart(self, baudrate: int) -> soft.SoftUart:
-        return soft.open_with(lambda: FtdiSampleIo(self.url, self.serial), baudrate, self.serial)
+    def open_soft_uart(self, baudrate: int, line: LineFormat = FORMAT_8N1) -> soft.SoftUart:
+        return soft.open_with(
+            lambda: FtdiSampleIo(self.url, self.serial), baudrate, self.serial, line
+        )
 
     def read_eeprom(self) -> bytes:
         """Read the configuration EEPROM; uses the open GPIO session or a short one."""

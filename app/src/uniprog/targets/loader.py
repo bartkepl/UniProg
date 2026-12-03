@@ -7,6 +7,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
+from uniprog.core.uart_entry import SEQUENCES
 from uniprog.errors import ProfileError
 from uniprog.targets.connectors import CONNECTORS, Interface
 from uniprog.targets.model import ENGINES, INTERFACE_ENGINES, OPERATIONS, Family, Profile
@@ -30,11 +31,13 @@ _PROFILE_KEYS = {
     "host_reset",
     "aux",
     "speed",
+    "uart",
     "family",
     "order",
 }
 
 AUX_ROLES = ("", "boot0", "jtagsel")
+UART_FORMATS = ("8N1", "8E1", "8E2", "8O1")
 """Roles of the AUX line a profile can declare (WF-22)."""
 
 
@@ -131,6 +134,21 @@ def parse_profile(data: dict[str, Any], source: str = "") -> Profile:
     if aux not in AUX_ROLES:
         raise ProfileError("Pole „aux” przyjmuje wartość „boot0” albo „jtagsel”.", source)
 
+    uart = data.get("uart", {})
+    if not isinstance(uart, dict) or set(uart) - {"baud", "format", "entry"}:
+        raise ProfileError("Tabela „uart” przyjmuje pola baud, format, entry.", source)
+    baud = uart.get("baud", 115_200)
+    if not isinstance(baud, int) or baud <= 0:
+        raise ProfileError("Prędkość UART musi być dodatnią liczbą całkowitą.", source)
+    line = uart.get("format", "8N1")
+    if line not in UART_FORMATS:
+        raise ProfileError(f"Format UART: {', '.join(UART_FORMATS)}.", source)
+    entry_name = uart.get("entry", "")
+    if entry_name and entry_name not in SEQUENCES:
+        raise ProfileError(f"Nieznana sekwencja wejścia: {entry_name}.", source)
+    if uart and interface is not Interface.UART:
+        raise ProfileError("Tabela „uart” dotyczy profili z interfejsem uart.", source)
+
     families: list[Family] = []
     for entry in data.get("family", []):
         if not isinstance(entry, dict):
@@ -157,6 +175,9 @@ def parse_profile(data: dict[str, Any], source: str = "") -> Profile:
         aux=aux,
         speed_default=speed_default,
         speed_max=speed_max,
+        baud=baud,
+        line=line,
+        entry=entry_name,
         families=tuple(families),
         order=order,
         source=source,

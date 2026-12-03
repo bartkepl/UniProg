@@ -17,6 +17,7 @@ EXPECTED = {
     "ice40-spi",
     "spi-nor",
     "i2c-24cxx",
+    "stm32-uart",
 }
 
 MINIMAL = """

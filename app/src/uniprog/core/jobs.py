@@ -9,11 +9,15 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from uniprog.core.interlocks import Requirements
 from uniprog.errors import CancelledError
 from uniprog.hw.board import ControlPort, I2cBus, SpiBus
+from uniprog.hw.uart import FORMAT_8N1, LineFormat
+
+if TYPE_CHECKING:
+    from uniprog.core.uart_entry import UartLink
 
 
 class JobContext:
@@ -36,6 +40,8 @@ class JobContext:
         """Control lines of the bus session (jobs with ``bus``)."""
         self.i2c: I2cBus | None = None
         self.spi: SpiBus | None = None
+        self.uart: UartLink | None = None
+        """UART port with reset/AUX control (jobs with ``bus="uart"``)."""
 
     def progress(self, fraction: float, text: str = "") -> None:
         self._progress(max(0.0, min(1.0, fraction)), text)
@@ -62,8 +68,12 @@ class Job:
     uses_tool: bool = False
     """True: the device is released for an external tool while the job runs."""
     bus: str = ""
-    """"i2c" or "spi": the job runs in a bus session instead of the GPIO session."""
+    """"i2c", "spi" or "uart": the job runs in a bus session instead of the GPIO session."""
     bus_hz: float = 100e3
+    """Bus clock; baud rate for "uart"."""
+    uart_line: LineFormat = FORMAT_8N1
+    uart_software: bool = False
+    """UART over the software transport (board without R59, ADR 0016)."""
     log_record: dict[str, Any] = field(default_factory=dict)
     """Fields of the operation log entry (profile, operation, file, ...)."""
 
@@ -88,6 +98,7 @@ class ScaledContext(JobContext):
         self.control = parent.control
         self.i2c = parent.i2c
         self.spi = parent.spi
+        self.uart = parent.uart
         self._start = start
         self._span = span
         self._title = title

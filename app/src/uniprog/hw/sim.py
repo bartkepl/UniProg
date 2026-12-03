@@ -10,12 +10,13 @@ board (mux, I2C buffer, memory supply).
 import threading
 import time
 from dataclasses import dataclass, field
+from typing import Protocol
 
 from uniprog.errors import DeviceError, NackError
 from uniprog.hw import ft_eeprom, pins
 from uniprog.hw.board import DeviceInfo
 from uniprog.hw.sim_memories import Sim24Cxx, SimIce40, SimSpiNor
-from uniprog.hw.uart import soft
+from uniprog.hw.uart import FORMAT_8N1, LineFormat, soft
 
 SIM_SERIAL = "UP000000"
 
@@ -23,6 +24,22 @@ I2C_SESSION_MASK = 0xFFF8
 """Control lines available in an I2C session (ADBUS0-2 belong to the bus)."""
 SPI_SESSION_MASK = 0xFFF0
 """Control lines available in an SPI session (ADBUS0-3 belong to the bus)."""
+
+
+class SimUartTarget(Protocol):
+    """Target on the UART lines (TX -> its RX, its TX -> RX), reset on pin 10 and AUX on
+    pin 7 of the 10-pin connector."""
+
+    line: LineFormat
+    """Frame format the target uses; bytes in another format do not reach it."""
+
+    def receive(self, data: bytes) -> bytes:
+        """Bytes from the programmer; returns the answer."""
+        ...
+
+    def pins(self, reset: bool, aux: bool | None) -> None:
+        """``reset``: pin 10 held low; ``aux``: level driven on pin 7, None when not driven."""
+        ...
 
 
 @dataclass
@@ -134,9 +151,10 @@ class SimUart:
     """UART session: with R59 and a loopback jumper (TC2030 pin 6 - pin 4) the
     transmitted bytes come back; without R59 nothing reaches RXD (ADR 0015)."""
 
-    def __init__(self, board: "SimBoard", baudrate: int) -> None:
+    def __init__(self, board: "SimBoard", baudrate: int, line: LineFormat = FORMAT_8N1) -> None:
         self._board = board
         self._baudrate = baudrate
+        self.line = line
         self._rx = bytearray()
         self.written = bytearray()
         self.closed = False
@@ -157,6 +175,9 @@ class SimUart:
         vref = bool(board.lines.inputs & pins.VREF_OK)
         if board.r59 and board.uart_loopback and vref and self._baudrate <= board.uart_max_baud:
             self._rx += data
+        answer = board.target_receive(data, self.line, vref)
+        if answer and board.r59:
+            self._rx += answer
 
     def feed(self, data: bytes) -> None:
         """Bytes sent by a simulated target."""
@@ -185,11 +206,13 @@ class SimSampleIo:
     ``soft_uart_max_baud`` the samples are lost (gaps of a too slow host). Idle chunks take
     real time, so the pump does not spin."""
 
-    def __init__(self, board: "SimBoard") -> None:
+    def __init__(self, board: "SimBoard", line: LineFormat = FORMAT_8N1) -> None:
         self._board = board
+        self.line = line
         self._pending: list[bytes] = []
         self._target = bytearray()
-        self._encoder = soft.Encoder(tx=soft.RX)
+        self._encoder = soft.Encoder(tx=soft.RX, line=line)
+        self._tx_decoder = soft.Decoder(rx=soft.TX, line=line)
         self.rate = 0
         self.closed = False
 
@@ -211,6 +234,10 @@ class SimSampleIo:
         samples = self._pending.pop(0)
         board = self._board
         vref = bool(board.lines.inputs & pins.VREF_OK)
+        if board.uart_target is not None:
+            answer = board.target_receive(self._tx_decoder.feed(samples), self.line, vref)
+            if answer:
+                self._target += self._encoder.encode(answer)
         fast = self.rate > board.soft_uart_max_baud * soft.OVERSAMPLE
         tx_idle = all(v & soft.TX for v in samples)
         out = bytearray()
@@ -260,6 +287,8 @@ class SimBoard:
         self.soft_uart_max_baud = 230_400
         """Fault injection limit: faster software UART loses samples (TS-14)."""
         self.soft_uart: SimSampleIo | None = None
+        self.uart_target: SimUartTarget | None = None
+        """Simulated target on the UART lines (STM32 bootloader, ...)."""
         self._lock = threading.Lock()
         self._open_sessions = 0
 
@@ -284,18 +313,24 @@ class SimBoard:
         bus.set_frequency(frequency_hz)
         return self._open(SPI_SESSION_MASK), bus
 
-    def open_uart(self, baudrate: int) -> SimUart:
+    def open_uart(self, baudrate: int, line: LineFormat = FORMAT_8N1) -> SimUart:
         self._open(0)
-        self.uart = SimUart(self, baudrate)
+        self.uart = SimUart(self, baudrate, line)
         return self.uart
 
-    def open_soft_uart(self, baudrate: int) -> soft.SoftUart:
+    def open_soft_uart(self, baudrate: int, line: LineFormat = FORMAT_8N1) -> soft.SoftUart:
         def factory() -> SimSampleIo:
             self._open(0)
-            self.soft_uart = SimSampleIo(self)
+            self.soft_uart = SimSampleIo(self, line)
             return self.soft_uart
 
-        return soft.open_with(factory, baudrate, self.serial)
+        return soft.open_with(factory, baudrate, self.serial, line)
+
+    def target_receive(self, data: bytes, line: LineFormat, vref: bool) -> bytes:
+        target = self.uart_target
+        if target is None or not data or not vref or line != target.line:
+            return b""
+        return target.receive(data)
 
     def read_eeprom(self) -> bytes:
         self.check_alive()
@@ -316,6 +351,7 @@ class SimBoard:
         # Without a session the FT232H returns to UART mode: resistors define the lines.
         self.lines.value = pins.resistor_default()
         self.lines.outputs = pins.CONTROL_OUT
+        self.lines_written()
 
     @property
     def is_open(self) -> bool:
@@ -328,6 +364,10 @@ class SimBoard:
     # --- lines ------------------------------------------------------------------
 
     def lines_written(self) -> None:
+        if self.uart_target is not None:
+            value = self.lines.value
+            aux = bool(value & pins.AUX_DATA) if value & pins.AUX_DIR else None
+            self.uart_target.pins(bool(value & pins.RST10_DIR), aux)
         if self.ice40 is not None:
             reset = bool(self.lines.value & pins.RST10_DIR)
             self.ice40.creset(reset, self.spi_selected)

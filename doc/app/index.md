@@ -11,7 +11,7 @@ Program z graficznym interfejsem do obsługi programatora Uniprog (Windows, Pyth
 | [Architektura](architektura.md) | warstwy i pakiety, wątki, automat stanów urządzenia, interfejsy, model zadań, błędy, logowanie |
 | [Obsługa programatora](sprzet.md) | mapa bitów GPIO, stany trybów, kolejność przejść, blokady, EEPROM FT232H, sterownik USB |
 | [Narzędzia zewnętrzne](narzedzia.md) | OpenOCD, openFPGALoader, flashrom: konfiguracje, polecenia, parsowanie; menedżer narzędzi |
-| [Pamięci](pamieci.md) | wbudowane sterowniki I2C EEPROM i SPI NOR, podgląd hex |
+| [Pamięci](pamieci.md) | wbudowane sterowniki I2C EEPROM i SPI NOR, bootloader STM32 przez UART, podgląd hex |
 | [Model danych](dane.md) | złącza, profile celów, presety projektów, ustawienia, log operacji |
 | [Interfejs](interfejs.md) | okno główne, zakładki, dialogi, zasady prezentacji |
 | [Testy](testy.md) | poziomy testów, symulator, testy sprzętowe, CI |

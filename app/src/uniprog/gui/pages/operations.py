@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from uniprog.core import interlocks, operations
+from uniprog.core.uart import TERMINAL_BAUDS
 from uniprog.errors import ProfileError
 from uniprog.gui import texts
 from uniprog.targets.connectors import CONNECTORS
@@ -29,7 +30,10 @@ from uniprog.tools import openocd
 
 TOOL_ENGINES = ("openocd", "openfpgaloader", "flashrom")
 MEMORY_ENGINES = ("i2c-builtin", "spi-builtin")
-ENGINES = TOOL_ENGINES + MEMORY_ENGINES
+UART_ENGINES = ("stm32-uart",)
+ENGINES = TOOL_ENGINES + MEMORY_ENGINES + UART_ENGINES
+FILE_DIALOG_ENGINES = TOOL_ENGINES + UART_ENGINES
+"""Engines whose "read" asks for the output file first (no hex view)."""
 
 
 class OperationsPage(QWidget):
@@ -85,6 +89,11 @@ class OperationsPage(QWidget):
         self.boot0 = QComboBox()
         for value, label in texts.OP_BOOT0_CHOICES:
             self.boot0.addItem(label, value)
+        self.baud = QComboBox()
+        for baud in TERMINAL_BAUDS:
+            self.baud.addItem(f"{baud} bit/s", baud)
+        self.entry = QCheckBox(texts.OP_UART_ENTRY)
+        self.entry.setChecked(True)
 
         self.engine_box = QComboBox()
         self.engine_box.activated.connect(
@@ -97,6 +106,8 @@ class OperationsPage(QWidget):
         self.form.addRow(texts.OP_ADDRESS, self.address_edit)
         self.form.addRow(texts.OP_TARGET_CFG, self.cfg_row)
         self.form.addRow(texts.OP_SPEED, self.speed)
+        self.form.addRow(texts.OP_BAUD, self.baud)
+        self.form.addRow("", self.entry)
         self.form.addRow("", self.verify)
         self.form.addRow(texts.OP_I2C_ADDRESS, self.i2c_address)
         self.form.addRow("", self.i2c_power)
@@ -165,6 +176,9 @@ class OperationsPage(QWidget):
             bus = "I2C" if engine == "i2c-builtin" else "SPI"
             self.info.setText(texts.OP_INFO_MEMORY.format(bus=bus, profile=profile.name))
             self.file_edit.setPlaceholderText(texts.OP_MEMORY_FILE_HINT)
+        elif engine in UART_ENGINES:
+            self.info.setText(texts.OP_INFO_UART.format(profile=profile.name, line=profile.line))
+            self.file_edit.setPlaceholderText(texts.OP_FILE_HINT)
         else:
             tool = texts.ENGINE_NAMES.get(engine, engine)
             self.info.setText(texts.OP_INFO.format(tool=tool, profile=profile.name))
@@ -185,6 +199,14 @@ class OperationsPage(QWidget):
         if not (spi_engine and connector == "tc2050"):
             self.host_reset.setChecked(False)
         self._set_row_visible(self.boot0, self._boot0_available())
+        uart_engine = engine in UART_ENGINES
+        self._set_row_visible(self.speed, not uart_engine)
+        self._set_row_visible(self.baud, uart_engine)
+        self._set_row_visible(
+            self.entry, uart_engine and connector == "tc2050" and bool(profile.entry)
+        )
+        if uart_engine:
+            self.baud.setCurrentIndex(max(self.baud.findData(profile.baud), 0))
         self._set_row_visible(
             self.jtagsel,
             profile.aux == "jtagsel" and connector == "tc2050" and engine == "openfpgaloader",
@@ -256,6 +278,8 @@ class OperationsPage(QWidget):
             "host_reset": self.host_reset.isChecked(),
             "jtagsel": self.jtagsel.isChecked(),
             "boot0": "" if self.boot0.currentData() is None else self.boot0.currentData(),
+            "baudrate": self.baud.currentData(),
+            "entry": self.entry.isChecked(),
         }
 
     def apply_values(self, values: dict[str, Any]) -> None:
@@ -270,6 +294,7 @@ class OperationsPage(QWidget):
             ("allow_power", self.i2c_power),
             ("host_reset", self.host_reset),
             ("jtagsel", self.jtagsel),
+            ("entry", self.entry),
         ):
             value = values.get(key)
             if isinstance(value, bool):
@@ -277,6 +302,9 @@ class OperationsPage(QWidget):
         boot0 = values.get("boot0", "")
         index = self.boot0.findData(boot0 if isinstance(boot0, int) else None)
         self.boot0.setCurrentIndex(max(index, 0))
+        baud = values.get("baudrate")
+        if isinstance(baud, int) and self.baud.findData(baud) >= 0:
+            self.baud.setCurrentIndex(self.baud.findData(baud))
         address = values.get("i2c_address")
         if isinstance(address, int):
             index = self.i2c_address.findData(address)
@@ -328,6 +356,8 @@ class OperationsPage(QWidget):
             host_reset=self.host_reset.isChecked() and self.host_reset.isVisibleTo(self),
             boot0=self.boot0_value(),
             jtagsel=self.jtagsel.isChecked() and self.jtagsel.isVisibleTo(self),
+            baudrate=int(self.baud.currentData()) if self.engine in UART_ENGINES else None,
+            entry=self.entry.isChecked(),
         )
 
     def _warnings(self) -> list[str]:
@@ -364,7 +394,7 @@ class OperationsPage(QWidget):
 
     def request(self, operation: str) -> None:
         output = None
-        if operation in operations.OUTPUT_OPERATIONS and self.engine in TOOL_ENGINES:
+        if operation in operations.OUTPUT_OPERATIONS and self.engine in FILE_DIALOG_ENGINES:
             name, _ = QFileDialog.getSaveFileName(self, texts.OP_READ_TO, "odczyt.bin", "*.bin")
             if not name:
                 return

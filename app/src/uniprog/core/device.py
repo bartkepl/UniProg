@@ -35,6 +35,7 @@ from uniprog.core.events import (
     VariantDetected,
 )
 from uniprog.core.jobs import Job, JobContext, JobResult, new_workdir, run_steps
+from uniprog.core.uart_entry import UartLink
 from uniprog.errors import CancelledError, DeviceError, InterlockError, UniprogError
 from uniprog.hw import pins, variant
 from uniprog.hw.board import Board, BoardProvider, DeviceInfo, Session, UartPort
@@ -66,6 +67,7 @@ class DeviceService:
         self._board: Board | None = None
         self._session: Session | None = None
         self._bus_session: Session | None = None
+        self._uart_link: UartLink | None = None
         self._last_lines: int | None = None
         self._last_scan = 0.0
         self.devices: list[DeviceInfo] = []
@@ -595,6 +597,11 @@ class DeviceService:
     def _open_bus(self, job: Job, ctx: JobContext) -> None:
         """MPSSE allows one mode at a time: the bus session replaces the GPIO session."""
         assert self._board is not None
+        if job.bus == "uart":
+            link = UartLink(self._board, int(job.bus_hz), job.uart_line, job.uart_software)
+            self._uart_link = link
+            ctx.uart = link
+            return
         if job.bus == "i2c":
             session, i2c = self._board.open_i2c(job.bus_hz)
             ctx.i2c = i2c
@@ -606,6 +613,13 @@ class DeviceService:
         session.control.write(pins.DEFAULT, pins.CONTROL_OUT)
 
     def _close_bus(self) -> None:
+        link = self._uart_link
+        self._uart_link = None
+        if link is not None:
+            try:
+                link.close()
+            except DeviceError as exc:
+                log.warning("UART link close failed: %s", exc.message)
         session = self._bus_session
         self._bus_session = None
         if session is None:

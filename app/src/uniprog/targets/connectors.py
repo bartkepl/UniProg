@@ -15,6 +15,7 @@ class Interface(StrEnum):
     JTAG = "jtag"
     SPI = "spi"
     I2C = "i2c"
+    UART = "uart"
 
 
 class PinRole(StrEnum):
@@ -104,7 +105,7 @@ def _soic8() -> Layout:
     return Layout(positions=positions, pin1_mark=True)
 
 
-_TAG_IFACES = (Interface.SWD, Interface.JTAG, Interface.SPI)
+_TAG_IFACES = (Interface.SWD, Interface.JTAG, Interface.SPI, Interface.UART)
 
 TC2030 = Connector(
     id="tc2030",
@@ -171,6 +172,8 @@ CONNECTORS: dict[str, Connector] = {c.id: c for c in (TC2030, TC2050, SOIC8)}
 _R = PinRole
 _VREF = Signal("VREF", _R.VREF)
 _GND = Signal("GND", _R.GND)
+DASH = "\u2013"
+"""Unused pin, en dash as in doc/uniprog.md chapter 2."""
 
 SIGNALS: dict[Interface, dict[str, dict[int, Signal]]] = {
     Interface.SWD: {
@@ -237,6 +240,30 @@ SIGNALS: dict[Interface, dict[str, dict[int, Signal]]] = {
             8: Signal("MOSI", _R.OUT),
             9: _GND,
             10: Signal("RST hosta", _R.RESET),
+        },
+    },
+    # UART (ADR 0015): wires from the header to the target UART (Custom connection);
+    # the target RX goes to TXD, the target TX to RXD.
+    Interface.UART: {
+        "tc2030": {
+            1: _VREF,
+            2: Signal(DASH, _R.NC),
+            3: Signal(DASH, _R.NC),
+            4: Signal("RXD", _R.IN),
+            5: _GND,
+            6: Signal("TXD", _R.OUT),
+        },
+        "tc2050": {
+            1: _VREF,
+            2: Signal(DASH, _R.NC),
+            3: _GND,
+            4: Signal("TXD", _R.OUT),
+            5: _GND,
+            6: Signal("RXD", _R.IN),
+            7: Signal("AUX", _R.AUX),
+            8: Signal(DASH, _R.NC),
+            9: _GND,
+            10: Signal("nRESET", _R.RESET),
         },
     },
     Interface.I2C: {
