@@ -75,7 +75,7 @@ jobs:
             -Dprefer_static=true -Dtests=disabled -Ddocumentation=disabled \
             -Dman-pages=disabled -Dich_descriptors_tool=disabled -Dbash_completion=disabled \
             -Drpmc=disabled -Duse_git_version=disabled -Dc_link_args=-static
-          meson compile -C build flashrom
+          meson compile -C build flashrom:executable
       - name: Check
         working-directory: flashrom
         run: |
