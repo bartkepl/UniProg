@@ -193,6 +193,26 @@ OP_I2C_ADDRESS = "Adres pamięci:"
 OP_I2C_POWER = "Zasilaj pamięć z programatora, gdy na J4.8 nie ma napięcia (ok. 3.0 V)"
 OP_HOST_RESET = "Trzymaj host w resecie na czas operacji (pin 10 złącza TC2050)"
 OP_MEMORY_FILE_HINT = "BIN lub Intel HEX (zapis i weryfikacja)"
+OPTIONS_TITLE = "Option bytes"
+OPTIONS_HEADER = "Sterownik OpenOCD {driver}, odczyt: {value}"
+OPTIONS_UNTESTED = (
+    "Zapis option bytes nie został jeszcze sprawdzony na sprzęcie. Bity RDP nie są "
+    "zapisywane (zabezpieczenie odczytu zmienia wyłącznie operacja „Zdejmij RDP”). "
+    "Nowe ustawienia mogą wymagać resetu lub odłączenia zasilania układu."
+)
+OPTIONS_COLUMNS = ("Pole", "Wartość", "Opis")
+OPTIONS_RAW = "Wartość rejestru (brak mapy pól dla tej rodziny):"
+OPTIONS_RAW_MAPPED = "Wartość rejestru:"
+OPTIONS_VALUE = "Do zapisu: {value} — zmienione pola: {count}"
+OPTIONS_BAD_VALUE = "Nieprawidłowa wartość rejestru."
+OPTIONS_WRITE = "Zapisz option bytes…"
+OPTIONS_WRITE_TITLE = "Zapis option bytes"
+OPTIONS_CONFIRM = (
+    "<p>Zmieniane pola:</p><ul>{changes}</ul>"
+    "<p>Po zapisie program odczyta option bytes i porówna je z żądaną wartością. "
+    "Błędne ustawienia (np. watchdog sprzętowy, BOOT) mogą utrudnić dalszą pracę "
+    "z układem. Kontynuować?</p>"
+)
 SCAN_TITLE = "Skanowanie magistrali I2C"
 SCAN_RESULT = "Urządzenia, które odpowiedziały: {found}"
 SCAN_NONE = "Żadne urządzenie nie odpowiedziało. Sprawdź zasilanie pamięci i klips."

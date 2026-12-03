@@ -59,7 +59,7 @@ Wywołanie: `openocd -f {adapter.cfg} -f {target_cfg} -c "{polecenia}"`, `target
 | odczyt | `init; reset halt; flash read_bank 0 {plik}; reset run; shutdown` |
 | reset | `init; reset run; shutdown` |
 | zdjęcie RDP (STM32) | `init; reset halt; {rodzina} unlock 0; reset halt; shutdown` — kasuje cały flash; po operacji wymagane odłączenie zasilania targetu (power cycle) |
-| option bytes (STM32) | odczyt (etap M2) i zapis (etap M5, po weryfikacji map pól na sprzęcie) poleceniami sterownika rodziny (`options_read` / `options_write` w `stm32f1x`, `stm32f2x`; `option_read` / `option_write` w `stm32l4x`, `stm32h7x`); profil rodziny określa sterownik (`flash_driver`) i rejestr odczytu (`option_reg`, domyślnie 0x20 dla `stm32l4x`, 0x1C dla `stm32h7x`); sterownik `stm32lx` (L0) nie udostępnia odczytu option bytes — przycisk nieaktywny |
+| option bytes (STM32) | odczyt i zapis poleceniami sterownika rodziny (`options_read` / `options_write` w `stm32f1x`, `stm32f2x`; `option_read` / `option_write <bank> <offset> <wartość> <maska>` w `stm32l4x`, `stm32h7x` — zapis H7 przez OPTSR_PRG 0x20, odczyt OPTSR_CUR 0x1C); profil rodziny określa sterownik (`flash_driver`) i rejestr odczytu (`option_reg`, domyślnie 0x20 dla `stm32l4x`); odczyt wypełnia okno *Option bytes*, zapis z odczytem w tej samej sesji i porównaniem, bity RDP poza zapisem (ADR 0019); sterownik `stm32lx` (L0) nie udostępnia option bytes — przycisk nieaktywny |
 
 Adres jest wymagany dla plików BIN (WF-21); dla ELF i HEX pomijany. Bez pliku konfiguracji celu (profil „Urządzenie JTAG” bez wskazanego pliku) dostępna jest tylko identyfikacja: `init; scan_chain; shutdown`.
 

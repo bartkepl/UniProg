@@ -6,6 +6,7 @@ from pathlib import Path
 
 from uniprog.hw import pins
 from uniprog.targets.connectors import Interface
+from uniprog.tools import stm32_options
 
 
 def _hex(value: int) -> str:
@@ -134,7 +135,7 @@ def supports(operation: str, family: dict[str, object]) -> bool:
     driver = str(family.get("flash_driver", ""))
     if operation == "rdp-unlock":
         return bool(driver)
-    if operation == "option-bytes":
+    if operation in ("option-bytes", "option-bytes-write"):
         return driver in _OPTIONS_READ or driver in _OPTION_READ_REG
     return True
 
@@ -148,6 +149,8 @@ class OpenOcdParser:
     verify_failed: bool = False
     error: str = ""
     info: list[str] = field(default_factory=list)
+    options: list[str] = field(default_factory=list)
+    """Option bytes lines of options_read / option_read (tools/stm32_options.py)."""
     dpidr: str = ""
     examination_failed: bool = False
     access_locked: bool = False
@@ -187,6 +190,8 @@ class OpenOcdParser:
         info = self._INFO.search(line)
         if info:
             self.info.append(info.group(1))
+        if stm32_options.is_option_line(line):
+            self.options.append(line.removeprefix("Info : ").strip())
         return None
 
     def failure(self) -> str:

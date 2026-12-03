@@ -1,5 +1,6 @@
 """Main window: device bar, target panel, tabs, presets (doc/app/interfejs.md 1)."""
 
+import dataclasses
 import logging
 import os
 import time
@@ -54,6 +55,7 @@ from uniprog.gui.dialogs.driver_dialog import DriverDialog
 from uniprog.gui.dialogs.eeprom_dialog import EepromDialog
 from uniprog.gui.dialogs.first_run_dialog import FirstRunDialog, Step
 from uniprog.gui.dialogs.hex_dialog import HexDialog
+from uniprog.gui.dialogs.option_bytes_dialog import OptionBytesDialog
 from uniprog.gui.dialogs.tools_dialog import ToolsDialog
 from uniprog.gui.dialogs.uart_dialog import UartActions, UartDialog
 from uniprog.gui.dialogs.update_dialog import UpdateDialog
@@ -70,7 +72,7 @@ from uniprog.storage import applog, joblog, paths, presets
 from uniprog.storage import settings as settings_store
 from uniprog.storage.settings import Settings
 from uniprog.targets.model import Preset, Profile
-from uniprog.tools import locate, wdi
+from uniprog.tools import locate, stm32_options, wdi
 from uniprog.update import velopack as updater
 
 log = logging.getLogger(__name__)
@@ -115,6 +117,8 @@ class MainWindow(QMainWindow):
         self.last_uart_loopback = ""
         self._hinted: set[tuple[str, str]] = set()
         self.scan_box: QMessageBox | None = None
+        self.last_request: operations.OperationRequest | None = None
+        self.options_dialog: OptionBytesDialog | None = None
 
         self.device_label = QLabel(texts.DEVICE_NONE)
         self.vref_label = QLabel()
@@ -847,6 +851,9 @@ class MainWindow(QMainWindow):
             dialog.finished.connect(lambda _=0, d=dialog: self.hex_dialogs.remove(d))
             self.hex_dialogs.append(dialog)
             dialog.show()
+        state = result.results.get("options")
+        if isinstance(state, stm32_options.OptionState):
+            self._show_options(state)
         found = result.results.get("scan")
         if isinstance(found, list):
             text = (
@@ -857,6 +864,33 @@ class MainWindow(QMainWindow):
             box = QMessageBox(QMessageBox.Icon.Information, texts.SCAN_TITLE, text, parent=self)
             box.open()
             self.scan_box = box
+
+    def _show_options(self, state: stm32_options.OptionState) -> None:
+        request = self.last_request
+        family = request.family if request else None
+        family_id = family.id if family else ""
+        family_name = family.name if family else state.driver
+        if self.options_dialog is not None and self.options_dialog.family_id == family_id:
+            self.options_dialog.set_state(state)
+            self.options_dialog.raise_()
+            return
+        dialog = OptionBytesDialog(state, family_id, family_name, self.write_options, self)
+        dialog.finished.connect(lambda _=0: setattr(self, "options_dialog", None))
+        self.options_dialog = dialog
+        dialog.show()
+
+    def write_options(self, state: stm32_options.OptionState, value: int) -> bool:
+        """Option bytes write with the selection of the read (WF-23)."""
+        if self.last_request is None:
+            return False
+        request = dataclasses.replace(
+            self.last_request,
+            operation="option-bytes-write",
+            file=None,
+            option_state=state,
+            option_value=value,
+        )
+        return self.run_operation(request)
 
     def _update_device_bar(self) -> None:
         state_text = texts.DEVICE_STATES[self.device_state.value]
@@ -893,6 +927,7 @@ class MainWindow(QMainWindow):
         if not self.device.submit(job):
             self.statusBar().showMessage(texts.JOB_REJECTED)
             return False
+        self.last_request = request
         self.busy = True
         self._update_device_bar()
         return True

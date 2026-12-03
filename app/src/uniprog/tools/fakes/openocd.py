@@ -80,9 +80,52 @@ def main(args: list[str]) -> int:
             ]
         )
     if "option" in commands:
-        emit(["Option Register: <0x1fffc000> = 0x0fffaaed", "read protection: 0xaa (level 0)"])
+        emit(option_session(commands))
     emit(["shutdown command invoked"])
     return 0
+
+
+def option_session(commands: str) -> list[str]:
+    """Option bytes of the four STM32 flash drivers (OpenOCD 0.12.0 output formats).
+
+    A write in the same command string changes the value printed by the read after it;
+    the ``verify-fail`` scenario ignores the write.
+    """
+    f1 = {"wdg": "soft", "stop": "no ", "stdby": "no ", "data": 0x00FF}
+    f2 = 0x0EC
+    reg = 0xFFEFF8AA
+    lines: list[str] = []
+    for command in (c.strip() for c in commands.split(";")):
+        words = command.split()
+        keep = scenario() == "verify-fail"
+        if command.startswith("stm32f1x options_write") and not keep:
+            f1["wdg"] = "soft" if "SWWDG" in words else "hard"
+            f1["stop"] = "no " if "NORSTSTOP" in words else ""
+            f1["stdby"] = "no " if "NORSTSTNDBY" in words else ""
+            f1["data"] = int(words[words.index("USEROPT") + 1], 0)
+            lines += ["stm32x write options complete.", "INFO: power cycle is required"]
+        elif command.startswith("stm32f1x options_read"):
+            lines += [
+                "option byte register = 0x3fffffc",
+                "write protection register = 0xffffffff",
+                "read protection: off",
+                f"watchdog: {f1['wdg']}ware",
+                f"stop mode: {f1['stop']}reset generated upon entry",
+                f"standby mode: {f1['stdby']}reset generated upon entry",
+                f"user data = 0x{f1['data']:02x}",
+            ]
+        elif command.startswith("stm32f2x options_write") and not keep:
+            f2 = int(words[3], 0)
+            lines += ["stm32f2x write options complete."]
+        elif command.startswith("stm32f2x options_read"):
+            lines += [f"stm32f2x user_options 0x{f2:03X}"]
+        elif " option_write " in command and not keep:
+            value, mask = int(words[4], 0), int(words[5], 0)
+            reg = (reg & ~mask) | (value & mask)
+            lines += [f"{words[0]} Option written."]
+        elif " option_read " in command:
+            lines += [f"Option Register: <0x400220{int(words[3], 0):02x}> = 0x{reg:08x}"]
+    return lines
 
 
 if __name__ == "__main__":

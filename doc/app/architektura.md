@@ -33,6 +33,8 @@ app/src/uniprog/
 │   ├── process.py     uruchamianie procesu, strumień linii, przerwanie, timeout
 │   ├── openocd.py     generator konfiguracji adaptera, polecenia, parser postępu
 │   ├── fpga.py        openFPGALoader: polecenia, parser postępu
+│   ├── stm32_options.py option bytes STM32: parser odczytu, mapy pól, polecenia zapisu (ADR 0019)
+│   ├── wdi.py         instalacja WinUSB przez wdi-simple z podniesieniem uprawnień (ADR 0018)
 │   ├── flashrom.py    flashrom: polecenia, parser (v1.x)
 │   ├── fakes/         atrapy OpenOCD i openFPGALoadera (testy, tryb --sim)
 │   └── manager.py     menedżer narzędzi: wydania, pobieranie, SHA-256, instalacja

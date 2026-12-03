@@ -14,7 +14,7 @@ from uniprog.core.jobs import Job, JobContext, Step
 from uniprog.errors import CancelledError, ProfileError, ToolError, VerifyError
 from uniprog.targets.connectors import Interface
 from uniprog.targets.model import Family, Profile
-from uniprog.tools import fpga, openocd
+from uniprog.tools import fpga, openocd, stm32_options
 from uniprog.tools.locate import ToolInfo
 from uniprog.tools.process import run_process
 
@@ -39,6 +39,7 @@ OPERATION_TITLES = {
     "reset": "Reset",
     "rdp-unlock": "Zdjęcie zabezpieczenia odczytu (RDP)",
     "option-bytes": "Odczyt option bytes",
+    "option-bytes-write": "Zapis option bytes",
     "load-sram": "Ładowanie SRAM",
     "program-flash": "Zapis flash konfiguracyjnego",
     "scan": "Skanowanie magistrali I2C",
@@ -65,6 +66,9 @@ class OperationRequest:
     """I2C: the programmer may supply the memory when J4.8 has no voltage (BL-5)."""
     host_reset: bool = False
     """SPI on the 10-pin connector: hold the host in reset (pin 10, WF-42)."""
+    option_state: stm32_options.OptionState | None = None
+    """Option bytes read before the write (``option-bytes-write``, WF-23)."""
+    option_value: int | None = None
 
 
 def parse_address(text: str) -> int | None:
@@ -159,6 +163,8 @@ class ToolStep:
         if result.timed_out:
             raise ToolError(f"{info.spec.title}: przekroczony czas operacji.")
         ctx.results["info"] = list(self.parser.info)
+        if isinstance(self.parser, openocd.OpenOcdParser):
+            ctx.results["option_lines"] = list(self.parser.options)
         if isinstance(self.parser, openocd.OpenOcdParser) and self.parser.verify_failed:
             raise VerifyError("Weryfikacja nie powiodła się: dane różnią się od pliku.", 0)
         if isinstance(self.parser, openocd.OpenOcdParser) and self.parser.failure():
@@ -168,6 +174,36 @@ class ToolStep:
             reason = self.parser.error or f"kod wyjścia {result.returncode}"
             raise ToolError(f"{info.spec.title}: {reason}")
         ctx.progress(1.0)
+
+
+class OptionBytesStep:
+    """Option state from the OpenOCD output; after a write — comparison (WF-23)."""
+
+    title = "Option bytes"
+    weight = 0.02
+
+    def __init__(
+        self,
+        driver: str,
+        register: int | None,
+        before: stm32_options.OptionState | None = None,
+        requested: int | None = None,
+    ) -> None:
+        self.driver = driver
+        self.register = register
+        self.before = before
+        self.requested = requested
+
+    def run(self, ctx: JobContext) -> None:
+        state = stm32_options.parse(self.driver, ctx.results.get("option_lines", []), self.register)
+        if self.before is not None and self.requested is not None:
+            problem = stm32_options.verify(self.before, self.requested, state)
+            if problem:
+                raise VerifyError(problem, 0)
+            ctx.log(f"Option bytes zapisane i zgodne z odczytem: 0x{self.requested:08X}")
+        elif state is None:
+            raise ToolError("Brak odczytu option bytes w wyjściu OpenOCD.")
+        ctx.results["options"] = state
 
 
 def _openocd_target(request: OperationRequest) -> str:
@@ -183,7 +219,10 @@ def _openocd_target(request: OperationRequest) -> str:
 def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
     profile = request.profile
     operation = request.operation
-    if operation not in profile.operations:
+    allowed = operation in profile.operations or (
+        operation == "option-bytes-write" and "option-bytes" in profile.operations
+    )
+    if not allowed:
         raise ProfileError(f"Profil {profile.name} nie obsługuje operacji {operation}.")
     if request.engine in MEMORY_ENGINES:
         from uniprog.core.memory_ops import build_memory_job
@@ -215,11 +254,19 @@ def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
         address = (
             request.address if (request.file and request.file.suffix.lower() == ".bin") else None
         )
-        tcl = (
-            openocd.commands(operation, family, request.file, address)
-            if target
-            else "init; scan_chain; shutdown"
-        )
+        driver = str(family.get("flash_driver", ""))
+        if operation == "option-bytes-write":
+            state, value = request.option_state, request.option_value
+            if state is None or value is None:
+                raise ProfileError("Najpierw odczytaj option bytes.")
+            reason = stm32_options.refusal(state, value)
+            if reason:
+                raise ProfileError(reason)
+            tcl = stm32_options.write_commands(state, value)
+        elif target:
+            tcl = openocd.commands(operation, family, request.file, address)
+        else:
+            tcl = "init; scan_chain; shutdown"
 
         def openocd_args(ctx: JobContext) -> list[str]:
             config = ctx.workdir / "uniprog-adapter.cfg"
@@ -232,6 +279,13 @@ def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
             return [*args, "-c", tcl]
 
         steps.append(ToolStep(title, tool, resolve, openocd_args, openocd.OpenOcdParser()))
+        if operation == "option-bytes":
+            register = stm32_options.read_register(driver, family)
+            steps.append(OptionBytesStep(driver, register))
+        elif operation == "option-bytes-write":
+            before = request.option_state
+            assert before is not None
+            steps.append(OptionBytesStep(driver, before.register, before, request.option_value))
     else:
         freq = request.speed_khz * 1000 if request.speed_khz else None
 
@@ -248,6 +302,8 @@ def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
         "operation": operation,
         "file": request.file.name if request.file else "",
     }
+    if operation == "option-bytes-write" and request.option_value is not None:
+        record["options"] = f"0x{request.option_value:08X}"
     return Job(
         title=title,
         steps=steps,
