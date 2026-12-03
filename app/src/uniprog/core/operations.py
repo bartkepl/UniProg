@@ -71,6 +71,8 @@ class OperationRequest:
     option_value: int | None = None
     boot0: int | None = None
     """AUX (TC2050 pin 7) level held for the whole operation; None: not driven (WF-22)."""
+    jtagsel: bool = False
+    """Gowin: JTAGSEL_N held low through AUX with the cable ``uniprog`` (WF-31)."""
 
 
 def parse_address(text: str) -> int | None:
@@ -250,6 +252,10 @@ def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
         profile.aux != "boot0" or request.connector != "tc2050" or tool != "openocd"
     ):
         raise ProfileError("BOOT0 przez AUX wymaga profilu z BOOT0 i złącza TC2050.")
+    if request.jtagsel and (
+        profile.aux != "jtagsel" or request.connector != "tc2050" or tool != "openfpgaloader"
+    ):
+        raise ProfileError("JTAGSEL_N przez AUX wymaga profilu Gowin i złącza TC2050.")
 
     if tool == "openocd":
         if not openocd.supports(operation, family):
@@ -300,7 +306,10 @@ def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
         freq = request.speed_khz * 1000 if request.speed_khz else None
 
         def fpga_args(ctx: JobContext) -> list[str]:
-            return fpga.arguments(operation, ctx.serial, request.file, freq, request.verify)
+            cable = fpga.CABLE_UNIPROG if request.jtagsel else fpga.CABLE_V1
+            return fpga.arguments(
+                operation, ctx.serial, request.file, freq, request.verify, cable=cable
+            )
 
         steps.append(ToolStep(title, tool, resolve, fpga_args, fpga.FpgaParser()))
 

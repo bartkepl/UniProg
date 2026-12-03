@@ -95,7 +95,7 @@ Moduły `uniprog.tools.fakes.openocd` i `uniprog.tools.fakes.openfpgaloader` odt
 | flash | `openFPGALoader -c {kabel} --vid {VID} --pid {PID} --usb-serial-num {SN} [--freq {Hz}] -f [--verify] {plik}` |
 
 - `{VID}`, `{PID}`: para Uniprog z `hw/pins.py` (ADR 0014).
-- `{kabel}`: `ft232` (v1); `uniprog` od v1.x — kabel istnieje tylko we własnym buildzie (ADR 0012, WF-31).
+- `{kabel}`: `ft232`; `uniprog`, gdy w zakładce „Operacje” zaznaczono *Utrzymuj JTAGSEL_N = 0* (profil z `aux = "jtagsel"`, złącze TC2050; WF-31). Kabel `uniprog` istnieje tylko we własnym buildzie (ADR 0012); openFPGALoader bez niego kończy pracę komunikatem `uniprog not found`, który program zamienia na wskazówkę instalacji z menedżera narzędzi. Bajty kabla wylicza `fpga.uniprog_cable_bytes()` z `hw/pins.py`; test porównuje je z łatką.
 - Postęp: wzorzec `(\d+(?:\.\d+)?)%` w liniach `Load SRAM`, `Writing`, `Erasing`, `Verifying`.
 - Błędy: linie zawierające `Error`, `fail`, kod wyjścia ≠ 0.
 - Wersja minimalna: 1.0.0. Detekcja: `openFPGALoader --Version`.

@@ -8,7 +8,18 @@ from typing import ClassVar
 from uniprog.hw import pins
 
 CABLE_V1 = "ft232"
-"""Cable used in v1; the ``uniprog`` cable exists only in the own build (ADR 0012)."""
+"""Cable without AUX control: the lines outside JTAG keep their resistor state."""
+CABLE_UNIPROG = "uniprog"
+"""Cable of the own build (ADR 0012, patch 0001): Uniprog VID/PID, JTAG layout as in
+OpenOCD, AUX driven low (``AUX_DIR = 1``, ``AUX_DATA = 0``) for Gowin JTAGSEL_N (WF-31)."""
+
+
+def uniprog_cable_bytes() -> tuple[int, int, int, int]:
+    """(low value, low direction, high value, high direction) of the ``uniprog`` cable,
+    derived from ``hw/pins.py``; the patch in tools/openfpgaloader/patches must match."""
+    value = pins.OPENOCD_INIT_JTAG | pins.AUX_DIR
+    direction = pins.OPENOCD_DIR_AUX
+    return value & 0xFF, direction & 0xFF, value >> 8, direction >> 8
 
 
 def arguments(
@@ -62,6 +73,11 @@ class FpgaParser:
             self.progress = max(self.progress, start + (end - start) * percent)
             return self.progress
         lowered = line.lower()
+        if f"{CABLE_UNIPROG} not found" in lowered:
+            self.error = (
+                "openFPGALoader bez kabla uniprog — zainstaluj openFPGALoader z menedżera "
+                "narzędzi (build Uniprog, ADR 0012)."
+            )
         if ("error" in lowered or "fail" in lowered) and not self.error:
             self.error = line.strip()
         if re.search(r"idcode|model|manufacturer|family", lowered):

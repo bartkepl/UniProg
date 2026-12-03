@@ -533,3 +533,8 @@ OP_BOOT0_CHOICES = (
     (0, "0 — start z pamięci flash"),
     (1, "1 — bootloader systemowy"),
 )
+OP_JTAGSEL = "Utrzymuj JTAGSEL_N = 0 (pin 7, kabel uniprog)"
+OP_JTAGSEL_TIP = (
+    "Gowin z pinami JTAG użytymi jako GPIO: pin 7 trzyma JTAGSEL_N w stanie niskim przez cały "
+    "czas operacji. Wymaga openFPGALoadera z menedżera narzędzi (build Uniprog)."
+)

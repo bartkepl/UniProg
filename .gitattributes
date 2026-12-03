@@ -1,2 +1,4 @@
 # Shell scripts must keep LF line endings
 *.sh text eol=lf
+# Patches for external tools keep the line endings of the upstream sources.
+*.patch -text

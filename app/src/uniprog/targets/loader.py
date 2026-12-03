@@ -34,7 +34,7 @@ _PROFILE_KEYS = {
     "order",
 }
 
-AUX_ROLES = ("", "boot0")
+AUX_ROLES = ("", "boot0", "jtagsel")
 """Roles of the AUX line a profile can declare (WF-22)."""
 
 
@@ -129,7 +129,7 @@ def parse_profile(data: dict[str, Any], source: str = "") -> Profile:
 
     aux = data.get("aux", "")
     if aux not in AUX_ROLES:
-        raise ProfileError("Pole „aux” przyjmuje wartość „boot0”.", source)
+        raise ProfileError("Pole „aux” przyjmuje wartość „boot0” albo „jtagsel”.", source)
 
     families: list[Family] = []
     for entry in data.get("family", []):

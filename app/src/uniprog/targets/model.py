@@ -60,7 +60,8 @@ class Profile:
     """"{connector}.{pin}" -> label."""
     host_reset: bool = False
     aux: str = ""
-    """Role of TC2050 pin 7 (AUX) the program may drive: "boot0" (WF-22)."""
+    """Role of TC2050 pin 7 (AUX) the program may drive: "boot0" (WF-22), "jtagsel"
+    (Gowin JTAGSEL_N held low by the openFPGALoader cable ``uniprog``, WF-31)."""
     speed_default: int | None = None
     speed_max: int | None = None
     families: tuple[Family, ...] = ()

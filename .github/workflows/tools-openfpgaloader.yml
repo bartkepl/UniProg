@@ -64,7 +64,7 @@ jobs:
           shopt -s nullglob
           for patch in ../uniprog/tools/openfpgaloader/patches/*.patch; do
             echo "apply $patch"
-            git apply --verbose "$patch"
+            git apply --verbose --ignore-whitespace "$patch"
           done
       - name: Build
         working-directory: openFPGALoader
@@ -76,7 +76,12 @@ jobs:
         working-directory: openFPGALoader
         run: |
           ./build/openFPGALoader.exe --Version
-          ./build/openFPGALoader.exe --list-cables | head -40
+          ./build/openFPGALoader.exe --list-cables > cables.txt
+          head -40 cables.txt
+          # Patch 0001 adds the cable "uniprog" (ADR 0012).
+          if ls ../uniprog/tools/openfpgaloader/patches/0001-*.patch >/dev/null 2>&1; then
+            grep -E "^uniprog +0x1209:0x0001" cables.txt
+          fi
           # Self-contained: only Windows system DLLs may be imported.
           if ldd build/openFPGALoader.exe | grep -i ucrt64; then
             echo "MSYS2 DLL dependency found" >&2

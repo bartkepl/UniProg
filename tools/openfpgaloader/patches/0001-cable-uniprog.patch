@@ -1,0 +1,12 @@
+diff --git a/src/cable.hpp b/src/cable.hpp
+index be163ef..0aa6c57 100644
+--- a/src/cable.hpp
++++ b/src/cable.hpp
+@@ -134,6 +134,7 @@ static std::map <std::string, cable_t> cable_list = {
+ 	{"sipeed_slogic_combo8", CMSIS_CL(0xd6e7, 0x3507                                   )},
+ 	{"steppenprobe",       FTDI_SER(0x0403, 0x6010, FTDI_INTF_A, 0x58, 0xFB, 0x00, 0x99)},
+ 	{"tigard",             FTDI_SER(0x0403, 0x6010, FTDI_INTF_B, 0x08, 0x3B, 0x00, 0x00)},
++	{"uniprog",            FTDI_SER(0x1209, 0x0001, FTDI_INTF_A, 0x38, 0xFB, 0x04, 0xCF)},
+ 	{"usb-blaster",        CABLE_DEF(MODE_USBBLASTER, 0x09Fb, 0x6001                   )},
+ 	{"usb-blaster_1",      CABLE_DEF(MODE_USBBLASTER, 0x09Fb, 0x6002                   )},
+ 	{"usb-blaster_2",      CABLE_DEF(MODE_USBBLASTER, 0x09Fb, 0x6003                   )},

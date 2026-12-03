@@ -670,7 +670,11 @@ openFPGALoader -c ft232 --vid 0x1209 --pid 0x0001 design.bit      # SRAM
 openFPGALoader -c ft232 --vid 0x1209 --pid 0x0001 -f design.bit   # flash konfiguracyjny przez JTAG
 ```
 
-Kabel `ft232` (wartości 0x08/0x0B na obu bajtach) z VID/PID nadpisanym opcjami `--vid` i `--pid` nie wymaga zmian w programatorze; stan pinów opisuje rozdz. 13. Kabel `uniprog` (JTAGSEL_N przez AUX) istnieje wyłącznie we własnym buildzie openFPGALoadera (ADR 0012).
+Kabel `ft232` (wartości 0x08/0x0B na obu bajtach) z VID/PID nadpisanym opcjami `--vid` i `--pid` nie wymaga zmian w programatorze; stan pinów opisuje rozdz. 13. Kabel `uniprog` istnieje wyłącznie we własnym buildzie openFPGALoadera (ADR 0012, łatka `tools/openfpgaloader/patches/0001-cable-uniprog.patch`): VID/PID Uniprog, dolny bajt 0x38/0xFB (jak `layout_init` JTAG w OpenOCD), górny bajt 0x04/0xCF — `AUX_DIR = 1`, `AUX_DATA = 0`, więc pin 7 TC2050 (JTAGSEL_N w Gowin) pozostaje w stanie niskim przez całą operację.
+
+```sh
+openFPGALoader -c uniprog --usb-serial-num UP000001 -f design.fs   # Gowin z JTAGSEL_N = 0
+```
 
 ### 17.4 flashrom (SPI, v1.x)
 

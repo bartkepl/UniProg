@@ -52,7 +52,7 @@ Geometria stopek (widok od strony płytki, rysunki Tag-Connect):
 | `warnings` | list[str] | nie | ostrzeżenia wyróżnione w instrukcji i przed pierwszą operacją (WF-14) |
 | `labels` | table | nie | `"{złącze}.{pin}" = "etykieta"` |
 | `host_reset` | bool | nie | opcja trzymania hosta w resecie (pin 10) |
-| `aux` | string | nie | rola pinu 7 TC2050 sterowanego przez program: `boot0` (WF-22) |
+| `aux` | string | nie | rola pinu 7 TC2050 sterowanego przez program: `boot0` (WF-22), `jtagsel` (Gowin, kabel `uniprog`, WF-31) |
 | `speed` | table | nie | `default`, `max` (kHz) |
 | `[[family]]` | array of tables | nie | warianty: `id`, `name`, pola specyficzne dla silnika |
 

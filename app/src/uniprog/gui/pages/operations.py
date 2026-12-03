@@ -79,6 +79,8 @@ class OperationsPage(QWidget):
         self.i2c_power = QCheckBox(texts.OP_I2C_POWER)
         self.i2c_power.setChecked(True)
         self.host_reset = QCheckBox(texts.OP_HOST_RESET)
+        self.jtagsel = QCheckBox(texts.OP_JTAGSEL)
+        self.jtagsel.setToolTip(texts.OP_JTAGSEL_TIP)
         self.boot0 = QComboBox()
         for value, label in texts.OP_BOOT0_CHOICES:
             self.boot0.addItem(label, value)
@@ -93,6 +95,7 @@ class OperationsPage(QWidget):
         self.form.addRow("", self.i2c_power)
         self.form.addRow("", self.host_reset)
         self.form.addRow(texts.OP_BOOT0, self.boot0)
+        self.form.addRow("", self.jtagsel)
         self.form_box = QWidget()
         self.form_box.setLayout(self.form)
 
@@ -113,7 +116,7 @@ class OperationsPage(QWidget):
         for widget in (self.file_edit, self.address_edit, self.cfg_edit):
             widget.textEdited.connect(lambda _=None: self.values_changed.emit())
         self.speed.valueChanged.connect(lambda _=None: self.values_changed.emit())
-        for check in (self.verify, self.i2c_power, self.host_reset):
+        for check in (self.verify, self.i2c_power, self.host_reset, self.jtagsel):
             check.toggled.connect(lambda _=None: self.values_changed.emit())
         self.i2c_address.currentIndexChanged.connect(lambda _=None: self.values_changed.emit())
         self.boot0.currentIndexChanged.connect(lambda _=None: self.values_changed.emit())
@@ -166,6 +169,10 @@ class OperationsPage(QWidget):
         if not (engine == "spi-builtin" and connector == "tc2050"):
             self.host_reset.setChecked(False)
         self._set_row_visible(self.boot0, self._boot0_available())
+        self._set_row_visible(
+            self.jtagsel,
+            profile.aux == "jtagsel" and connector == "tc2050" and engine == "openfpgaloader",
+        )
         base = params.get("flash_base")
         if openocd_engine and isinstance(base, int) and not self.address_edit.text():
             self.address_edit.setText(f"0x{base:08X}")
@@ -231,6 +238,7 @@ class OperationsPage(QWidget):
             "i2c_address": self.i2c_address.currentData(),
             "allow_power": self.i2c_power.isChecked(),
             "host_reset": self.host_reset.isChecked(),
+            "jtagsel": self.jtagsel.isChecked(),
             "boot0": "" if self.boot0.currentData() is None else self.boot0.currentData(),
         }
 
@@ -245,6 +253,7 @@ class OperationsPage(QWidget):
             ("verify", self.verify),
             ("allow_power", self.i2c_power),
             ("host_reset", self.host_reset),
+            ("jtagsel", self.jtagsel),
         ):
             value = values.get(key)
             if isinstance(value, bool):
@@ -302,6 +311,7 @@ class OperationsPage(QWidget):
             allow_power=self.i2c_power.isChecked(),
             host_reset=self.host_reset.isChecked() and self.host_reset.isVisibleTo(self),
             boot0=self.boot0_value(),
+            jtagsel=self.jtagsel.isChecked() and self.jtagsel.isVisibleTo(self),
         )
 
     def _warnings(self) -> list[str]:
