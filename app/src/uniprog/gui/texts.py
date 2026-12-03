@@ -538,3 +538,13 @@ OP_JTAGSEL_TIP = (
     "Gowin z pinami JTAG użytymi jako GPIO: pin 7 trzyma JTAGSEL_N w stanie niskim przez cały "
     "czas operacji. Wymaga openFPGALoadera z menedżera narzędzi (build Uniprog)."
 )
+
+# --- engines (WF-41) ------------------------------------------------------------------
+OP_ENGINE = "Silnik:"
+ENGINE_NAMES = {
+    "openocd": "OpenOCD",
+    "openfpgaloader": "openFPGALoader",
+    "flashrom": "flashrom (build Uniprog)",
+    "spi-builtin": "wbudowany (SPI)",
+    "i2c-builtin": "wbudowany (I2C)",
+}

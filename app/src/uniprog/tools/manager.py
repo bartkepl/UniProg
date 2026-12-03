@@ -94,6 +94,12 @@ SOURCES: dict[str, Source] = {
         ".sha256",
         tag_prefix="tools-openfpgaloader-v",
     ),
+    "flashrom": Source(
+        "bartkepl/UniProg",
+        r"flashrom-win64\.zip$",
+        ".sha256",
+        tag_prefix="tools-flashrom-v",
+    ),
 }
 
 

@@ -15,7 +15,7 @@ from pathlib import Path
 @dataclass(frozen=True)
 class ToolSpec:
     name: str
-    """Tool id: "openocd", "openfpgaloader"."""
+    """Tool id: "openocd", "openfpgaloader", "flashrom"."""
     title: str
     executable: str
     version_args: tuple[str, ...]
@@ -39,7 +39,15 @@ OPENFPGALOADER = ToolSpec(
     r"openFPGALoader v?(\d+)\.(\d+)\.(\d+)",
     (1, 0, 0),
 )
-TOOLS: dict[str, ToolSpec] = {t.name: t for t in (OPENOCD, OPENFPGALOADER)}
+FLASHROM = ToolSpec(
+    "flashrom",
+    "flashrom",
+    "flashrom.exe",
+    ("--version",),
+    r"flashrom v?(\d+)\.(\d+)\.(\d+)",
+    (1, 4, 0),
+)
+TOOLS: dict[str, ToolSpec] = {t.name: t for t in (OPENOCD, OPENFPGALOADER, FLASHROM)}
 
 
 @dataclass(frozen=True)

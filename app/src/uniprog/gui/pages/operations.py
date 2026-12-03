@@ -27,7 +27,7 @@ from uniprog.targets.connectors import CONNECTORS
 from uniprog.targets.model import Family, Profile
 from uniprog.tools import openocd
 
-TOOL_ENGINES = ("openocd", "openfpgaloader")
+TOOL_ENGINES = ("openocd", "openfpgaloader", "flashrom")
 MEMORY_ENGINES = ("i2c-builtin", "spi-builtin")
 ENGINES = TOOL_ENGINES + MEMORY_ENGINES
 
@@ -36,6 +36,7 @@ class OperationsPage(QWidget):
     run_requested = Signal(object)
     """Emitted with an ``OperationRequest`` after the user confirmed the operation."""
     values_changed = Signal()
+    engine_selected = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -85,7 +86,13 @@ class OperationsPage(QWidget):
         for value, label in texts.OP_BOOT0_CHOICES:
             self.boot0.addItem(label, value)
 
+        self.engine_box = QComboBox()
+        self.engine_box.activated.connect(
+            lambda _=0: self.engine_selected.emit(str(self.engine_box.currentData()))
+        )
+
         self.form = QFormLayout()
+        self.form.addRow(texts.OP_ENGINE, self.engine_box)
         self.form.addRow(texts.OP_FILE, file_row)
         self.form.addRow(texts.OP_ADDRESS, self.address_edit)
         self.form.addRow(texts.OP_TARGET_CFG, self.cfg_row)
@@ -145,6 +152,13 @@ class OperationsPage(QWidget):
             self._refresh()
             return
         assert profile is not None
+        self.engine_box.blockSignals(True)
+        self.engine_box.clear()
+        for name in profile.engines:
+            self.engine_box.addItem(texts.ENGINE_NAMES.get(name, name), name)
+        self.engine_box.setCurrentIndex(max(self.engine_box.findData(engine), 0))
+        self.engine_box.blockSignals(False)
+        self._set_row_visible(self.engine_box, len(profile.engines) > 1)
         params = family.params if family else {}
         memory = engine in MEMORY_ENGINES
         if memory:
@@ -152,7 +166,7 @@ class OperationsPage(QWidget):
             self.info.setText(texts.OP_INFO_MEMORY.format(bus=bus, profile=profile.name))
             self.file_edit.setPlaceholderText(texts.OP_MEMORY_FILE_HINT)
         else:
-            tool = "OpenOCD" if engine == "openocd" else "openFPGALoader"
+            tool = texts.ENGINE_NAMES.get(engine, engine)
             self.info.setText(texts.OP_INFO.format(tool=tool, profile=profile.name))
             self.file_edit.setPlaceholderText(texts.OP_FILE_HINT)
         openocd_engine = engine == "openocd"
@@ -162,11 +176,13 @@ class OperationsPage(QWidget):
         self._set_row_visible(self.verify, not openocd_engine)
         self._set_row_visible(self.i2c_address, engine == "i2c-builtin")
         self._set_row_visible(self.i2c_power, engine == "i2c-builtin")
+        spi_engine = engine in ("spi-builtin", "flashrom")
         self._set_row_visible(
             self.host_reset,
-            engine == "spi-builtin" and connector == "tc2050" and profile.host_reset,
+            spi_engine and connector == "tc2050" and profile.host_reset,
         )
-        if not (engine == "spi-builtin" and connector == "tc2050"):
+        self._set_row_visible(self.verify, not openocd_engine)
+        if not (spi_engine and connector == "tc2050"):
             self.host_reset.setChecked(False)
         self._set_row_visible(self.boot0, self._boot0_available())
         self._set_row_visible(

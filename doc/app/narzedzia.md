@@ -100,22 +100,23 @@ Moduły `uniprog.tools.fakes.openocd` i `uniprog.tools.fakes.openfpgaloader` odt
 - Błędy: linie zawierające `Error`, `fail`, kod wyjścia ≠ 0.
 - Wersja minimalna: 1.0.0. Detekcja: `openFPGALoader --Version`.
 
-## 4. flashrom (`tools/flashrom.py`, v1.x)
+## 4. flashrom (`tools/flashrom.py`)
 
-Oficjalny flashrom nie obsługuje pary VID/PID Uniprog (`ft2232_spi` dobiera VID/PID wyłącznie przez `type=`). Silnik jest dostępny od v1.x z własnym buildem zawierającym `type=uniprog` (ADR 0014).
+Oficjalny flashrom nie obsługuje pary VID/PID Uniprog (`ft2232_spi` dobiera VID/PID wyłącznie przez `type=`). Silnik działa z własnym buildem (`tools-flashrom.yml`, łatka `tools/flashrom/patches/0001-ft2232-spi-type-uniprog.patch`, ADR 0014): tylko programator `ft2232_spi`, łączenie statyczne. Typ `uniprog`: VID/PID 0x1209:0x0001, dolny bajt `DIO_DIR = J1P3_DIR = 1`, `I2C_EN = 0` (wyjścia), GPIOL2 (`RST10_DIR`) wolny dla `gpiol2=H`; górny bajt `LED_ACT = 1`, pozostałe wyjścia ACBUS w stanie 0 (`MODE_SWD = 0` — mux na JTAG/SPI). Test porównuje wartości łatki z `hw/pins.py`.
 
-Programator: `ft2232_spi:type=uniprog,serial={SN},divisor={N}[,gpiol2=H]`; `gpiol2=H` przy resecie hosta (WF-42).
+Programator: `ft2232_spi:type=uniprog,serial={SN},divisor={N}[,gpiol2=H]`; `divisor` — najmniejsza liczba parzysta, przy której 60 MHz / `divisor` nie przekracza prędkości z zakładki „Operacje”; `gpiol2=H` przy resecie hosta (WF-42). Wybór silnika: pole *Silnik* w zakładce „Operacje” dla profili z kilkoma silnikami (pamiętany dla profilu, zapisywany w presecie jako `engine`). Nazwa układu przy kilku dopasowaniach: parametr rodziny `flashrom_chip` (`-c`).
 
 | Operacja | Argumenty |
 |---|---|
 | identyfikacja | `-p {prog} --flash-name` |
 | odczyt | `-p {prog} -r {plik}` |
-| zapis | `-p {prog} -w {plik}` (flashrom weryfikuje po zapisie) |
+| zapis | `-p {prog} -w {plik}` (flashrom weryfikuje po zapisie; bez weryfikacji `-n`) |
 | weryfikacja | `-p {prog} -v {plik}` |
 | kasowanie | `-p {prog} -E` |
+| zdjęcie ochrony | `-p {prog} --wp-disable --wp-range=0,0` |
 | wybór układu | `-c {nazwa}` przy kilku dopasowaniach (lista z wyjścia przekazywana do GUI) |
 
-Wynik: `VERIFIED`, `Erase/write done`, kod wyjścia. flashrom jest opcjonalny: brak narzędzia wyłącza silnik „flashrom” w profilach SPI, silnik wbudowany pozostaje.
+Wynik: `VERIFIED`, `Erase/write done`, kod wyjścia. Postęp według etapów (`Reading flash`, `Erasing and writing`, `Verifying flash`). Błędy: `No EEPROM/flash device found`, `FAILED`, linie zaczynające się od `Error`; przy kilku pasujących definicjach — komunikat z listą nazw. Wersja minimalna: 1.4.0, detekcja `flashrom --version`. flashrom jest opcjonalny: bez narzędzia operacje silnika „flashrom” kończą się komunikatem o braku programu, silnik wbudowany pozostaje.
 
 ## 5. Menedżer narzędzi (`tools/manager.py`)
 
@@ -125,7 +126,7 @@ Wynik: `VERIFIED`, `Erase/write done`, kod wyjścia. flashrom jest opcjonalny: b
 |---|---|---|---|
 | OpenOCD | GitHub `xpack-dev-tools/openocd-xpack`, `releases/latest` | `xpack-openocd-{wersja}-win32-x64.zip` | SHA-256 z pliku `.sha` obok |
 | openFPGALoader | GitHub `bartkepl/UniProg`, wydania z tagiem `tools-openfpgaloader-v{wersja}` | `openFPGALoader-win64.zip` | SHA-256 z pliku `.sha256` obok |
-| flashrom (v1.x) | GitHub `bartkepl/UniProg`, wydania z tagiem `tools-flashrom-v{wersja}` | `flashrom-win64.zip` | SHA-256 z pliku `.sha256` obok |
+| flashrom | GitHub `bartkepl/UniProg`, wydania z tagiem `tools-flashrom-v{wersja}` (workflow `tools-flashrom.yml`) | `flashrom-win64.zip` (z licencjami, łatkami i `SOURCE.txt`) | SHA-256 z pliku `.sha256` obok |
 
 ### 5.2 Instalacja
 

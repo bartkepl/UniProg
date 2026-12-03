@@ -34,7 +34,7 @@ Zadania realizowane kolejno.
 | S4 | zapis option bytes STM32 (WF-23): mapy pól rodzin wg dokumentacji ST, oznaczenie „niesprawdzone na sprzęcie” do czasu H4 | M5 | testy jednostkowe, atrapa OpenOCD | wykonane (ADR 0019) |
 | S5 | samodzielny plik openFPGALoadera z buildu w CI | M6 | CI | wykonane (ADR 0012); publikacja wydania po upublicznieniu repozytorium |
 | S6 | UART programowy (ADR 0016, U-2) | M8 | symulator | wykonane; prędkość maksymalna z TS-14 (H6) |
-| S7 | M7: tryb seryjny, BOOT0 przez AUX, kabel `uniprog` w openFPGALoaderze, iCE40 SRAM, flashrom `type=uniprog` (łatki we własnych buildach) | M7 | symulator, atrapy | – |
+| S7 | M7: tryb seryjny, BOOT0 przez AUX, kabel `uniprog` w openFPGALoaderze, iCE40 SRAM, flashrom `type=uniprog` (łatki we własnych buildach) | M7 | symulator, atrapy | wykonane; wydania narzędzi po upublicznieniu repozytorium |
 | S8 | M8: bootloader STM32 przez UART, most RFC 2217 i esptool, AVR UPDI, MSP430 BSL, opcjonalnie com0com (ADR 0016, U-3…U-6) | M8 | symulator | – |
 | S9 | dokumentacja użytkownika, tabela stanu w [index.md](index.md), oznaczenie funkcji niesprawdzonych na sprzęcie | M6 | – | – |
 | S10 | instrukcje testów TS-06…TS-08 i TS-10 dla sprzętu niedostępnego: potrzebny sprzęt, połączenie, kroki, oczekiwane wyniki, wpis do protokołu | M6 | – | – |
@@ -73,7 +73,7 @@ FPGA (TS-06), SPI NOR (TS-07), I2C EEPROM (TS-08) i praca dwóch programatorów 
 |---|---|---|
 | identyfikacja USB | VID/PID 0x1209:0x0001 (PID testowy pid.codes) w EEPROM FT232H; pierwszy zapis w FT_PROG | ADR 0014 |
 | sterownik | WinUSB tylko dla pary Uniprog, instalacja przez `wdi-simple`, Zadig jako ścieżka zastępcza | ADR 0011 |
-| SPI NOR | v1: implementacja wbudowana; flashrom od v1.x we własnym buildzie z `type=uniprog` | ADR 0014 |
+| SPI NOR | implementacja wbudowana; flashrom we własnym buildzie z `type=uniprog` jako drugi silnik | ADR 0014 |
 | FPGA | v1: openFPGALoader z kablem `ft232` i `--vid`/`--pid`; kabel `uniprog` (JTAGSEL_N przez AUX) od v1.x we własnym buildzie | ADR 0012 |
 | narzędzia zewnętrzne | zmiany w narzędziach wyłącznie jako lokalne łatki we własnych buildach w CI tego repozytorium; projekt nie zgłasza zmian do innych projektów | ADR 0012, 0014 |
 | instalator | Velopack, bez podpisu (ostrzeżenie SmartScreen przy pierwszej instalacji) | ADR 0008 |

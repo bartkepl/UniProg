@@ -45,7 +45,7 @@ Każde wymaganie v1 ma kryterium akceptacji; testy z [testy.md](testy.md) odwoł
 | WF-30 | FPGA przez openFPGALoader: wykrycie układu, ładowanie SRAM, zapis flash konfiguracyjnego, weryfikacja. | v1 | Na GW1N-9 (TC2050) i jednym układzie innego producenta. |
 | WF-31 | Gowin z JTAG użytym jako GPIO: JTAGSEL_N utrzymywany przez kabel `uniprog` (ADR 0012). | v1.x | Zależne od builda openFPGALoadera z CI. |
 | WF-40 | SPI NOR wbudowane: JEDEC ID, rozmiar z SFDP, odczyt, kasowanie (sektor/całość), zapis, weryfikacja, zdjęcie ochrony bloków. | v1 | Na W25Qxx: zapis i weryfikacja pliku 1 MiB. |
-| WF-41 | SPI NOR przez flashrom we własnym buildzie z `type=uniprog` (ADR 0014), z tymi samymi operacjami. | v1.x | Wybór silnika w profilu/presecie. |
+| WF-41 | SPI NOR przez flashrom we własnym buildzie z `type=uniprog` (ADR 0014), z tymi samymi operacjami. | v1.x | Wybór silnika w zakładce „Operacje” i presecie. |
 | WF-42 | Trzymanie hosta w resecie (pin 10) przy SPI na złączu 10-pin. | v1 | `RST10_DIR = 1` przez czas operacji. |
 | WF-43 | Ładowanie SRAM iCE40 bez flasha (CRESET_B, CDONE). | v1.x | – |
 | WF-50 | I2C EEPROM 24C01…24CM01: skan magistrali, odczyt, zapis, weryfikacja, kasowanie (0xFF). | v1 | Na 24C02 i 24C256 w klipsie i w układzie. |

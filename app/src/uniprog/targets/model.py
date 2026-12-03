@@ -9,8 +9,8 @@ from uniprog.targets.connectors import Interface
 ENGINES: frozenset[str] = frozenset(
     {"openocd", "openfpgaloader", "spi-builtin", "flashrom", "i2c-builtin"}
 )
-ENGINES_LATER: frozenset[str] = frozenset({"flashrom"})
-"""Engines listed in profiles but not available in v1 (ADR 0014)."""
+ENGINES_LATER: frozenset[str] = frozenset()
+"""Engines listed in profiles but not yet available (none since the own flashrom build)."""
 
 OPERATIONS: frozenset[str] = frozenset(
     {

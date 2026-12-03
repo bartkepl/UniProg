@@ -14,7 +14,7 @@ from uniprog.core.jobs import Job, JobContext, Step
 from uniprog.errors import CancelledError, ProfileError, ToolError, VerifyError
 from uniprog.targets.connectors import Interface
 from uniprog.targets.model import Family, Profile
-from uniprog.tools import fpga, openocd, stm32_options
+from uniprog.tools import flashrom, fpga, openocd, stm32_options
 from uniprog.tools.locate import ToolInfo
 from uniprog.tools.process import run_process
 
@@ -27,7 +27,7 @@ OUTPUT_OPERATIONS = {"read"}
 DESTRUCTIVE = {"erase", "rdp-unlock", "program-flash", "unprotect"}
 """Operations that need a confirmation in the GUI."""
 
-ENGINE_TOOL = {"openocd": "openocd", "openfpgaloader": "openfpgaloader"}
+ENGINE_TOOL = {"openocd": "openocd", "openfpgaloader": "openfpgaloader", "flashrom": "flashrom"}
 MEMORY_ENGINES = {"i2c-builtin", "spi-builtin"}
 
 OPERATION_TITLES = {
@@ -129,7 +129,7 @@ class ToolStep:
         tool: str,
         resolve: ToolResolver,
         arguments: Callable[[JobContext], list[str]],
-        parser: openocd.OpenOcdParser | fpga.FpgaParser,
+        parser: openocd.OpenOcdParser | fpga.FpgaParser | flashrom.FlashromParser,
     ) -> None:
         self.title = title
         self.tool = tool
@@ -302,6 +302,23 @@ def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
             before = request.option_state
             assert before is not None
             steps.append(OptionBytesStep(driver, before.register, before, request.option_value))
+    elif tool == "flashrom":
+        if request.host_reset and (request.connector != "tc2050" or not profile.host_reset):
+            raise ProfileError("Reset hosta jest dostępny tylko dla SPI na złączu TC2050.")
+        chip = str(request.family.params.get("flashrom_chip", "")) if request.family else ""
+
+        def flashrom_args(ctx: JobContext) -> list[str]:
+            return flashrom.arguments(
+                operation,
+                ctx.serial,
+                request.file,
+                request.speed_khz,
+                request.verify,
+                request.host_reset,
+                chip,
+            )
+
+        steps.append(ToolStep(title, tool, resolve, flashrom_args, flashrom.FlashromParser()))
     else:
         freq = request.speed_khz * 1000 if request.speed_khz else None
 

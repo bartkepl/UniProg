@@ -122,6 +122,8 @@ class MainWindow(QMainWindow):
         self.scan_box: QMessageBox | None = None
         self.last_request: operations.OperationRequest | None = None
         self.serial_runner: serial.SerialRunner | None = None
+        self.engine_choice: dict[str, str] = {}
+        """Engine chosen per profile when no preset decides (WF-41)."""
         self.serial_dialog: SerialDialog | None = None
         self.serial_timer = QTimer(self)
         self.serial_timer.setInterval(100)
@@ -191,6 +193,7 @@ class MainWindow(QMainWindow):
         self._build_menus()
         self.target_panel.selection_changed.connect(self._on_selection_changed)
         self.operations_page.run_requested.connect(self.run_operation)
+        self.operations_page.engine_selected.connect(self.select_engine)
         self.operations_page.values_changed.connect(self._mark_modified)
         self.cancel_button.clicked.connect(self.cancel_operation)
         if profile_errors:
@@ -1088,12 +1091,22 @@ class MainWindow(QMainWindow):
         self._mark_modified()
         self._update_device_bar()
 
+    def select_engine(self, engine: str) -> None:
+        profile = self.target_panel.profile()
+        if profile is None or engine not in profile.engines:
+            return
+        self.engine_choice[profile.id] = engine
+        if self.preset is not None:
+            self.preset.engine = engine
+        self._on_selection_changed()
+
     def _engine(self, profile: Profile | None) -> str:
         if profile is None:
             return ""
         if self.preset is not None and self.preset.engine in profile.engines:
             return self.preset.engine
-        return profile.engines[0]
+        chosen = self.engine_choice.get(profile.id, "")
+        return chosen if chosen in profile.engines else profile.engines[0]
 
     def _mark_modified(self) -> None:
         if self.preset is not None and not self._loading_preset:
@@ -1165,7 +1178,7 @@ class MainWindow(QMainWindow):
         profile = self.target_panel.profile()
         if profile is not None:
             if preset.profile != profile.id or preset.engine not in profile.engines:
-                preset.engine = profile.engines[0]
+                preset.engine = self._engine(profile)
             preset.profile = profile.id
         preset.family = self.target_panel.family_id()
         preset.connector = self.target_panel.connector_id()
