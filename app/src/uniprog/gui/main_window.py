@@ -2,6 +2,7 @@
 
 import logging
 import os
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -51,6 +52,7 @@ from uniprog.gui.dialogs.about_dialog import AboutDialog
 from uniprog.gui.dialogs.board_test_dialog import BoardTestDialog
 from uniprog.gui.dialogs.driver_dialog import DriverDialog
 from uniprog.gui.dialogs.eeprom_dialog import EepromDialog
+from uniprog.gui.dialogs.first_run_dialog import FirstRunDialog, Step
 from uniprog.gui.dialogs.hex_dialog import HexDialog
 from uniprog.gui.dialogs.tools_dialog import ToolsDialog
 from uniprog.gui.dialogs.uart_dialog import UartActions, UartDialog
@@ -73,6 +75,9 @@ from uniprog.update import velopack as updater
 
 log = logging.getLogger(__name__)
 tool_log = logging.getLogger("uniprog.tool")
+
+
+TOOLS_STATE_TTL_S = 15.0
 
 
 class MainWindow(QMainWindow):
@@ -103,6 +108,8 @@ class MainWindow(QMainWindow):
         self.eeprom_dialog: EepromDialog | None = None
         self.test_dialog: BoardTestDialog | None = None
         self.last_board_test = ""
+        self.first_run_dialog: FirstRunDialog | None = None
+        self._tools_cache: tuple[float, dict[str, locate.ToolInfo | None]] | None = None
         self.variant_dialog: VariantDialog | None = None
         self.uart_dialog: UartDialog | None = None
         self.last_uart_loopback = ""
@@ -246,6 +253,8 @@ class MainWindow(QMainWindow):
         menu_help = self.menuBar().addMenu(texts.MENU_HELP)
         updates = menu_help.addAction(texts.ACTION_CHECK_UPDATES)
         updates.triggered.connect(lambda: self.check_updates(silent=False))
+        first_run = menu_help.addAction(texts.ACTION_FIRST_RUN)
+        first_run.triggered.connect(self.open_first_run)
         report = menu_help.addAction(texts.ACTION_DIAG_REPORT)
         report.triggered.connect(self._save_report_interactive)
         about = menu_help.addAction(texts.ACTION_ABOUT)
@@ -270,6 +279,7 @@ class MainWindow(QMainWindow):
 
     def open_tools_dialog(self) -> ToolsDialog:
         dialog = ToolsDialog(self.settings, self.simulated, parent=self)
+        dialog.finished.connect(lambda _=0: setattr(self, "_tools_cache", None))
         dialog.open()
         self.tools_dialog = dialog
         return dialog
@@ -320,6 +330,111 @@ class MainWindow(QMainWindow):
                 )
             lines.append(texts.TOOLS_INFO_LINE.format(tool=spec.title, state=state))
         return "\n".join(lines)
+
+    # --- first run (doc/app/interfejs.md, 5) ---------------------------------------------
+
+    def open_first_run(self) -> FirstRunDialog:
+        steps = [
+            Step(
+                *texts.FIRST_RUN_DRIVER,
+                self._driver_state,
+                self.show_driver_help,
+                texts.FIRST_RUN_OPEN,
+            ),
+            Step(
+                *texts.FIRST_RUN_EEPROM, self._eeprom_state, self.open_eeprom, texts.FIRST_RUN_OPEN
+            ),
+            Step(
+                *texts.FIRST_RUN_TEST,
+                self._board_test_state,
+                self.open_board_test,
+                texts.FIRST_RUN_OPEN,
+            ),
+            Step(
+                *texts.FIRST_RUN_VARIANT,
+                self._variant_state,
+                self.open_variant,
+                texts.FIRST_RUN_OPEN,
+            ),
+            Step(
+                *texts.FIRST_RUN_TOOLS,
+                self._tools_state,
+                self.open_tools_dialog,
+                texts.FIRST_RUN_OPEN,
+            ),
+        ]
+        dialog = FirstRunDialog(steps, self.settings.show_first_run, self._first_run_closed, self)
+        dialog.show()
+        self.first_run_dialog = dialog
+        return dialog
+
+    def _first_run_closed(self, show_on_start: bool) -> None:
+        self.first_run_dialog = None
+        if show_on_start != self.settings.show_first_run:
+            self.settings.show_first_run = show_on_start
+            self._save_settings()
+
+    def _driver_state(self) -> tuple[str, bool | None]:
+        info = self.current_device()
+        if info is None:
+            return texts.FIRST_RUN_NO_DEVICE, None
+        if not info.configured:
+            return texts.FIRST_RUN_UNCONFIGURED, False
+        if not info.driver_ok:
+            return texts.FIRST_RUN_DRIVER_MISSING, False
+        return texts.FIRST_RUN_DRIVER_OK.format(serial=info.serial), True
+
+    def _eeprom_state(self) -> tuple[str, bool | None]:
+        info = self.current_device()
+        if info is None:
+            return texts.FIRST_RUN_NO_DEVICE, None
+        data = self.eeprom_images.get(info.serial)
+        if data is None:
+            return texts.FIRST_RUN_EEPROM_UNREAD, None
+        checks = ft_eeprom.compare(ft_eeprom.decode(data))
+        bad = [c.field for c in checks if c.critical and not c.ok]
+        if bad:
+            return texts.FIRST_RUN_EEPROM_BAD.format(fields=", ".join(bad)), False
+        return texts.FIRST_RUN_EEPROM_OK, True
+
+    def _board_test_state(self) -> tuple[str, bool | None]:
+        info = self.current_device()
+        if info is None:
+            return texts.FIRST_RUN_NO_DEVICE, None
+        found = sorted(paths.logs_dir().glob(f"board-test-{info.serial}-*.json"))
+        if not found:
+            return texts.FIRST_RUN_TEST_NONE, None
+        stamp = found[-1].stem.rsplit("-", 2)[-2]
+        date = f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}" if len(stamp) == 8 else stamp
+        return texts.FIRST_RUN_TEST_DONE.format(date=date), True
+
+    def _variant_state(self) -> tuple[str, bool | None]:
+        info = self.current_device()
+        if info is None:
+            return texts.FIRST_RUN_NO_DEVICE, None
+        effective = self.effective_variant(info.serial)
+        if effective is None:
+            return texts.FIRST_RUN_VARIANT_UNKNOWN, False
+        return texts.FIRST_RUN_VARIANT_STATE.format(value=texts.VARIANT_BAR[effective.value]), True
+
+    def _tools_state(self) -> tuple[str, bool | None]:
+        # Tool detection starts the tools (--version): cached between dialog refreshes.
+        now = time.monotonic()
+        if self._tools_cache is None or now - self._tools_cache[0] > TOOLS_STATE_TTL_S:
+            found = {name: self.resolve_tool(name) for name in ("openocd", "openfpgaloader")}
+            self._tools_cache = (now, found)
+        found = self._tools_cache[1]
+        text = texts.FIRST_RUN_TOOLS_STATE.format(
+            openocd=found["openocd"].version_text
+            if found["openocd"]
+            else texts.FIRST_RUN_TOOL_MISSING,
+            fpga=(
+                found["openfpgaloader"].version_text
+                if found["openfpgaloader"]
+                else texts.FIRST_RUN_TOOL_MISSING
+            ),
+        )
+        return text, all(found.values())
 
     def _show_tools(self) -> None:
         QMessageBox.information(self, texts.ACTION_TOOLS_INFO, self.tools_summary())

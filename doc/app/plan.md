@@ -30,7 +30,7 @@ Zadania realizowane kolejno.
 |---|---|---|---|---|
 | S1 | zapis EEPROM FT232H z programu: kopia zapasowa, obraz ze wzorca z zachowaniem bajtów nieopisanych (spec. rozdz. 6), numer seryjny, odczyt i porównanie po zapisie, ponowna enumeracja | M5 | symulator, atrapa pyftdi | wykonane (ADR 0017) |
 | S2 | instalacja sterownika z programu (`wdi-simple` z własnego buildu w CI, ADR 0011), Zadig jako ścieżka zastępcza | M5 | atrapa, CI | wykonane (ADR 0018) |
-| S3 | dialog pierwszego uruchomienia: sterownik → EEPROM → test płytki → wariant płytki, kroki pomijalne | M5 | pytest-qt | – |
+| S3 | dialog pierwszego uruchomienia: sterownik → EEPROM → test płytki → wariant płytki, kroki pomijalne | M5 | pytest-qt | wykonane |
 | S4 | zapis option bytes STM32 (WF-23): mapy pól rodzin wg dokumentacji ST, oznaczenie „niesprawdzone na sprzęcie” do czasu H4 | M5 | testy jednostkowe, atrapa OpenOCD | – |
 | S5 | samodzielny plik openFPGALoadera z buildu w CI | M6 | CI | – |
 | S6 | UART programowy (ADR 0016, U-2) | M8 | symulator | – |

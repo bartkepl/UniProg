@@ -38,6 +38,8 @@ def run(simulated: bool = False) -> int:
     QApplication.setWindowIcon(QIcon(str(icon)))
     window = create_main_window(simulated)
     window.show()
+    if window.settings.show_first_run:
+        window.open_first_run()
     if window.settings.check_updates_on_start:
         window.check_updates(silent=True)
     code = app.exec()

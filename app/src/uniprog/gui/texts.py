@@ -256,6 +256,32 @@ ACTION_EEPROM = "&EEPROM programatora…"
 ACTION_BOARD_TEST = "&Test płytki…"
 ACTION_DRIVER_HELP = "&Sterownik USB…"
 ACTION_DIAG_REPORT = "Zapisz &raport diagnostyczny…"
+ACTION_FIRST_RUN = "&Pierwsze uruchomienie…"
+FIRST_RUN_TITLE = "Pierwsze uruchomienie"
+FIRST_RUN_INTRO = (
+    "Przygotowanie programatora do pracy. Każdy krok otwiera właściwe okno i można go "
+    "pominąć; stan kroków odświeża się na bieżąco. Okno jest dostępne także w menu Pomoc."
+)
+FIRST_RUN_SHOW_ON_START = "Pokazuj to okno przy uruchomieniu programu"
+FIRST_RUN_OPEN = "Otwórz…"
+FIRST_RUN_NO_DEVICE = "nie wykryto programatora"
+FIRST_RUN_DRIVER = ("Sterownik USB", "WinUSB dla programatora Uniprog (instalacja z programu).")
+FIRST_RUN_DRIVER_OK = "WinUSB działa ({serial})"
+FIRST_RUN_DRIVER_MISSING = "brak sterownika WinUSB"
+FIRST_RUN_UNCONFIGURED = "EEPROM pusty (0403:6014) — najpierw FT_PROG"
+FIRST_RUN_EEPROM = ("EEPROM programatora", "Konfiguracja FT232H zgodna ze wzorcem, numer seryjny.")
+FIRST_RUN_EEPROM_OK = "zgodny ze wzorcem"
+FIRST_RUN_EEPROM_BAD = "niezgodny ze wzorcem: {fields}"
+FIRST_RUN_EEPROM_UNREAD = "jeszcze nie odczytany"
+FIRST_RUN_TEST = ("Test płytki", "Nowa lub naprawiana płytka: test według specyfikacji, rozdz. 18.")
+FIRST_RUN_TEST_DONE = "wykonany ({date})"
+FIRST_RUN_TEST_NONE = "brak zapisanego testu (krok opcjonalny)"
+FIRST_RUN_VARIANT = ("Wariant płytki", "Z R59 lub bez R59 — wykrywany bez podłączonego układu.")
+FIRST_RUN_VARIANT_STATE = "obowiązuje: {value}"
+FIRST_RUN_VARIANT_UNKNOWN = "nieznany — odłącz układ docelowy (bez VREF) lub ustaw ręcznie"
+FIRST_RUN_TOOLS = ("Narzędzia", "OpenOCD (ARM) i openFPGALoader (FPGA).")
+FIRST_RUN_TOOLS_STATE = "OpenOCD: {openocd}, openFPGALoader: {fpga}"
+FIRST_RUN_TOOL_MISSING = "brak"
 DRIVER_TITLE = "Sterownik USB"
 DRIVER_STATE_OK = "Programator {serial}: sterownik WinUSB działa."
 DRIVER_STATE_MISSING = (

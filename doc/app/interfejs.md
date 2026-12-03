@@ -81,7 +81,7 @@ Wyjście narzędzi i komunikaty programu, filtr poziomu, „Kopiuj”, „Zapisz
 
 | Dialog | Zawartość |
 |---|---|
-| Pierwsze uruchomienie | 1. sterownik USB (stan, instalacja), 2. konfiguracja EEPROM programatora, 3. narzędzia (instalacja OpenOCD i openFPGALoadera, wykrycie flashroma od v1.x). Każdy krok można pominąć. |
+| Pierwsze uruchomienie (przy starcie, Pomoc → Pierwsze uruchomienie) | kroki: 1. sterownik USB, 2. EEPROM programatora, 3. test płytki (opcjonalny), 4. wariant płytki, 5. narzędzia (OpenOCD, openFPGALoader; flashrom od v1.x). Każdy krok: stan bieżącego programatora odświeżany co 1 s (✓ wykonany, • do wykonania, bez znaku — nie dotyczy), przycisk otwierający właściwe okno. Każdy krok można pominąć; pole „Pokazuj to okno przy uruchomieniu programu” (`ui.show_first_run`). |
 | Programator → EEPROM programatora | tabela pól: nazwa, miejsce w FT_PROG, wzorzec, odczyt, zgodność; ponowny odczyt, zapis obrazu do pliku `.bin`; pole numeru seryjnego, zapis konfiguracji Uniprog, zapis obrazu z pliku (przywrócenie kopii), wynik zapisu ze ścieżką kopii (ADR 0017) |
 | Programator → Test płytki | kroki z rozdz. 18 pkt 3–6 specyfikacji (linie sterujące, detekcja napięć, blokada BL-3, translatory przy 1,2 / 1,8 / 3,3 / 5,0 V, Hi-Z, ścieżka TDO, VREF = 0): wybór kroku ustawia linie, pola pomiarów z zakresami, wejścia na żywo z oczekiwanym stanem, potwierdzenia obserwacji; wyniki do logu i pliku `logs/board-test-*.json` |
 | Programator → Sterownik USB | stan sterownika bieżącego programatora, przycisk instalacji WinUSB (`wdi-simple`, okno UAC), wynik i log instalacji, instrukcja Zadig jako ścieżka zastępcza; dla urządzenia 0403:6014 — instrukcja zapisu EEPROM w FT_PROG, instalacja zablokowana (ADR 0018) |

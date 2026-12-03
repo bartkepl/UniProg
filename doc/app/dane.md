@@ -167,6 +167,7 @@ file = "bitstream"
 | Klucz | Znaczenie |
 |---|---|
 | `ui.geometry`, `ui.last_profile`, `ui.last_connector` | stan okna i wybór |
+| `ui.show_first_run` | okno „Pierwsze uruchomienie” przy starcie (domyślnie tak; wyłączane polem wyboru w oknie) |
 | `presets.recent` | 10 ostatnich presetów (ścieżki) |
 | `tools.*` | ścieżki użytkownika do narzędzi |
 | `eeprom.next_serial` | kolejny numer seryjny programatora |

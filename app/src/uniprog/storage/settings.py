@@ -29,6 +29,8 @@ class Settings:
     recent_presets: list[str] = field(default_factory=list)
     next_serial: int = 1
     check_updates_on_start: bool = True
+    show_first_run: bool = True
+    """Show the "Pierwsze uruchomienie" dialog at start (doc/app/interfejs.md, 5)."""
     log_level_file: str = "DEBUG"
     tool_paths: dict[str, str] = field(default_factory=dict)
     """User-selected tool executables by tool id (doc/app/narzedzia.md 5.3)."""
@@ -88,6 +90,7 @@ def load(path: Path | None = None) -> Settings:
         recent_presets=recent[:RECENT_LIMIT],
         next_serial=_get(eeprom, "next_serial", int, 1),
         check_updates_on_start=_get(updates, "check_on_start", bool, True),
+        show_first_run=_get(ui, "show_first_run", bool, True),
         log_level_file=_get(log_table, "level_file", str, "DEBUG"),
         tool_paths=tools,
         programmers=programmers,
@@ -104,6 +107,7 @@ def save(settings: Settings, path: Path | None = None) -> None:
         "last_profile": settings.last_profile,
         "last_family": settings.last_family,
         "last_connector": settings.last_connector,
+        "show_first_run": settings.show_first_run,
     }
     data["presets"] = {**_table(data, "presets"), "recent": settings.recent_presets}
     data["eeprom"] = {**_table(data, "eeprom"), "next_serial": settings.next_serial}
