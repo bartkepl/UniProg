@@ -31,6 +31,7 @@ from uniprog.core.events import (
     BoardTestState,
     DeviceState,
     EepromRead,
+    EepromWritten,
     Event,
     JobFinished,
     JobProgress,
@@ -349,6 +350,8 @@ class MainWindow(QMainWindow):
                     self.test_dialog.set_lines(event.value)
             case EepromRead():
                 self._eeprom_read(event)
+            case EepromWritten():
+                self._eeprom_written(event)
             case BoardTestState():
                 if self.test_dialog is not None:
                     self.test_dialog.state_applied(
@@ -455,11 +458,45 @@ class MainWindow(QMainWindow):
             else:
                 self.log_page.add("uniprog", texts.EEPROM_OK_LOG.format(serial=event.serial))
 
+    def write_eeprom(self, image: bytes) -> None:
+        if self.device is not None:
+            self.device.write_eeprom(image, paths.app_dir() / "eeprom-backup")
+
+    def _eeprom_written(self, event: EepromWritten) -> None:
+        if event.data is not None:
+            self.eeprom_images[event.serial] = event.data
+        if self.eeprom_dialog is not None and self.eeprom_dialog.serial == event.serial:
+            self.eeprom_dialog.write_done(event.ok, event.message, event.backup, event.data)
+        if not event.ok:
+            text = texts.EEPROM_WRITE_FAILED.format(message=event.message)
+            self.log_page.add("uniprog", text, "error")
+            self.statusBar().showMessage(text)
+            return
+        new_serial = ft_eeprom.decode(event.data).serial if event.data else ""
+        if new_serial and new_serial != event.serial and event.serial in self.settings.programmers:
+            # Board settings (variant) follow the board to its new serial number.
+            self.settings.programmers.setdefault(
+                new_serial, dict(self.settings.programmers[event.serial])
+            )
+            self._save_settings()
+        self.log_page.add(
+            "uniprog",
+            texts.EEPROM_WRITE_LOG.format(
+                serial=event.serial, serial_new=new_serial or "-", backup=event.backup
+            ),
+        )
+
     def open_eeprom(self) -> EepromDialog | None:
         if self.device is None or self.device_state is not DeviceState.IDLE:
             QMessageBox.information(self, texts.EEPROM_TITLE, texts.NO_DEVICE_FOR_ACTION)
             return None
-        dialog = EepromDialog(self.device_serial, self.request_eeprom, self)
+        dialog = EepromDialog(
+            self.device_serial,
+            self.request_eeprom,
+            self,
+            request_write=self.write_eeprom,
+            known_serials=[*self.settings.programmers, *(d.serial for d in self.device.devices)],
+        )
         self.eeprom_dialog = dialog
         dialog.finished.connect(lambda _=0: setattr(self, "eeprom_dialog", None))
         data = self.eeprom_images.get(self.device_serial)

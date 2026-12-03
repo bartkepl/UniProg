@@ -174,6 +174,8 @@ class SimBoard:
         self.i2c_short = False
         """Fault injection: J4.8 shorted, the programmer supply does not rise (BL-4)."""
         self.eeprom = ft_eeprom.build_image(serial)
+        self.eeprom_write_error = False
+        """Fault injection: the checksum word is not written (verification fails)."""
         self.r59 = False
         """R59 fitted (ADR 0015): MP_TDO follows MP_TDI without VREF, UART receives."""
         self.uart_loopback = False
@@ -212,6 +214,15 @@ class SimBoard:
     def read_eeprom(self) -> bytes:
         self.check_alive()
         return bytes(self.eeprom)
+
+    def write_eeprom(self, image: bytes) -> None:
+        self.check_alive()
+        if len(image) != ft_eeprom.SIZE:
+            raise DeviceError("Nieprawidłowy rozmiar obrazu EEPROM.", self.serial)
+        data = bytearray(image)
+        if self.eeprom_write_error:
+            data[0xFE:0x100] = self.eeprom[0xFE:0x100]
+        self.eeprom = bytes(data)
 
     def session_closed(self) -> None:
         with self._lock:

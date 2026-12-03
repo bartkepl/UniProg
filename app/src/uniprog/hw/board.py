@@ -95,6 +95,12 @@ class Board(Protocol):
         """Configuration EEPROM image (256 bytes); allowed with the GPIO session open."""
         ...
 
+    def write_eeprom(self, image: bytes) -> None:
+        """Write the whole EEPROM image (256 bytes, checksum included); allowed with the
+        GPIO session open. FT232H loads the new configuration after re-enumeration;
+        the caller verifies the write by reading back."""
+        ...
+
     def open_uart(self, baudrate: int) -> UartPort:
         """UART session (8N1, no flow control); no other session may be open."""
         ...

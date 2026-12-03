@@ -38,6 +38,9 @@ class FakeGpio:
     def read_eeprom(self, addr: int, length: int, size: int) -> bytes:
         return bytes(range(length))
 
+    def overwrite_eeprom(self, data: bytes, dry_run: bool = True) -> None:
+        self.eeprom_written = (bytes(data), dry_run)
+
     def close(self) -> None:
         self.closed = True
         self.is_connected = False
@@ -226,3 +229,13 @@ def test_provider_reports_unconfigured_device(monkeypatch: pytest.MonkeyPatch) -
     assert not info.configured and not info.driver_ok
     assert (info.vid, info.pid) == (pins.FTDI_VID, pins.FT232H_PID)
     assert info.description == "FT232H (inny sterownik)"
+
+
+def test_eeprom_write_uses_the_whole_image() -> None:
+    board = ftdi_board.FtdiBoard(ENTRY)
+    board.write_eeprom(bytes(256))  # short GPIO session when none is open
+    gpio = FakeGpio.instances[-1]
+    assert gpio.eeprom_written == (bytes(256), False)
+    assert gpio.closed
+    with pytest.raises(DeviceError):
+        board.write_eeprom(bytes(10))

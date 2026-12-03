@@ -16,6 +16,7 @@ Layout of the FT232H image (93LC56B, 256 bytes, little-endian words):
 The module is pure: it works on bytes and is tested without hardware.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uniprog.hw import pins
@@ -167,10 +168,7 @@ def compare(config: EepromConfig) -> list[Check]:
             "USB String Descriptors",
             f"włączone, {pins.SERIAL_PREFIX} + 6 cyfr",
             f"{_yes(config.serial_enabled)}, {config.serial or '(brak)'}",
-            config.serial_enabled
-            and len(config.serial) == 8
-            and config.serial.startswith(pins.SERIAL_PREFIX)
-            and config.serial[2:].isdigit(),
+            config.serial_enabled and valid_serial(config.serial),
         ),
         Check(
             "Port A Hardware",
@@ -256,8 +254,8 @@ def all_ok(checks: list[Check]) -> bool:
 
 
 def build_image(serial: str, manufacturer: str = pins.PRODUCT_DESCRIPTION) -> bytes:
-    """Template image (doc/uniprog.md, chapter 6); used by the simulator and tests,
-    and as the reference for writing the EEPROM (M5)."""
+    """Template image (doc/uniprog.md, chapter 6), byte for byte the image written by
+    FT_PROG with the same settings; written by the program as a whole (ADR 0017)."""
     data = bytearray(SIZE)
     data[0x00] = 0x00  # RS232 UART, D2XX driver
     data[0x01] = 0x00  # suspend on ACBUS7 low disabled
@@ -294,3 +292,47 @@ def hexdump(data: bytes, width: int = 16) -> str:
         chunk = data[offset : offset + width]
         lines.append(f"{offset:04X}  " + " ".join(f"{b:02X}" for b in chunk))
     return "\n".join(lines)
+
+
+# --- writing (WF-04) ------------------------------------------------------------------
+
+
+def valid_serial(serial: str) -> bool:
+    """Serial number format of doc/uniprog.md chapter 6: ``UP`` + 6 digits."""
+    return len(serial) == 8 and serial.startswith(pins.SERIAL_PREFIX) and serial[2:].isdigit()
+
+
+def next_serial(known: Iterable[str]) -> str:
+    """First number above the highest valid one in ``known`` (``UP000001`` when none)."""
+    numbers = [int(s[2:]) for s in known if valid_serial(s)]
+    return f"{pins.SERIAL_PREFIX}{max(numbers, default=0) + 1:06d}"
+
+
+def file_refusal(data: bytes) -> str:
+    """Reason to refuse writing an image from a file; empty when it may be written.
+
+    A wrong checksum makes FT232H ignore the EEPROM; wrong undocumented bytes raise the
+    supply rails (module docstring). Both are refused.
+    """
+    if len(data) != SIZE:
+        return f"Obraz ma {len(data)} B zamiast {SIZE} B."
+    config = decode(data)
+    if config.blank:
+        return "Obraz jest pusty (same 0xFF)."
+    if not config.checksum_ok:
+        return "Błędna suma kontrolna obrazu."
+    if not config.ftprog_fixed_ok:
+        return "Bajty nieopisane 0x5C, 0x5D, 0x8A różnią się od obrazu FT_PROG."
+    return ""
+
+
+def changed_fields(old: bytes | None, new: bytes) -> list[str]:
+    """Template fields whose value differs between two images (confirmation dialog)."""
+    if old is None or len(old) < SIZE:
+        return ["cały obraz"]
+    before = {c.field: c.actual for c in compare(decode(old))}
+    after = compare(decode(new))
+    fields = [c.field for c in after if before.get(c.field) != c.actual]
+    if not fields and bytes(old[:SIZE]) != bytes(new):
+        fields.append("bajty poza polami wzorca")
+    return fields

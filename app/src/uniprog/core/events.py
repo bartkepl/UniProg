@@ -73,6 +73,17 @@ class EepromRead:
 
 
 @dataclass(frozen=True)
+class EepromWritten:
+    """Result of ``DeviceService.write_eeprom`` (WF-04): ``data`` is the image read back."""
+
+    serial: str
+    ok: bool
+    message: str = ""
+    backup: str = ""
+    data: bytes | None = None
+
+
+@dataclass(frozen=True)
 class BoardTestState:
     """Board test: state written (``ok``) or refused by an interlock (``message``)."""
 
@@ -121,6 +132,7 @@ Event = (
     | LogLine
     | JobFinished
     | EepromRead
+    | EepromWritten
     | BoardTestState
     | VariantDetected
     | UartState

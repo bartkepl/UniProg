@@ -134,6 +134,11 @@ class GpioSession:
             )
         )
 
+    def write_eeprom(self, image: bytes) -> None:
+        """Whole-image write through control transfers (93C56, 128 words)."""
+        ftdi = self._controller.ftdi
+        _call("zapis EEPROM", self._serial, lambda: ftdi.overwrite_eeprom(image, dry_run=False))
+
     def close(self) -> None:
         with _guard("zamknięcie sesji", self._serial):
             self._controller.close()
@@ -361,6 +366,19 @@ class FtdiBoard:
         session = self.open_gpio()
         try:
             return session.read_eeprom()
+        finally:
+            session.close()
+            self._gpio = None
+
+    def write_eeprom(self, image: bytes) -> None:
+        if len(image) != EEPROM_SIZE:
+            raise DeviceError("Nieprawidłowy rozmiar obrazu EEPROM.", self.serial)
+        if self._gpio is not None and self._gpio_open():
+            self._gpio.write_eeprom(image)
+            return
+        session = self.open_gpio()
+        try:
+            session.write_eeprom(image)
         finally:
             session.close()
             self._gpio = None

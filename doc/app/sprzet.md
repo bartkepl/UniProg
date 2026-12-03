@@ -106,25 +106,20 @@ Blokady BL-1…BL-5 sprawdzane są bezpośrednio przed operacją (świeży odczy
 
 Pierwszy zapis pustej pamięci wykonuje FT_PROG (urządzenie 0403:6014 ze sterownikiem FTDI, ADR 0014; procedura: [uruchomienie-rev-a.md](../uruchomienie-rev-a.md), krok U2). Program odczytuje EEPROM po każdym podłączeniu programatora i porównuje go ze wzorcem (`ft_eeprom.compare`): niezgodność pól krytycznych daje ostrzeżenie w pasku stanu i w logu, a szczegóły pokazuje dialog Programator → EEPROM programatora (pole, miejsce w FT_PROG, wzorzec, odczyt). Suma kontrolna jest sprawdzana informacyjnie — FT232H z błędną sumą ignoruje EEPROM i zgłasza się jako 0403:6014.
 
-Zapis EEPROM przez program (urządzenie z parą Uniprog i sterownikiem WinUSB) następuje po weryfikacji odczytu na sprzęcie. Obraz budowany na bazie odczytu, następnie:
+Zapis EEPROM przez program (ADR 0017) — dialog Programator → EEPROM programatora, urządzenie otwarte przez program (sterownik WinUSB):
 
-| Adres | Pole | Wartość | Metoda |
-|---|---|---|---|
-| 0x02–0x05 | VID / PID | para Uniprog (`UNIPROG_VID`, `UNIPROG_PID`, ADR 0014) | `set_property('vendor_id', …)`, `set_property('product_id', …)` |
-| 0x00 bity 3:0 | typ portu | 0 (UART/RS232) | modyfikacja obrazu |
-| 0x00 bit 4 | sterownik VCP | 0 (D2XX) | modyfikacja obrazu |
-| 0x01 bit 7 | suspend on ACBUS7 low | 0 | modyfikacja obrazu |
-| 0x08 bit 5 | remote wakeup | 0 | `set_property('remote_wakeup', False)` |
-| 0x08 bit 6 | self powered | 0 | `set_property('self_powered', False)` |
-| 0x09 | max power / 2 mA | 250 (500 mA) | `set_property('power_max', 500)` |
-| 0x0A bit 2 | pull-down in suspend | 0 | `set_property('suspend_pull_down', False)` |
-| 0x0A bit 3 | numer seryjny włączony | 1 | `set_property('has_serial', True)` |
-| 0x18–0x1C | funkcje ACBUS0–6, 8–9 | TRISTATE | `set_property('cbus_func_N', 'TRISTATE')` |
-| łańcuchy | producent / produkt / numer | `Uniprog` / `Uniprog` / `UP` + 6 cyfr | `set_manufacturer_name`, `set_product_name`, `set_serial_number` |
+| Krok | Działanie |
+|---|---|
+| obraz | wzorzec `ft_eeprom.build_image(numer)` — identyczny bajt w bajt z obrazem FT_PROG (specyfikacja rozdz. 6), albo obraz z pliku po sprawdzeniu `ft_eeprom.file_refusal` (256 B, niepusty, poprawna suma kontrolna, bajty 0x5C, 0x5D, 0x8A jak w obrazie FT_PROG) |
+| potwierdzenie | lista zmienianych pól wzorca (`ft_eeprom.changed_fields`) |
+| kopia | odczyt bieżącej zawartości do `%LocalAppData%\Uniprog\eeprom-backup\eeprom-<numer>-<data>-<czas>.bin`; błąd kopii przerywa zapis |
+| zapis | `Ftdi.overwrite_eeprom(obraz, dry_run=False)` w sesji GPIO (transfery sterujące, 128 słów) |
+| weryfikacja | odczyt i porównanie bajt po bajcie; niezgodność z adresami bajtów |
+| wynik | zdarzenie `EepromWritten`, wpis `eeprom-write` w logu operacji; nowa konfiguracja obowiązuje po ponownym podłączeniu programatora |
 
-Pola 0x00 i 0x01 nie są dostępne przez `set_property` dla FT232H (pyftdi 0.57). Zapis: `FtdiEeprom.sync()` → kopia `data` → modyfikacja bajtów → suma kontrolna `Ftdi.calc_eeprom_checksum(obraz[:-2])` w dwóch ostatnich bajtach → `Ftdi.write_eeprom(0, obraz, dry_run=False)` → reset USB → ponowne otwarcie → porównanie. Weryfikacja na sprzęcie: etap M5 (plan.md).
+Zapis jest zablokowany w trakcie testu płytki, operacji i sesji UART; w trakcie zapisu stan urządzenia — zajęty (wewnętrznie). Ustawienia płytki (wariant, ADR 0016) przechodzą na nowy numer seryjny.
 
-Numer seryjny: program proponuje kolejny wolny (`UP000001`, `UP000002`…) na podstawie ustawień; użytkownik może go zmienić.
+Numer seryjny: domyślnie bieżący, gdy ma format `UP` + 6 cyfr; w przeciwnym razie kolejny wolny (`ft_eeprom.next_serial`) na podstawie numerów z ustawień i listy urządzeń; użytkownik może go zmienić.
 
 ## 7. Sterownik USB
 

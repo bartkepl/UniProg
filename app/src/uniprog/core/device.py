@@ -12,6 +12,8 @@ import shutil
 import threading
 import time
 from collections.abc import Callable
+from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from uniprog.core import interlocks, uart
@@ -19,6 +21,7 @@ from uniprog.core.events import (
     BoardTestState,
     DeviceState,
     EepromRead,
+    EepromWritten,
     Event,
     JobFinished,
     JobProgress,
@@ -110,6 +113,11 @@ class DeviceService:
     def read_eeprom(self) -> None:
         """Read the configuration EEPROM; result as ``EepromRead``."""
         self._commands.put(self._read_eeprom)
+
+    def write_eeprom(self, image: bytes, backup_dir: Path) -> None:
+        """Write the whole EEPROM image after saving the current one to ``backup_dir``;
+        result as ``EepromWritten`` (WF-04, doc/app/sprzet.md 6)."""
+        self._commands.put(lambda: self._write_eeprom(image, backup_dir))
 
     def apply_test_state(self, value: int, outputs: int = pins.CONTROL_OUT) -> None:
         """Board test: drive ``value`` on ``outputs`` (sprzet.md, 5; doc/uniprog.md 18)."""
@@ -303,6 +311,67 @@ class DeviceService:
             log.warning("EEPROM read failed: %s (%s)", exc.message, exc.details)
             return
         self._emit(EepromRead(self.serial, data))
+
+    def _write_eeprom(self, image: bytes, backup_dir: Path) -> None:
+        serial = self.serial
+        if self._board is None or self.state is not DeviceState.IDLE or self.busy:
+            self._emit(EepromWritten(serial, False, "Programator nie jest gotowy."))
+            return
+        if self.testing:
+            self._emit(EepromWritten(serial, False, "Zakończ test płytki przed zapisem EEPROM."))
+            return
+        self.busy = True
+        self._set_state(DeviceState.BUSY_INTERNAL)
+        backup = ""
+        try:
+            old = self._board.read_eeprom()
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            path = backup_dir / f"eeprom-{serial.replace(':', '-')}-{stamp}.bin"
+            path.write_bytes(old)
+            backup = str(path)
+            log.info("EEPROM backup %s: %s", serial, backup)
+            self._board.write_eeprom(image)
+            data = self._board.read_eeprom()
+        except DeviceError as exc:
+            log.warning("EEPROM write failed: %s (%s)", exc.message, exc.details)
+            self.busy = False
+            self._emit(EepromWritten(serial, False, exc.message, backup))
+            self._record_eeprom(False, exc.message, backup)
+            self._lost(exc)
+            return
+        except OSError as exc:
+            message = f"Nie można zapisać kopii EEPROM: {exc}"
+            self.busy = False
+            self._finish_job(False)
+            self._emit(EepromWritten(serial, False, message))
+            return
+        ok = data == bytes(image)
+        message = (
+            ""
+            if ok
+            else (
+                "Odczyt po zapisie różni się od obrazu (adresy: "
+                + ", ".join(f"0x{i:02X}" for i in range(len(image)) if data[i] != image[i])
+                + ")."
+            )
+        )
+        self.busy = False
+        self._finish_job(False)
+        self._record_eeprom(ok, message, backup)
+        self._emit(EepromWritten(serial, ok, message, backup, data))
+
+    def _record_eeprom(self, ok: bool, message: str, backup: str) -> None:
+        if self._job_log is not None:
+            self._job_log(
+                {
+                    "operation": "eeprom-write",
+                    "file": backup,
+                    "programmer": self.serial,
+                    "result": "ok" if ok else "error",
+                    "message": message,
+                }
+            )
 
     # --- board variant and UART (ADR 0015, ADR 0016) ---------------------------------
 

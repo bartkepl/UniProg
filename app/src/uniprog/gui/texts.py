@@ -298,6 +298,34 @@ EEPROM_SAVE = "Zapisz obraz…"
 EEPROM_FILTER = "Obraz EEPROM (*.bin)"
 EEPROM_WARNING_LOG = "EEPROM programatora {serial}: konfiguracja niezgodna ze wzorcem ({fields})."
 EEPROM_OK_LOG = "EEPROM programatora {serial}: konfiguracja zgodna ze wzorcem."
+EEPROM_SERIAL = "Numer seryjny:"
+EEPROM_WRITE = "Zapisz konfigurację Uniprog…"
+EEPROM_WRITE_FILE = "Zapisz z pliku…"
+EEPROM_WRITE_TITLE = "Zapis EEPROM programatora"
+EEPROM_SERIAL_INVALID = "Numer seryjny: „UP” i 6 cyfr, np. UP000002."
+EEPROM_WRITE_CONFIRM = (
+    "<p>Zapis całego EEPROM programatora <b>{serial}</b>.</p>"
+    "<p>Zmieniane pola: {fields}.</p>"
+    "<p>Przed zapisem program zachowuje kopię obecnej zawartości. Nowa konfiguracja "
+    "obowiązuje po odłączeniu i ponownym podłączeniu programatora; zmiana numeru "
+    "seryjnego lub VID/PID może wymagać ponownej instalacji sterownika WinUSB.</p>"
+    "<p>Nie odłączaj programatora w trakcie zapisu. Kontynuować?</p>"
+)
+EEPROM_NO_CHANGE = "brak (ponowny zapis tej samej konfiguracji)"
+EEPROM_FILE_REFUSED = "Obraz z pliku nie zostanie zapisany: {reason}"
+EEPROM_WRITING = "Zapis EEPROM…"
+EEPROM_WRITE_OK = (
+    "Zapis zgodny z obrazem (odczyt po zapisie). Odłącz i podłącz programator, aby "
+    "FT232H wczytał nową konfigurację. Kopia poprzedniej zawartości: {backup}"
+)
+EEPROM_WRITE_FAILED = "Zapis EEPROM nie powiódł się: {message}"
+EEPROM_WRITE_FAILED_BACKUP = (
+    "Zapis EEPROM nie powiódł się: {message} Kopia poprzedniej zawartości: {backup} — "
+    "do przywrócenia przyciskiem „Zapisz z pliku…”."
+)
+EEPROM_WRITE_LOG = (
+    "EEPROM programatora {serial}: zapisany, numer seryjny {serial_new}, kopia: {backup}."
+)
 CLOSE = "Zamknij"
 
 TEST_TITLE = "Test płytki"

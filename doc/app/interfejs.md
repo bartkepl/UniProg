@@ -82,7 +82,7 @@ Wyjście narzędzi i komunikaty programu, filtr poziomu, „Kopiuj”, „Zapisz
 | Dialog | Zawartość |
 |---|---|
 | Pierwsze uruchomienie | 1. sterownik USB (stan, instalacja), 2. konfiguracja EEPROM programatora, 3. narzędzia (instalacja OpenOCD i openFPGALoadera, wykrycie flashroma od v1.x). Każdy krok można pominąć. |
-| Programator → EEPROM programatora | tabela pól: nazwa, miejsce w FT_PROG, wzorzec, odczyt, zgodność; ponowny odczyt, zapis obrazu do pliku `.bin`; zapis EEPROM po weryfikacji na sprzęcie (M5) |
+| Programator → EEPROM programatora | tabela pól: nazwa, miejsce w FT_PROG, wzorzec, odczyt, zgodność; ponowny odczyt, zapis obrazu do pliku `.bin`; pole numeru seryjnego, zapis konfiguracji Uniprog, zapis obrazu z pliku (przywrócenie kopii), wynik zapisu ze ścieżką kopii (ADR 0017) |
 | Programator → Test płytki | kroki z rozdz. 18 pkt 3–6 specyfikacji (linie sterujące, detekcja napięć, blokada BL-3, translatory przy 1,2 / 1,8 / 3,3 / 5,0 V, Hi-Z, ścieżka TDO, VREF = 0): wybór kroku ustawia linie, pola pomiarów z zakresami, wejścia na żywo z oczekiwanym stanem, potwierdzenia obserwacji; wyniki do logu i pliku `logs/board-test-*.json` |
 | Programator → Sterownik USB | instrukcja instalacji WinUSB (Zadig) i — dla urządzenia 0403:6014 — zapisu EEPROM w FT_PROG |
 | Pomoc → Zapisz raport diagnostyczny | plik tekstowy: wersje, urządzenia USB i sterowniki, linie sterujące, EEPROM z porównaniem i zrzutem, wyniki testu płytki, narzędzia, końcówka logu |
