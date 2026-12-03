@@ -1,0 +1,110 @@
+name: tools-openfpgaloader
+
+# Self-contained openFPGALoader.exe for the tool manager (ADR 0012): MSYS2 UCRT64,
+# static link (no MSYS2 DLLs), patches from tools/openfpgaloader/patches applied in
+# name order. Manual start: the upstream tag as input; "publish" creates the release
+# tools-openfpgaloader-v<version> with openFPGALoader-win64.zip and its SHA-256.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "openFPGALoader tag without the v prefix (e.g. 1.2.0)"
+        required: true
+        default: "1.2.0"
+      publish:
+        description: "Publish the release in this repository"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/tools-openfpgaloader.yml"
+      - "tools/openfpgaloader/**"
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ inputs.version || '1.2.0' }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: uniprog
+      - uses: actions/checkout@v4
+        with:
+          repository: trabucayre/openFPGALoader
+          ref: v${{ env.VERSION }}
+          path: openFPGALoader
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            zip
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-libftdi
+            mingw-w64-ucrt-x86_64-libusb
+            mingw-w64-ucrt-x86_64-hidapi
+            mingw-w64-ucrt-x86_64-zlib
+      - name: Patches
+        working-directory: openFPGALoader
+        run: |
+          shopt -s nullglob
+          for patch in ../uniprog/tools/openfpgaloader/patches/*.patch; do
+            echo "apply $patch"
+            git apply --verbose "$patch"
+          done
+      - name: Build
+        working-directory: openFPGALoader
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_STATIC=ON \
+            -DENABLE_UDEV=OFF -DCMAKE_EXE_LINKER_FLAGS="-static"
+          cmake --build build
+      - name: Check
+        working-directory: openFPGALoader
+        run: |
+          ./build/openFPGALoader.exe --Version
+          ./build/openFPGALoader.exe --list-cables | head -40
+          # Self-contained: only Windows system DLLs may be imported.
+          if ldd build/openFPGALoader.exe | grep -i ucrt64; then
+            echo "MSYS2 DLL dependency found" >&2
+            exit 1
+          fi
+      - name: Package
+        run: |
+          mkdir -p out/pkg
+          cp openFPGALoader/build/openFPGALoader.exe out/pkg/
+          cp openFPGALoader/LICENSE out/pkg/LICENSE-openFPGALoader.txt
+          git -C openFPGALoader log -1 --format="openFPGALoader v${VERSION} %H" > out/pkg/SOURCE.txt
+          ls uniprog/tools/openfpgaloader/patches/*.patch 2>/dev/null >> out/pkg/SOURCE.txt || true
+          (cd out/pkg && zip -9 ../openFPGALoader-win64.zip *)
+          (cd out && sha256sum openFPGALoader-win64.zip | cut -d' ' -f1 > openFPGALoader-win64.zip.sha256)
+          cat out/openFPGALoader-win64.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openFPGALoader-win64
+          path: |
+            out/openFPGALoader-win64.zip
+            out/openFPGALoader-win64.zip.sha256
+      - name: Publish
+        if: ${{ inputs.publish }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "tools-openfpgaloader-v${VERSION}" \
+            out/openFPGALoader-win64.zip out/openFPGALoader-win64.zip.sha256 \
+            --repo "${{ github.repository }}" --title "openFPGALoader ${VERSION} (Uniprog)" \
+            --notes "openFPGALoader v${VERSION}, static Windows build; patches: tools/openfpgaloader/patches."
