@@ -525,3 +525,11 @@ SERIAL_NOT_READY = "Tryb seryjny wymaga gotowego programatora i wybranego celu."
 SERIAL_EXCLUDED = {"read", "option-bytes", "scan"}
 """Operations not offered in serial mode (output files, interactive dialogs)."""
 SERIAL_LOG = "Tryb seryjny: płytka #{number} — {result}{message}"
+
+# --- BOOT0 through AUX (WF-22) -------------------------------------------------------
+OP_BOOT0 = "BOOT0 (pin 7):"
+OP_BOOT0_CHOICES = (
+    (None, "nie sterowany"),
+    (0, "0 — start z pamięci flash"),
+    (1, "1 — bootloader systemowy"),
+)

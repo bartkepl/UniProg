@@ -59,6 +59,8 @@ class Profile:
     labels: dict[str, str] = field(default_factory=dict)
     """"{connector}.{pin}" -> label."""
     host_reset: bool = False
+    aux: str = ""
+    """Role of TC2050 pin 7 (AUX) the program may drive: "boot0" (WF-22)."""
     speed_default: int | None = None
     speed_max: int | None = None
     families: tuple[Family, ...] = ()

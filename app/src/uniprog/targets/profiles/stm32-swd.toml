@@ -15,6 +15,7 @@ warnings = [
   "TC2030: pin 3 płytki musi być nRESET (pinout zgodny z adapterem ST-LINK). Na płytce JTAG/SPI pin 3 to TDI/MOSI.",
 ]
 labels = { "tc2050.7" = "BOOT0 (opcjonalnie)" }
+aux = "boot0"
 speed = { default = 4000, max = 10000 }
 
 # flash_driver: OpenOCD flash driver of the family (mass_erase, unlock, option bytes).

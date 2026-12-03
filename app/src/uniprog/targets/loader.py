@@ -28,10 +28,14 @@ _PROFILE_KEYS = {
     "warnings",
     "labels",
     "host_reset",
+    "aux",
     "speed",
     "family",
     "order",
 }
+
+AUX_ROLES = ("", "boot0")
+"""Roles of the AUX line a profile can declare (WF-22)."""
 
 
 def _require(data: dict[str, Any], key: str, kind: type, source: str) -> Any:
@@ -123,6 +127,10 @@ def parse_profile(data: dict[str, Any], source: str = "") -> Profile:
     if not isinstance(host_reset, bool):
         raise ProfileError("Pole „host_reset” musi być wartością logiczną.", source)
 
+    aux = data.get("aux", "")
+    if aux not in AUX_ROLES:
+        raise ProfileError("Pole „aux” przyjmuje wartość „boot0”.", source)
+
     families: list[Family] = []
     for entry in data.get("family", []):
         if not isinstance(entry, dict):
@@ -146,6 +154,7 @@ def parse_profile(data: dict[str, Any], source: str = "") -> Profile:
         warnings=_str_list(data, "warnings", source, required=False),
         labels=labels,
         host_reset=host_reset,
+        aux=aux,
         speed_default=speed_default,
         speed_max=speed_max,
         families=tuple(families),

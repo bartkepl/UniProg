@@ -31,7 +31,7 @@ ftdi layout_signal LED -data 0x0800
 # SWD only:
 ftdi layout_signal SWD_EN -data 0x0100
 ftdi layout_signal SWDIO_OE -data 0x0010
-# AUX/BOOT0 (v1.x):
+# AUX/BOOT0 (WF-22):
 ftdi layout_signal AUX -data 0x0200 -oe 0x0400
 transport select {swd|jtag}
 adapter speed {KHZ}
@@ -40,9 +40,11 @@ reset_config srst_only
 
 | Parametr | SWD | JTAG |
 |---|---|---|
-| `INIT` | 0x0110 | 0x0038 |
+| `INIT` | 0x0110 (BOOT0 = 0: 0x0510, BOOT0 = 1: 0x0710) | 0x0038 |
 | `DIR` | 0xCDFB (0xCFFB z AUX) | 0xCDFB |
 | `NSRST_MASK` | 0x0060 (piny 3 i 10) | 0x0040 (pin 10) |
+
+BOOT0 przez AUX (WF-22, profil z `aux = "boot0"`, złącze TC2050): opcja *BOOT0 (pin 7)* w zakładce „Operacje” (nie sterowany / 0 / 1, zapisywana w presecie jako `boot0`). Wybrany poziom trafia do `layout_init` razem z `AUX_DIR = 1`, więc AUX jest sterowany od inicjalizacji adaptera do końca sesji OpenOCD — także w czasie resetu targetu (`reset halt`, `reset run`), kiedy BOOT0 jest próbkowany. Po zakończeniu narzędzia program przywraca stan domyślny (U11 jako wejście, AUX niesterowany). Na płytce targetu BOOT0 powinien być połączony z pinem 7 przez rezystor (ok. 1 kΩ), aby stan wymuszony przez programator nie zwierał sterowania z płytki.
 
 Pliki wzorcowe `fw/openocd/uniprog-swd.cfg` i `uniprog-jtag.cfg` powstają z tego generatora (test porównuje treść).
 

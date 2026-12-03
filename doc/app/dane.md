@@ -52,6 +52,7 @@ Geometria stopek (widok od strony płytki, rysunki Tag-Connect):
 | `warnings` | list[str] | nie | ostrzeżenia wyróżnione w instrukcji i przed pierwszą operacją (WF-14) |
 | `labels` | table | nie | `"{złącze}.{pin}" = "etykieta"` |
 | `host_reset` | bool | nie | opcja trzymania hosta w resecie (pin 10) |
+| `aux` | string | nie | rola pinu 7 TC2050 sterowanego przez program: `boot0` (WF-22) |
 | `speed` | table | nie | `default`, `max` (kHz) |
 | `[[family]]` | array of tables | nie | warianty: `id`, `name`, pola specyficzne dla silnika |
 
@@ -152,6 +153,7 @@ bitstream = "../fpga/impl/pnr/demo.fs"   # relative to this file
 speed_khz = 6000
 verify = true
 host_reset = false
+boot0 = ""                      # "" not driven, 0 or 1 (WF-22)
 
 [[sequence]]                    # operations run by "Wykonaj" and by serial mode (v1.x)
 operation = "program-flash"

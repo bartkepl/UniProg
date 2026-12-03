@@ -18,12 +18,19 @@ def adapter_config(
     serial: str = "",
     speed_khz: int | None = None,
     aux: bool = False,
+    boot0: int | None = None,
 ) -> str:
-    """Adapter configuration generated from ``hw/pins.py`` (narzedzia.md 2.1)."""
+    """Adapter configuration generated from ``hw/pins.py`` (narzedzia.md 2.1).
+
+    ``boot0`` (WF-22): AUX driven to this level from the adapter initialisation to the
+    end of the session (``layout_init`` with ``AUX_DIR = 1``), also across resets."""
     if interface not in (Interface.SWD, Interface.JTAG):
         raise ValueError(f"OpenOCD does not handle {interface}")
     swd = interface is Interface.SWD
     init = pins.OPENOCD_INIT_SWD if swd else pins.OPENOCD_INIT_JTAG
+    if boot0 is not None:
+        aux = True
+        init |= pins.AUX_DIR | (pins.AUX_DATA if boot0 else 0)
     direction = pins.OPENOCD_DIR_AUX if aux else pins.OPENOCD_DIR
     nsrst = pins.OPENOCD_NSRST_SWD if swd else pins.OPENOCD_NSRST_JTAG
     lines = [

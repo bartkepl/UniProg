@@ -79,6 +79,9 @@ class OperationsPage(QWidget):
         self.i2c_power = QCheckBox(texts.OP_I2C_POWER)
         self.i2c_power.setChecked(True)
         self.host_reset = QCheckBox(texts.OP_HOST_RESET)
+        self.boot0 = QComboBox()
+        for value, label in texts.OP_BOOT0_CHOICES:
+            self.boot0.addItem(label, value)
 
         self.form = QFormLayout()
         self.form.addRow(texts.OP_FILE, file_row)
@@ -89,6 +92,7 @@ class OperationsPage(QWidget):
         self.form.addRow(texts.OP_I2C_ADDRESS, self.i2c_address)
         self.form.addRow("", self.i2c_power)
         self.form.addRow("", self.host_reset)
+        self.form.addRow(texts.OP_BOOT0, self.boot0)
         self.form_box = QWidget()
         self.form_box.setLayout(self.form)
 
@@ -112,6 +116,7 @@ class OperationsPage(QWidget):
         for check in (self.verify, self.i2c_power, self.host_reset):
             check.toggled.connect(lambda _=None: self.values_changed.emit())
         self.i2c_address.currentIndexChanged.connect(lambda _=None: self.values_changed.emit())
+        self.boot0.currentIndexChanged.connect(lambda _=None: self.values_changed.emit())
         self.set_target(None, None, "", "")
 
     # --- target -------------------------------------------------------------------
@@ -160,6 +165,7 @@ class OperationsPage(QWidget):
         )
         if not (engine == "spi-builtin" and connector == "tc2050"):
             self.host_reset.setChecked(False)
+        self._set_row_visible(self.boot0, self._boot0_available())
         base = params.get("flash_base")
         if openocd_engine and isinstance(base, int) and not self.address_edit.text():
             self.address_edit.setText(f"0x{base:08X}")
@@ -173,6 +179,21 @@ class OperationsPage(QWidget):
             self.button_grid.addWidget(button, index // 4, index % 4)
             self.buttons[operation] = button
         self._refresh()
+
+    def _boot0_available(self) -> bool:
+        profile = self.profile
+        return (
+            profile is not None
+            and profile.aux == "boot0"
+            and self.connector == "tc2050"
+            and self.engine == "openocd"
+        )
+
+    def boot0_value(self) -> int | None:
+        if not self._boot0_available():
+            return None
+        value = self.boot0.currentData()
+        return int(value) if isinstance(value, int) else None
 
     def _set_row_visible(self, field: QWidget, visible: bool) -> None:
         self.form.setRowVisible(field, visible)
@@ -210,6 +231,7 @@ class OperationsPage(QWidget):
             "i2c_address": self.i2c_address.currentData(),
             "allow_power": self.i2c_power.isChecked(),
             "host_reset": self.host_reset.isChecked(),
+            "boot0": "" if self.boot0.currentData() is None else self.boot0.currentData(),
         }
 
     def apply_values(self, values: dict[str, Any]) -> None:
@@ -227,6 +249,9 @@ class OperationsPage(QWidget):
             value = values.get(key)
             if isinstance(value, bool):
                 check.setChecked(value)
+        boot0 = values.get("boot0", "")
+        index = self.boot0.findData(boot0 if isinstance(boot0, int) else None)
+        self.boot0.setCurrentIndex(max(index, 0))
         address = values.get("i2c_address")
         if isinstance(address, int):
             index = self.i2c_address.findData(address)
@@ -276,6 +301,7 @@ class OperationsPage(QWidget):
             i2c_address=int(self.i2c_address.currentData()),
             allow_power=self.i2c_power.isChecked(),
             host_reset=self.host_reset.isChecked() and self.host_reset.isVisibleTo(self),
+            boot0=self.boot0_value(),
         )
 
     def _warnings(self) -> list[str]:

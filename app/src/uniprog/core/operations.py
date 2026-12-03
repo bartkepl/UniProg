@@ -69,6 +69,8 @@ class OperationRequest:
     option_state: stm32_options.OptionState | None = None
     """Option bytes read before the write (``option-bytes-write``, WF-23)."""
     option_value: int | None = None
+    boot0: int | None = None
+    """AUX (TC2050 pin 7) level held for the whole operation; None: not driven (WF-22)."""
 
 
 def parse_address(text: str) -> int | None:
@@ -244,6 +246,11 @@ def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
     if operation in OUTPUT_OPERATIONS and request.file is None:
         raise ProfileError("Wybierz plik docelowy odczytu.")
 
+    if request.boot0 is not None and (
+        profile.aux != "boot0" or request.connector != "tc2050" or tool != "openocd"
+    ):
+        raise ProfileError("BOOT0 przez AUX wymaga profilu z BOOT0 i złącza TC2050.")
+
     if tool == "openocd":
         if not openocd.supports(operation, family):
             raise ProfileError(f"Rodzina nie obsługuje operacji: {title}.")
@@ -271,7 +278,10 @@ def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
         def openocd_args(ctx: JobContext) -> list[str]:
             config = ctx.workdir / "uniprog-adapter.cfg"
             config.write_text(
-                openocd.adapter_config(interface, ctx.serial, request.speed_khz), encoding="utf-8"
+                openocd.adapter_config(
+                    interface, ctx.serial, request.speed_khz, boot0=request.boot0
+                ),
+                encoding="utf-8",
             )
             args = ["-f", str(config)]
             if target:
