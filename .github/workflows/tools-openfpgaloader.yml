@@ -80,7 +80,7 @@ jobs:
           head -40 cables.txt
           # Patch 0001 adds the cable "uniprog" (ADR 0012).
           if ls ../uniprog/tools/openfpgaloader/patches/0001-*.patch >/dev/null 2>&1; then
-            grep -E "^uniprog +0x1209:0x0001" cables.txt
+            grep -E "^uniprog +0x1209:0001" cables.txt
           fi
           # Self-contained: only Windows system DLLs may be imported.
           if ldd build/openFPGALoader.exe | grep -i ucrt64; then
