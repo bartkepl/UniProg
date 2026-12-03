@@ -13,22 +13,61 @@ Etapy, zakres, kryteria ukończenia i ustalenia obowiązujące przy realizacji. 
 | **M2** rdzeń i narzędzia | `core/` (DeviceService na symulatorze, zadania, blokady, zdarzenia), `tools/` (procesy, OpenOCD, openFPGALoader, wykrywanie), zakładki „Operacje” i „Log” dla ARM/FPGA | WF-20, WF-21, WF-23, WF-30, WF-60, WF-61, WN-03–WN-05 | operacje na atrapach narzędzi przechodzą pełny przebieg z postępem i logiem; generator `fw/openocd/*.cfg` | nie | ukończony |
 | **M3** pamięci wbudowane | `memories/` (24Cxx, SPI NOR, SFDP, porównanie, BIN/HEX), symulatory pamięci, podgląd hex z porównaniem | WF-40, WF-42, WF-50–WF-52, WF-55 | operacje na symulatorze, pokrycie ≥ 80 % | nie | ukończony |
 | **M4** menedżer narzędzi i instalator | `tools/manager.py`, dialog „Narzędzia”, `update/velopack.py`, PyInstaller `--onedir`, `vpk pack`, CI `app-release.yml`, `THIRD_PARTY_LICENSES.md`, ikona programu (SVG + ICO) | WF-90–WF-93, WN-07 | paczka budowana lokalnie i w CI; instalator na czystym Windows (TS-11) po pierwszym wydaniu | nie | ukończony (TS-11 po pierwszym wydaniu) |
-| **M5** sprzęt | `hw/usb.py`, `hw/ftdi_board.py` (pyftdi), sterownik (`wdi-simple`), EEPROM FT232H, test płytki, zapis option bytes STM32 (WF-23, mapy pól rodzin), dialog pierwszego uruchomienia; testy TS-01…TS-10 | WF-01–WF-07, WN-04, WN-05 | protokół testów sprzętowych bez błędów krytycznych | **tak** | w toku ([index.md](index.md)) |
-| **M6** wydanie v1 | poprawki z M5, prędkości maksymalne do profili (TS-12), statyczny openFPGALoader w CI, dokumentacja użytkownika | wszystkie v1 | wydanie `app-v1.0.0` | tak | – |
+| **M5** sprzęt | `hw/usb.py`, `hw/ftdi_board.py` (pyftdi), sterownik (`wdi-simple`), EEPROM FT232H, test płytki, zapis option bytes STM32 (WF-23, mapy pól rodzin), dialog pierwszego uruchomienia; testy TS-01…TS-10 w zakresie dostępnego sprzętu (rozdz. 2) | WF-01–WF-07, WN-04, WN-05 | zadania S1–S4 i H1–H5 z rozdz. 2 wykonane; protokół testów sprzętowych bez błędów krytycznych | **tak** | w toku ([index.md](index.md)) |
+| **M6** wydanie v1 | poprawki z M5, prędkości maksymalne do profili (TS-12), statyczny openFPGALoader w CI, dokumentacja użytkownika, instrukcje testów dla niedostępnego sprzętu | wszystkie v1 | wydanie `app-v1.0.0` po upublicznieniu repozytorium; funkcje bez testu sprzętowego oznaczone jako niesprawdzone (rozdz. 2.3) | tak | – |
 | **M7** v1.x | tryb seryjny, BOOT0 przez AUX, kabel `uniprog` w openFPGALoaderze, iCE40 SRAM, flashrom we własnym buildzie (`type=uniprog`) | WF-22, WF-31, WF-41, WF-43, WF-80 | – | tak | – |
 | **M8** v1.x UART | moduł UART wg ADR 0016: U-2 transport programowy, U-3 bootloader STM32, U-4 most RFC 2217 i esptool, U-5 AVR UPDI i MSP430 BSL, U-6 opcjonalnie com0com (U-0 wariant płytki i U-1 transport sprzętowy z terminalem — w M5) | – | – | tak | – |
 
-## 2. Kroki poza kodem programu
+## 2. Tory realizacji od M5
+
+Realizacja od M5 przebiega w dwóch torach: **S** — program, sprawdzany na symulatorze, atrapach i w CI; **H** — testy na dostępnym sprzęcie. Dostępny sprzęt: płytka Uniprog rev. A z R59 (SN UP000001), układ STM32, nRF52 (wyłącznie odczyt, układ zablokowany). Brak: FPGA, pamięci SPI NOR i I2C EEPROM, drugiej płytki Uniprog.
+
+### 2.1. Tor S — program
+
+Zadania realizowane kolejno.
+
+| # | Zadanie | Etap | Sprawdzenie | Stan |
+|---|---|---|---|---|
+| S1 | zapis EEPROM FT232H z programu: kopia zapasowa, obraz ze wzorca z zachowaniem bajtów nieopisanych (spec. rozdz. 6), numer seryjny, odczyt i porównanie po zapisie, ponowna enumeracja | M5 | symulator, atrapa pyftdi | – |
+| S2 | instalacja sterownika z programu (`wdi-simple` z własnego buildu w CI, ADR 0011), Zadig jako ścieżka zastępcza | M5 | atrapa, CI | – |
+| S3 | dialog pierwszego uruchomienia: sterownik → EEPROM → test płytki → wariant płytki, kroki pomijalne | M5 | pytest-qt | – |
+| S4 | zapis option bytes STM32 (WF-23): mapy pól rodzin wg dokumentacji ST, oznaczenie „niesprawdzone na sprzęcie” do czasu H4 | M5 | testy jednostkowe, atrapa OpenOCD | – |
+| S5 | samodzielny plik openFPGALoadera z buildu w CI | M6 | CI | – |
+| S6 | UART programowy (ADR 0016, U-2) | M8 | symulator | – |
+| S7 | M7: tryb seryjny, BOOT0 przez AUX, kabel `uniprog` w openFPGALoaderze, iCE40 SRAM, flashrom `type=uniprog` (łatki we własnych buildach) | M7 | symulator, atrapy | – |
+| S8 | M8: bootloader STM32 przez UART, most RFC 2217 i esptool, AVR UPDI, MSP430 BSL, opcjonalnie com0com (ADR 0016, U-3…U-6) | M8 | symulator | – |
+| S9 | dokumentacja użytkownika, tabela stanu w [index.md](index.md), oznaczenie funkcji niesprawdzonych na sprzęcie | M6 | – | – |
+| S10 | instrukcje testów TS-06…TS-08 i TS-10 dla sprzętu niedostępnego: potrzebny sprzęt, połączenie, kroki, oczekiwane wyniki, wpis do protokołu | M6 | – | – |
+
+### 2.2. Tor H — testy na dostępnym sprzęcie
+
+Wykonywane niezależnie od toru S, po zadaniu wskazanym w kolumnie „Po”; wyniki w [protokole](testy-sprzetowe.md).
+
+| # | Test | Po | Stan |
+|---|---|---|---|
+| H1 | ponowny zapis EEPROM na UP000001 tym samym obrazem; VCCD i VCORE bez zmian | S1 | – |
+| H2 | instalacja sterownika z programu po odinstalowaniu WinUSB | S2 | – |
+| H3 | TS-04 stan domyślny, TS-09 blokady | – | – |
+| H4 | TS-05 STM32 SWD: odczyt, zapis, weryfikacja, option bytes, zdjęcie RDP | S4 (option bytes) | – |
+| H5 | TS-12 prędkości maksymalne SWD przy 1,8 V i 3,3 V | H4 | – |
+| H6 | TS-13 pętla zwrotna UART przy VREF 1,8 V i 5,0 V, echo RX na J1.3; TS-14 | S6 (TS-14) | 3,3 V wykonane 2026-12-03 |
+| H7 | bootloader STM32 przez UART | S8 | – |
+
+### 2.3. Funkcje bez testu sprzętowego
+
+FPGA (TS-06), SPI NOR (TS-07), I2C EEPROM (TS-08) i praca dwóch programatorów (TS-10) wchodzą do `app-v1.0.0` sprawdzone na symulatorze i atrapach, oznaczone w dokumentacji użytkownika jako niesprawdzone na sprzęcie. Test według instrukcji z S10 po uzyskaniu sprzętu; wynik w protokole i usunięcie oznaczenia w kolejnym wydaniu v1.x.
+
+## 3. Kroki poza kodem programu
 
 | Krok | Moment | Opis |
 |---|---|---|
 | montaż płytki i pierwsze zasilenie | przed M5 | spec. rozdz. 18 pkt 1–2, [karta uruchomienia](../uruchomienie-rev-a.md) U1 |
 | pierwszy zapis EEPROM FT232H | przed M5 | FT_PROG, wartości z tabeli w spec. rozdz. 6 (ADR 0014) |
-| upublicznienie repozytorium | przed pierwszym wydaniem | warunek aktualizacji programu i pobierania openFPGALoadera z wydań (ADR 0008) |
+| upublicznienie repozytorium | przed pierwszym wydaniem | warunek aktualizacji programu i pobierania openFPGALoadera z wydań (ADR 0008); wymaga wcześniejszego uporządkowania repozytorium i historii; do tego czasu program budowany lokalnie |
 | pierwsze wydanie `app-v0.1.0` | po upublicznieniu | tag uruchamia `app-release.yml`; następnie TS-11 na czystym systemie |
 | testy sprzętowe TS-01…TS-12 | M5–M6 | płytki docelowe: STM32, GW1N-9, W25Qxx, 24Cxx; program prowadzi przez kroki, wyniki w logu i w protokole `doc/app/testy-sprzetowe.md` |
 
-## 3. Ustalenia
+## 4. Ustalenia
 
 | Obszar | Ustalenie | Źródło |
 |---|---|---|
@@ -45,7 +84,7 @@ Etapy, zakres, kryteria ukończenia i ustalenia obowiązujące przy realizacji. 
 | wariant płytki | ustawienie dla numeru seryjnego (automatycznie / z R59 / bez R59), wykrywanie R59 bez targetu | ADR 0016 |
 | tryb seryjny | v1.x; architektura v1 go umożliwia (zadania wywoływalne bez GUI) | WF-80, WF-81 |
 
-## 4. Zasady realizacji
+## 5. Zasady realizacji
 
 - Etap kończy się aktualizacją tabeli stanu w [index.md](index.md) i dokumentacji, której dotyczy; commity programu z prefiksem `app:`.
 - Decyzje projektowe (wybór biblioteki, zmiana formatu danych, zmiana architektury) — ADR w `doc/adr/`.
@@ -53,7 +92,7 @@ Etapy, zakres, kryteria ukończenia i ustalenia obowiązujące przy realizacji. 
 - Kod: angielskie identyfikatory i komentarze, typowanie, `ruff`, `mypy --strict` dla warstw bez GUI; teksty UI wyłącznie w `gui/texts.py`.
 - Zależności tylko z licencjami zgodnymi z MIT (ADR 0007, tabela w ADR 0010); nowa zależność = wpis do tabeli.
 
-## 5. Ryzyka
+## 6. Ryzyka
 
 | Ryzyko | Skutek | Działanie |
 |---|---|---|

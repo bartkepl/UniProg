@@ -16,9 +16,9 @@ Program z graficznym interfejsem do obsługi programatora Uniprog (Windows, Pyth
 | [Interfejs](interfejs.md) | okno główne, zakładki, dialogi, zasady prezentacji |
 | [Testy](testy.md) | poziomy testów, symulator, testy sprzętowe, CI |
 | [Protokół testów sprzętowych](testy-sprzetowe.md) | wyniki TS-01…TS-12 na zmontowanych płytkach |
-| [Plan](plan.md) | etapy M0–M7, kroki poza kodem, ustalenia, zasady, ryzyka |
+| [Plan](plan.md) | etapy M0–M8, tory realizacji S (program) i H (testy sprzętowe), kroki poza kodem, ustalenia, zasady, ryzyka |
 
-Decyzje: ADR 0007 (technologia), 0008 (instalator i narzędzia), 0009 (architektura), 0010 (formaty danych i zależności), 0011 (sterownik USB), 0012 (openFPGALoader), 0013 (testy), 0014 (VID/PID, flashrom).
+Decyzje: ADR 0007 (technologia), 0008 (instalator i narzędzia), 0009 (architektura), 0010 (formaty danych i zależności), 0011 (sterownik USB), 0012 (openFPGALoader), 0013 (testy), 0014 (VID/PID, flashrom), 0015 (UART, R59), 0016 (wariant płytki, moduł UART).
 
 ## Stan
 
@@ -29,6 +29,7 @@ Decyzje: ADR 0007 (technologia), 0008 (instalator i narzędzia), 0009 (architekt
 | M2 rdzeń i narzędzia | `DeviceService` (wątek, automat stanów, odpytywanie 2 Hz), zadania i blokady BL-1/BL-2, symulator programatora, OpenOCD i openFPGALoader (generator konfiguracji, polecenia, parsery), atrapy narzędzi, zakładki „Operacje” i „Log”, log operacji JSON Lines, log programu do pliku; `fw/openocd/*.cfg` z generatora |
 | M3 pamięci wbudowane | sterowniki 24Cxx i SPI NOR (JEDEC, SFDP, BP, adres 4-bajtowy), przejścia trybów I2C/SPI z blokadami BL-3…BL-5, BL-7, sesje magistral w `DeviceService`, modele pamięci w symulatorze (błędy wstrzykiwane), BIN/Intel HEX, podgląd hex z porównaniem |
 | M4 menedżer narzędzi i instalator | menedżer narzędzi (wydania GitHub, SHA-256, instalacja, rejestr wersji), dialog „Narzędzia”, aktualizacje programu (Velopack, GitHub Releases), „O programie” z licencjami, ikona, PyInstaller `--onedir`, `vpk pack` (sprawdzone lokalnie), workflow `app-release.yml`, `THIRD_PARTY_LICENSES.md`; test instalacji na czystym systemie (TS-11) — po pierwszym wydaniu |
-| M5 sprzęt | w toku: sterownik pyftdi (sesje GPIO/I2C/SPI, enumeracja z rozpoznaniem sterownika i konfiguracji), odczyt i porównanie EEPROM, test płytki, raport diagnostyczny — sprawdzone na symulatorze i atrapach pyftdi; do zrobienia: weryfikacja na płytce, zapis EEPROM, `wdi-simple`, option bytes STM32, dialog pierwszego uruchomienia, TS-01…TS-10 |
+| M5 sprzęt | w toku: sterownik pyftdi (sesje GPIO/I2C/SPI/UART, enumeracja z rozpoznaniem sterownika i konfiguracji), odczyt i porównanie EEPROM, test płytki, raport diagnostyczny, wariant płytki (R59) i terminal UART, blokada nRF52 zgłaszana z przyczyną — sprawdzone na płytce UP000001 (TS-01…TS-03, TS-13, TS-15, [protokół](testy-sprzetowe.md)); do zrobienia: zadania S1–S4 i H1–H5 ([plan](plan.md), rozdz. 2) |
 | M6 wydanie v1 | – |
 | M7 v1.x | – |
+| M8 v1.x UART | U-0 wariant płytki i U-1 UART sprzętowy z terminalem — wykonane w M5; U-2…U-6 — S6, S8 |
