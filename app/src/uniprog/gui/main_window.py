@@ -49,6 +49,7 @@ from uniprog.gui import texts
 from uniprog.gui.bridge import EventBridge
 from uniprog.gui.dialogs.about_dialog import AboutDialog
 from uniprog.gui.dialogs.board_test_dialog import BoardTestDialog
+from uniprog.gui.dialogs.driver_dialog import DriverDialog
 from uniprog.gui.dialogs.eeprom_dialog import EepromDialog
 from uniprog.gui.dialogs.hex_dialog import HexDialog
 from uniprog.gui.dialogs.tools_dialog import ToolsDialog
@@ -67,7 +68,7 @@ from uniprog.storage import applog, joblog, paths, presets
 from uniprog.storage import settings as settings_store
 from uniprog.storage.settings import Settings
 from uniprog.targets.model import Preset, Profile
-from uniprog.tools import locate
+from uniprog.tools import locate, wdi
 from uniprog.update import velopack as updater
 
 log = logging.getLogger(__name__)
@@ -428,10 +429,27 @@ class MainWindow(QMainWindow):
             self._hinted.add(key)
             self.log_page.add("uniprog", text, "warning")
 
-    def show_driver_help(self) -> None:
-        info = self.current_device()
-        text = texts.UNCONFIGURED_HELP if info is not None and not info.configured else ""
-        QMessageBox.information(self, texts.DRIVER_TITLE, text + texts.DRIVER_HELP)
+    def show_driver_help(self) -> DriverDialog:
+        """Programator -> Sterownik USB: state, installation with wdi-simple, Zadig."""
+        exe = wdi.find()
+        installer = (lambda: wdi.install(exe)) if exe is not None else None
+        if self.simulated:
+            installer = self.sim_driver_installer
+        dialog = DriverDialog(self.current_device(), installer, self._driver_installed, self)
+        dialog.show()
+        return dialog
+
+    def sim_driver_installer(self) -> wdi.InstallResult:
+        """Demonstration mode: no system change."""
+        return wdi.InstallResult(True, 0, wdi.describe(0), "simulated wdi-simple")
+
+    def _driver_installed(self, result: wdi.InstallResult) -> None:
+        level = "info" if result.ok else "error"
+        self.log_page.add("uniprog", texts.DRIVER_LOG.format(message=result.message), level)
+        if result.log:
+            self.log_page.add("wdi-simple", result.log.strip(), "debug")
+        if self.device is not None:
+            self.device.refresh()
 
     def request_eeprom(self) -> None:
         if self.device is not None:

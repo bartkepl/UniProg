@@ -21,4 +21,4 @@ Wariant 2, z wariantem 1 jako ścieżką zastępczą (instrukcja Zadig w program
 
 - WinUSB zostaje przypisany wyłącznie parze VID/PID Uniprog zapisanej w EEPROM (ADR 0014, zmiana 2026-10-12); inne adaptery FT232H zachowują sterownik FTDI.
 - `wdi-simple.exe` jest dołączony do paczki jako osobny program z tekstem licencji LGPL.
-- Składnia wywołania i zachowanie przy podpisie sterownika do weryfikacji w etapie M5.
+- Składnia wywołania, sposób dostarczenia `wdi-simple.exe` i obsługa wyniku: ADR 0018; zachowanie przy podpisie sterownika — test na sprzęcie (plan, H2).

@@ -41,3 +41,4 @@ Plik `NNNN-krotki-opis.md`, numeracja od `0001`:
 | [0015](0015-uart-sprzetowy-i-programowy.md) | UART: rezystor R59 na płytce i transport programowy na MPSSE | przyjęta |
 | [0016](0016-wariant-plytki-i-modul-uart.md) | Wariant płytki (R59) w programie i plan modułu UART | przyjęta |
 | [0017](0017-zapis-eeprom-z-programu.md) | Zapis EEPROM FT232H z programu: cały obraz ze wzorca | przyjęta |
+| [0018](0018-wdi-simple-build-i-wywolanie.md) | Instalator WinUSB: build wdi-simple w CI i wywołanie z programu | przyjęta |

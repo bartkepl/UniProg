@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QMessageBox
 
 from uniprog.core import board_test
 from uniprog.core.board_test import StepResult, Verdict
@@ -195,15 +194,18 @@ def test_driver_and_configuration_hints(qtbot, monkeypatch) -> None:  # type: ig
     win = make_window(qtbot, provider)
     qtbot.waitUntil(lambda: win.device_state is DeviceState.DRIVER_ERROR, timeout=5000)
     assert "WinUSB" in win.statusBar().currentMessage()
-    shown: list[str] = []
-    monkeypatch.setattr(QMessageBox, "information", lambda *a: shown.append(a[2]))
-    win.show_driver_help()
-    assert "1209" in shown[-1]
+    dialog = win.show_driver_help()
+    assert "WinUSB" in dialog.state.text() and dialog.install_button.isEnabled()
+    assert dialog.install()
+    qtbot.waitUntil(lambda: dialog.install_result is not None, timeout=5000)
+    assert dialog.install_result is not None and dialog.install_result.ok
+    dialog.close()
     provider.configured = False
     win.device.refresh()
     qtbot.waitUntil(lambda: "0403:6014" in win.statusBar().currentMessage(), timeout=5000)
-    win.show_driver_help()
-    assert "FT_PROG" in shown[-1]
+    dialog = win.show_driver_help()
+    assert "FT_PROG" in dialog.state.text() and not dialog.install_button.isEnabled()
+    dialog.close()
     win.shutdown()
 
 

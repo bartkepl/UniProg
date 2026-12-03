@@ -75,3 +75,4 @@ venv/
 app/dist/
 app/build/
 app/releases/
+app/packaging/bin/

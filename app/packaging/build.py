@@ -4,8 +4,11 @@ Usage::
 
     python packaging/build.py [--version 1.0.0]
 
-Result: ``dist/uniprog`` with ``uniprog.exe``, the ``licenses`` folder and
-THIRD_PARTY_LICENSES.md (WF-93, WN-07). The version must match ``uniprog.__version__``.
+Result: ``dist/uniprog`` with ``uniprog.exe``, the ``licenses`` folder,
+THIRD_PARTY_LICENSES.md (WF-93, WN-07) and the ``bin`` folder with wdi-simple.exe (WinUSB
+installer, ADR 0018) taken from ``packaging/bin`` — the artifact of the ``wdi-simple``
+workflow (``gh run download -n wdi-simple -D app/packaging/bin``). Without it the program
+offers only the Zadig instructions. The version must match ``uniprog.__version__``.
 """
 
 import argparse
@@ -48,6 +51,13 @@ def main() -> int:
     for text in (ROOT / "src" / "uniprog" / "licenses").glob("*.txt"):
         shutil.copy(text, licenses / text.name)
     shutil.copy(ROOT / "THIRD_PARTY_LICENSES.md", target / "THIRD_PARTY_LICENSES.md")
+    binaries = ROOT / "packaging" / "bin"
+    if (binaries / "wdi-simple.exe").is_file():
+        shutil.copytree(binaries, target / "bin", dirs_exist_ok=True)
+        for text in binaries.glob("*.txt"):
+            shutil.copy(text, licenses / text.name)
+    else:
+        print("warning: packaging/bin/wdi-simple.exe missing - package without WinUSB installer")
     # Smoke test: the packaged program answers --version and runs a simulated tool.
     exe = target / "uniprog.exe"
     for command in ([str(exe), "--fake-tool", "openocd", "--version"],):

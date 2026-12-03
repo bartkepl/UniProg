@@ -257,9 +257,31 @@ ACTION_BOARD_TEST = "&Test płytki…"
 ACTION_DRIVER_HELP = "&Sterownik USB…"
 ACTION_DIAG_REPORT = "Zapisz &raport diagnostyczny…"
 DRIVER_TITLE = "Sterownik USB"
+DRIVER_STATE_OK = "Programator {serial}: sterownik WinUSB działa."
+DRIVER_STATE_MISSING = (
+    "Programator jest widoczny, ale nie ma sterownika <b>WinUSB</b> — program, OpenOCD "
+    "i openFPGALoader korzystają z libusb."
+)
+DRIVER_STATE_NONE = (
+    "Nie wykryto programatora Uniprog. Instalacja jest możliwa także bez podłączonego "
+    "programatora (sterownik zostanie użyty po podłączeniu)."
+)
+DRIVER_INSTALL = "Zainstaluj sterownik WinUSB"
+DRIVER_REINSTALL = "Zainstaluj ponownie"
+DRIVER_INSTALL_INFO = (
+    "Instalacja dotyczy tylko pary 1209:0001 i wymaga uprawnień administratora (okno "
+    "Kontroli konta użytkownika). Inne urządzenia FTDI zachowują swoje sterowniki."
+)
+DRIVER_NO_WDI = (
+    "Brak instalatora wdi-simple w tej instalacji programu — skorzystaj z instrukcji Zadig poniżej."
+)
+DRIVER_UNCONFIGURED_BLOCK = (
+    "Instalacja z programu dotyczy pary 1209:0001 — najpierw zapisz EEPROM (FT_PROG)."
+)
+DRIVER_INSTALLING = "Instalacja sterownika… (może potrwać do kilku minut)"
+DRIVER_LOG = "Sterownik USB: {message}"
+DRIVER_ZADIG_TITLE = "Ścieżka zastępcza — Zadig"
 DRIVER_HELP = (
-    "<p>Programator jest widoczny, ale nie ma sterownika <b>WinUSB</b> — program, OpenOCD "
-    "i openFPGALoader korzystają z libusb.</p>"
     "<ol>"
     "<li>Pobierz Zadig (zadig.akeo.ie) i uruchom go.</li>"
     "<li>Options → <i>List All Devices</i>.</li>"
@@ -267,8 +289,6 @@ DRIVER_HELP = (
     "<li>Sterownik docelowy: <b>WinUSB</b>, przycisk <i>Install Driver</i>.</li>"
     "<li>Po instalacji: Programator → Odśwież listę programatorów.</li>"
     "</ol>"
-    "<p>Instalacja dotyczy tylko pary 1209:0001; inne urządzenia FTDI zachowują swoje "
-    "sterowniki.</p>"
 )
 UNCONFIGURED_HELP = (
     "<p>Wykryto FT232H z fabrycznym identyfikatorem <b>0403:6014</b> — programator bez "

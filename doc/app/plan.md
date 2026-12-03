@@ -29,7 +29,7 @@ Zadania realizowane kolejno.
 | # | Zadanie | Etap | Sprawdzenie | Stan |
 |---|---|---|---|---|
 | S1 | zapis EEPROM FT232H z programu: kopia zapasowa, obraz ze wzorca z zachowaniem bajtów nieopisanych (spec. rozdz. 6), numer seryjny, odczyt i porównanie po zapisie, ponowna enumeracja | M5 | symulator, atrapa pyftdi | wykonane (ADR 0017) |
-| S2 | instalacja sterownika z programu (`wdi-simple` z własnego buildu w CI, ADR 0011), Zadig jako ścieżka zastępcza | M5 | atrapa, CI | – |
+| S2 | instalacja sterownika z programu (`wdi-simple` z własnego buildu w CI, ADR 0011), Zadig jako ścieżka zastępcza | M5 | atrapa, CI | wykonane (ADR 0018) |
 | S3 | dialog pierwszego uruchomienia: sterownik → EEPROM → test płytki → wariant płytki, kroki pomijalne | M5 | pytest-qt | – |
 | S4 | zapis option bytes STM32 (WF-23): mapy pól rodzin wg dokumentacji ST, oznaczenie „niesprawdzone na sprzęcie” do czasu H4 | M5 | testy jednostkowe, atrapa OpenOCD | – |
 | S5 | samodzielny plik openFPGALoadera z buildu w CI | M6 | CI | – |
@@ -97,7 +97,7 @@ FPGA (TS-06), SPI NOR (TS-07), I2C EEPROM (TS-08) i praca dwóch programatorów 
 | Ryzyko | Skutek | Działanie |
 |---|---|---|
 | zapis EEPROM przez pyftdi niezgodny z oczekiwaniem | błędna konfiguracja FT232H | cały obraz ze wzorca, kopia przed zapisem, odczyt i porównanie po zapisie, pomiar napięć (H1); awaryjnie FT_PROG dla urządzenia 0403:6014 (ADR 0017) |
-| `wdi-simple` wymaga innej składni / podpisu sterownika | brak instalacji jednym kliknięciem | instrukcja Zadig jako ścieżka zastępcza |
+| podpis sterownika generowany przez libwdi odrzucony przez system (Secure Boot, zasady integralności) | brak instalacji jednym kliknięciem | test H2; instrukcja Zadig jako ścieżka zastępcza (ADR 0018) |
 | kompilacja skrośna openFPGALoadera w CI | brak samodzielnego pliku | tymczasowo pakiet MSYS2 + biblioteki zebrane skryptem |
 | SmartScreen dla niepodpisanego instalatora | ostrzeżenie przy pierwszej instalacji | instrukcja w dokumentacji użytkownika (ADR 0008) |
 | zachowanie TCA9617A / drive-zero przy 400 kHz | ograniczenie prędkości I2C | domyślnie 100 kHz, wyższe po TS-08 |
