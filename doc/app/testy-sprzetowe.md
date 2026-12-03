@@ -34,6 +34,21 @@ Odchylenia i działania:
 
 ## Wpisy
 
+## 2026-12-03 — płytka rev. A z R59, SN UP000001, program 0.0.1
+
+Regresja po montażu R59 (specyfikacja rozdz. 18 pkt 14).
+
+| Id | Wynik | Uwagi |
+|---|---|---|
+| TS-03 test płytki | OK | 27 kroków OK, w tym C33Z (0,000 V) oraz E1–E2 (`MP_TDO` podąża za `MP_TDI`); A1: U7.5 3,257 V, U12.5 3,258 V; C33H 3,310 V; C50H 4,992 V |
+| TS-13 UART sprzętowy (pętla zwrotna) | OK | zworka J1.6 ↔ J1.4: 9600, 115200 (rzeczywista 115246), 460800 (461538), 1 M, 2 M, 3 Mbit/s — 256/256 bajtów, 0 błędów; poziom `DIO_DIR` w sesji UART i echo RX na J1.3 — niezmierzone |
+| TS-15 wykrywanie R59 | OK | wykrycie przy otwarciu programatora bez VREF: R59; ustawienie „automatycznie” → obowiązuje wariant z R59 |
+
+Odchylenia i działania:
+
+- Jednorazowa utrata połączenia z programatorem (`Input/Output Error` pyftdi przy odczycie linii), po 2 s ponowne wykrycie i poprawne działanie; przyczyna nieustalona.
+- Do uzupełnienia: wartości VREF, przy których wykonano pętlę zwrotną (raport zawiera ostatni przebieg), pomiar U7.5 podczas sesji UART, echo RX na J1.3.
+
 ## 2026-12-02 — płytka rev. A, SN UP000001, program 0.0.1
 
 | Id | Wynik | Uwagi |

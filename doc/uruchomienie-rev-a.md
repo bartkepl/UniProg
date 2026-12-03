@@ -96,7 +96,7 @@ Wyniki płytki UP000001 (2026-12-02, zapis programu `board-test-UP000001-2026120
 | C18H / C18L | VREF 1,8 V: jw. | 1,62–1,89 V / ≤ 0,15 V | 1,776 V / 0,000 V |
 | C33H / C33L | VREF 3,3 V: jw. | 2,97–3,42 V / ≤ 0,15 V | 3,284 V / 0,000 V |
 | C50H / C50L | VREF 5,0 V: jw. | 4,50–5,15 V / ≤ 0,15 V | 4,956 V / 0,020 V |
-| C33Z | Hi-Z przy DIR = L (rezystor 1–100 kΩ do GND): J1.2, J1.3 | ≤ 0,10 V | pominięty — do wykonania |
+| C33Z | Hi-Z przy DIR = L (rezystor 1–100 kΩ do GND): J1.2, J1.3 | ≤ 0,10 V | 0,000 V (2026-12-03, po montażu R59) |
 | C33T1 / C33T0 | TDO: `MP_TDO` spoczynek / stan niski | 1 / 0 | 1 / 0 |
 | D0 | VREF = 0 V: J1.6, J1.2, J2.8 | ≤ 0,10 V | 0,000 V |
 
