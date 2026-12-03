@@ -25,13 +25,15 @@ from PySide6.QtWidgets import (
 from uniprog.core import uart
 from uniprog.core.uart import LoopbackResult
 from uniprog.gui import texts
+from uniprog.hw.uart import soft
 
 MAX_LOG_CHARS = 200_000
 
 
 @dataclass
 class UartActions:
-    open: Callable[[int], None]
+    open: Callable[[int, bool], None]
+    """(baud rate, software transport)"""
     close: Callable[[], None]
     write: Callable[[bytes], None]
     set_baudrate: Callable[[int], None]
@@ -40,8 +42,16 @@ class UartActions:
 
 class UartDialog(QDialog):
     def __init__(
-        self, serial: str, actions: UartActions, warning: str = "", parent: QWidget | None = None
+        self,
+        serial: str,
+        actions: UartActions,
+        warning: str = "",
+        parent: QWidget | None = None,
+        software: bool = False,
+        software_forced: bool = False,
     ) -> None:
+        """``software``: initial transport choice; ``software_forced``: board without R59,
+        the hardware transport does not receive (ADR 0016)."""
         super().__init__(parent)
         self.setWindowTitle(f"{texts.UART_TITLE} — {serial}")
         self.resize(820, 600)
@@ -67,6 +77,10 @@ class UartDialog(QDialog):
         self.open_button.clicked.connect(self._toggle)
         self.loopback_button = QPushButton(texts.UART_LOOPBACK)
         self.loopback_button.clicked.connect(self._loopback)
+        self.software = QCheckBox(texts.UART_SOFTWARE)
+        self.software.setToolTip(texts.UART_SOFTWARE_TIP.format(max=soft.MAX_BAUD))
+        self.software.setChecked(software or software_forced)
+        self.software_forced = software_forced
         self.hex = QCheckBox(texts.UART_HEX)
         self.hex.toggled.connect(lambda _=False: self._render())
         clear = QPushButton(texts.UART_CLEAR)
@@ -91,6 +105,7 @@ class UartDialog(QDialog):
         top.addWidget(self.baud)
         top.addWidget(self.open_button)
         top.addWidget(self.loopback_button)
+        top.addWidget(self.software)
         top.addStretch(1)
         top.addWidget(self.hex)
         top.addWidget(clear)
@@ -122,7 +137,7 @@ class UartDialog(QDialog):
             return
         baud = self._baud_value()
         if baud is not None:
-            self.uart_actions.open(baud)
+            self.uart_actions.open(baud, self.software.isChecked())
 
     def _baud_changed(self) -> None:
         baud = self._baud_value()
@@ -149,12 +164,16 @@ class UartDialog(QDialog):
 
     # --- events ---------------------------------------------------------------------
 
-    def uart_state(self, is_open: bool, baudrate: int, message: str) -> None:
+    def uart_state(
+        self, is_open: bool, baudrate: int, message: str, software: bool = False
+    ) -> None:
         self.is_open = is_open
         if message:
             self.status.setText(texts.UART_REFUSED.format(message=message))
         elif is_open:
-            self.status.setText(texts.UART_OPENED.format(baud=baudrate))
+            self.status.setText(
+                texts.UART_OPENED.format(baud=baudrate, transport=texts.UART_TRANSPORT[software])
+            )
         else:
             self.status.setText(texts.UART_CLOSED)
         self._update_buttons()
@@ -187,6 +206,7 @@ class UartDialog(QDialog):
         self.open_button.setText(texts.UART_CLOSE if self.is_open else texts.UART_OPEN)
         for widget in (self.loopback_button, self.send_button, self.input):
             widget.setEnabled(self.is_open)
+        self.software.setEnabled(not self.is_open and not self.software_forced)
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.is_open:

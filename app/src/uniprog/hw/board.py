@@ -105,6 +105,11 @@ class Board(Protocol):
         """UART session (8N1, no flow control); no other session may be open."""
         ...
 
+    def open_soft_uart(self, baudrate: int) -> UartPort:
+        """Software UART on synchronous bitbang (ADR 0016, ``hw/uart/soft.py``): TX on
+        ``MP_TCK``, RX from ``MP_TDO``, works without R59; no other session may be open."""
+        ...
+
 
 @dataclass(frozen=True)
 class DeviceInfo:

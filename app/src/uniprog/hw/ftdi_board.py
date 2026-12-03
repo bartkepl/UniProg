@@ -13,11 +13,13 @@ All pyftdi and USB exceptions are converted to ``DeviceError``.
 import logging
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from functools import partial
 from typing import Any
 
 from uniprog.errors import DeviceError, NackError
 from uniprog.hw import pins, usb
 from uniprog.hw.board import DeviceInfo
+from uniprog.hw.uart import soft
 
 log = logging.getLogger(__name__)
 
@@ -296,6 +298,83 @@ class FtdiUart:
             self._ftdi.close()
 
 
+SOFT_LATENCY_MS = 1
+SOFT_READ_TIMEOUT_S = 1.0
+
+
+class FtdiSampleIo:
+    """Synchronous bitbang stream for the software UART (``hw/uart/soft.py``).
+
+    Opening without a glitch: all lines as inputs, the idle sample written to the output
+    latch, only then the output set (``DIO_DIR`` keeps its default level throughout)."""
+
+    def __init__(self, url: str, serial: str) -> None:
+        from pyftdi.ftdi import Ftdi
+
+        self._serial = serial
+        self._ftdi = Ftdi()
+        self.closed = False
+
+        def run() -> None:
+            self._ftdi.open_from_url(url)
+            self._ftdi.set_latency_timer(SOFT_LATENCY_MS)
+            self._ftdi.set_bitmode(0, Ftdi.BitMode.SYNCBB)
+            self._ftdi.purge_buffers()
+            self._ftdi.write_data(bytes([soft.IDLE]))
+            self._ftdi.read_data_bytes(1, attempt=8)
+            self._ftdi.set_bitmode(soft.OUTPUTS, Ftdi.BitMode.SYNCBB)
+            self._ftdi.purge_buffers()
+
+        try:
+            _call("otwarcie transportu programowego UART", serial, run)
+        except DeviceError:
+            self.close()
+            raise
+
+    def set_rate(self, samples_per_s: int) -> int:
+        return int(
+            _call(
+                "prędkość próbkowania",
+                self._serial,
+                lambda: self._ftdi.set_baudrate(samples_per_s, constrain=False),
+            )
+        )
+
+    def write(self, samples: bytes) -> None:
+        _call("zapis próbek", self._serial, lambda: self._ftdi.write_data(samples))
+
+    def read(self, size: int) -> bytes:
+        import time
+
+        received = bytearray()
+        deadline = time.monotonic() + SOFT_READ_TIMEOUT_S
+        while len(received) < size:
+            chunk = _call("odczyt próbek", self._serial, partial(self._chunk, size - len(received)))
+            received += chunk
+            if not chunk and time.monotonic() > deadline:
+                raise DeviceError(
+                    "Transport programowy UART: brak próbek z programatora.",
+                    f"{self._serial}: {len(received)}/{size}",
+                )
+        return bytes(received)
+
+    def _chunk(self, size: int) -> bytes:
+        return bytes(self._ftdi.read_data_bytes(size, attempt=1))
+
+    def close(self) -> None:
+        if self.closed:
+            return
+        self.closed = True
+        from pyftdi.ftdi import Ftdi
+
+        with _guard("zamknięcie transportu programowego UART", self._serial):
+            try:
+                if self._ftdi.is_connected:
+                    self._ftdi.set_bitmode(0, Ftdi.BitMode.RESET)
+            finally:
+                self._ftdi.close()
+
+
 # --- board and provider ---------------------------------------------------------------
 
 
@@ -358,6 +437,9 @@ class FtdiBoard:
 
     def open_uart(self, baudrate: int) -> FtdiUart:
         return FtdiUart(self.url, self.serial, baudrate)
+
+    def open_soft_uart(self, baudrate: int) -> soft.SoftUart:
+        return soft.open_with(lambda: FtdiSampleIo(self.url, self.serial), baudrate, self.serial)
 
     def read_eeprom(self) -> bytes:
         """Read the configuration EEPROM; uses the open GPIO session or a short one."""

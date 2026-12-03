@@ -32,8 +32,8 @@ Zadania realizowane kolejno.
 | S2 | instalacja sterownika z programu (`wdi-simple` z własnego buildu w CI, ADR 0011), Zadig jako ścieżka zastępcza | M5 | atrapa, CI | wykonane (ADR 0018) |
 | S3 | dialog pierwszego uruchomienia: sterownik → EEPROM → test płytki → wariant płytki, kroki pomijalne | M5 | pytest-qt | wykonane |
 | S4 | zapis option bytes STM32 (WF-23): mapy pól rodzin wg dokumentacji ST, oznaczenie „niesprawdzone na sprzęcie” do czasu H4 | M5 | testy jednostkowe, atrapa OpenOCD | wykonane (ADR 0019) |
-| S5 | samodzielny plik openFPGALoadera z buildu w CI | M6 | CI | – |
-| S6 | UART programowy (ADR 0016, U-2) | M8 | symulator | – |
+| S5 | samodzielny plik openFPGALoadera z buildu w CI | M6 | CI | wykonane (ADR 0012); publikacja wydania po upublicznieniu repozytorium |
+| S6 | UART programowy (ADR 0016, U-2) | M8 | symulator | wykonane; prędkość maksymalna z TS-14 (H6) |
 | S7 | M7: tryb seryjny, BOOT0 przez AUX, kabel `uniprog` w openFPGALoaderze, iCE40 SRAM, flashrom `type=uniprog` (łatki we własnych buildach) | M7 | symulator, atrapy | – |
 | S8 | M8: bootloader STM32 przez UART, most RFC 2217 i esptool, AVR UPDI, MSP430 BSL, opcjonalnie com0com (ADR 0016, U-3…U-6) | M8 | symulator | – |
 | S9 | dokumentacja użytkownika, tabela stanu w [index.md](index.md), oznaczenie funkcji niesprawdzonych na sprzęcie | M6 | – | – |
@@ -98,7 +98,6 @@ FPGA (TS-06), SPI NOR (TS-07), I2C EEPROM (TS-08) i praca dwóch programatorów 
 |---|---|---|
 | zapis EEPROM przez pyftdi niezgodny z oczekiwaniem | błędna konfiguracja FT232H | cały obraz ze wzorca, kopia przed zapisem, odczyt i porównanie po zapisie, pomiar napięć (H1); awaryjnie FT_PROG dla urządzenia 0403:6014 (ADR 0017) |
 | podpis sterownika generowany przez libwdi odrzucony przez system (Secure Boot, zasady integralności) | brak instalacji jednym kliknięciem | test H2; instrukcja Zadig jako ścieżka zastępcza (ADR 0018) |
-| kompilacja skrośna openFPGALoadera w CI | brak samodzielnego pliku | tymczasowo pakiet MSYS2 + biblioteki zebrane skryptem |
 | SmartScreen dla niepodpisanego instalatora | ostrzeżenie przy pierwszej instalacji | instrukcja w dokumentacji użytkownika (ADR 0008) |
 | zachowanie TCA9617A / drive-zero przy 400 kHz | ograniczenie prędkości I2C | domyślnie 100 kHz, wyższe po TS-08 |
 | PID testowy 0x1209:0x0001 współdzielony z innymi urządzeniami testowymi | inne urządzenie uznane za Uniprog | rozróżnianie po opisie `Uniprog` w EEPROM (ADR 0014) |

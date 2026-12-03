@@ -8,12 +8,14 @@ board (mux, I2C buffer, memory supply).
 """
 
 import threading
+import time
 from dataclasses import dataclass, field
 
 from uniprog.errors import DeviceError, NackError
 from uniprog.hw import ft_eeprom, pins
 from uniprog.hw.board import DeviceInfo
 from uniprog.hw.sim_memories import Sim24Cxx, SimSpiNor
+from uniprog.hw.uart import soft
 
 SIM_SERIAL = "UP000000"
 
@@ -164,6 +166,64 @@ class SimUart:
             self._board.session_closed()
 
 
+class SimSampleIo:
+    """Synchronous bitbang stream of the software UART. RX (``MP_TDO``) follows TX
+    (``MP_TCK``) with the loopback jumper and VREF present (R59 not needed); samples of
+    a simulated target (``feed``) override it; otherwise RX stays high (idle). Above
+    ``soft_uart_max_baud`` the samples are lost (gaps of a too slow host). Idle chunks take
+    real time, so the pump does not spin."""
+
+    def __init__(self, board: "SimBoard") -> None:
+        self._board = board
+        self._pending: list[bytes] = []
+        self._target = bytearray()
+        self._encoder = soft.Encoder(tx=soft.RX)
+        self.rate = 0
+        self.closed = False
+
+    def set_rate(self, samples_per_s: int) -> int:
+        self._board.check_alive()
+        self.rate = samples_per_s
+        return samples_per_s
+
+    def write(self, samples: bytes) -> None:
+        self._board.check_alive()
+        self._pending.append(samples)
+
+    def feed(self, data: bytes) -> None:
+        """Bytes sent by a simulated target (8N1 at the current rate)."""
+        self._target += self._encoder.encode(data)
+
+    def read(self, size: int) -> bytes:
+        self._board.check_alive()
+        samples = self._pending.pop(0)
+        board = self._board
+        vref = bool(board.lines.inputs & pins.VREF_OK)
+        fast = self.rate > board.soft_uart_max_baud * soft.OVERSAMPLE
+        tx_idle = all(v & soft.TX for v in samples)
+        out = bytearray()
+        for i, value in enumerate(samples):
+            rx = 1
+            if i < len(self._target):
+                rx = 1 if self._target[i] & soft.RX else 0
+            elif board.uart_loopback and vref:
+                rx = 1 if value & soft.TX else 0
+            if fast and i % 7 == 3:
+                rx ^= 1
+            out.append((value & ~soft.RX & 0xFF) | (soft.RX if rx else 0))
+        injected = min(len(self._target), size)
+        del self._target[:injected]
+        if tx_idle and not injected and self.rate:
+            time.sleep(max(size / self.rate, 0.002))
+        return bytes(out)
+
+    def close(self) -> None:
+        if not self.closed:
+            self.closed = True
+            self._board.soft_uart = None
+            self._board.session_closed()
+
+
 class SimBoard:
     def __init__(self, serial: str = SIM_SERIAL) -> None:
         self.serial = serial
@@ -182,6 +242,9 @@ class SimBoard:
         """Jumper TC2030 pin 6 (TX) - pin 4 (RX) for the loopback test."""
         self.uart_max_baud = 3_000_000
         self.uart: SimUart | None = None
+        self.soft_uart_max_baud = 230_400
+        """Fault injection limit: faster software UART loses samples (TS-14)."""
+        self.soft_uart: SimSampleIo | None = None
         self._lock = threading.Lock()
         self._open_sessions = 0
 
@@ -210,6 +273,14 @@ class SimBoard:
         self._open(0)
         self.uart = SimUart(self, baudrate)
         return self.uart
+
+    def open_soft_uart(self, baudrate: int) -> soft.SoftUart:
+        def factory() -> SimSampleIo:
+            self._open(0)
+            self.soft_uart = SimSampleIo(self)
+            return self.soft_uart
+
+        return soft.open_with(factory, baudrate, self.serial)
 
     def read_eeprom(self) -> bytes:
         self.check_alive()

@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 import pytest
-from PySide6.QtWidgets import QMessageBox
 
 from test_bringup import make_window
 from test_ftdi_board import ENTRY
@@ -290,11 +289,25 @@ def test_uart_dialog_loopback(qtbot) -> None:  # type: ignore[no-untyped-def]
     win.shutdown()
 
 
-def test_uart_refused_without_r59(qtbot, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    win = make_window(qtbot, SimProvider())
+def test_uart_without_r59_uses_the_software_transport(qtbot) -> None:  # type: ignore[no-untyped-def]
+    board = SimBoard()
+    board.uart_loopback = True
+    win = make_window(qtbot, SimProvider(board))
     qtbot.waitUntil(lambda: "detected" in win.settings.programmers.get("UP000000", {}))
-    shown: list[str] = []
-    monkeypatch.setattr(QMessageBox, "information", lambda *a: shown.append(a[2]))
-    assert win.open_uart() is None
-    assert "R59" in shown[-1]
+    win.set_sim_input(pins.VREF_OK, True)
+    qtbot.waitUntil(lambda: win.lines is not None and bool(win.lines & pins.VREF_OK))
+    dialog = win.open_uart()
+    assert dialog is not None
+    assert "R59" in dialog.warning.text()
+    assert dialog.software.isChecked() and not dialog.software.isEnabled()
+    dialog.baud.setCurrentText("57600")
+    dialog.open_button.click()
+    qtbot.waitUntil(lambda: dialog.is_open, timeout=5000)
+    assert "programowy" in dialog.status.text()
+    dialog.input.setText("AT")
+    dialog.send()
+    qtbot.waitUntil(lambda: bytes(dialog.received) == b"AT\r\n", timeout=5000)
+    dialog.close()
+    qtbot.waitUntil(lambda: win.device_state is DeviceState.IDLE, timeout=5000)
+    assert board.lines.value & pins.CONTROL_OUT == pins.DEFAULT
     win.shutdown()

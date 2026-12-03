@@ -472,16 +472,22 @@ UART_HEX = "Szesnastkowo"
 UART_CLEAR = "Wyczyść"
 UART_BAUD = "Prędkość [bit/s]:"
 UART_ENDINGS = (("", "bez końca linii"), ("\n", "LF"), ("\r\n", "CR LF"), ("\r", "CR"))
-UART_OPENED = "Sesja UART otwarta: {baud} bit/s (8N1)."
+UART_OPENED = "Sesja UART otwarta: {baud} bit/s (8N1), transport {transport}."
 UART_CLOSED = "Sesja UART zamknięta, programator w stanie domyślnym."
 UART_REFUSED = "Sesja UART nie została otwarta: {message}"
+UART_SOFTWARE = "Transport programowy (bitbang, bez R59)"
+UART_SOFTWARE_TIP = (
+    "Synchroniczny bitbang FT232H: TX na MP_TCK, odbiór z MP_TDO przez multiplekser. "
+    "Działa bez R59, do {max} bit/s; J1.3 pozostaje w stanie wysokiej impedancji."
+)
 UART_NO_R59 = (
-    "Płytka bez R59: UART sprzętowy nie odbiera danych. Transport programowy (bez R59) "
-    "jest planowany w kolejnym etapie (ADR 0016, U-2)."
+    "Płytka bez R59: UART sprzętowy nie odbiera danych — obowiązuje transport programowy "
+    "(do {max} bit/s)."
 )
 UART_UNKNOWN_VARIANT = (
-    "Wariant płytki nieznany — odbiór działa tylko z R59. Wykrywanie: Programator → "
-    "Wariant płytki (bez VREF)."
+    "Wariant płytki nieznany — transport sprzętowy odbiera tylko z R59; bez R59 należy "
+    "zaznaczyć transport programowy. Wykrywanie: Programator → Wariant płytki (bez VREF)."
 )
+UART_TRANSPORT = {False: "sprzętowy", True: "programowy"}
 UART_LOOPBACK_RUNNING = "Test pętli zwrotnej w toku…"
 UART_LOOPBACK_DONE = "Test pętli zwrotnej: {ok} z {total} prędkości bez błędów."

@@ -2,13 +2,18 @@
 
 A jumper connects TX (``TGT_CLK``: TC2030 pin 6, TC2050 pin 4) with RX (``TGT_TDO``:
 TC2030 pin 4, TC2050 pin 6), VREF comes from a laboratory supply. Every baud rate sends
-the same pattern and compares what comes back through U8, R59 and RXD.
+the same pattern and compares what comes back through U8, R59 and RXD (hardware
+transport) or through U8, mux ch2 and ``MP_TDO`` (software transport, TS-14).
 """
 
 from dataclasses import dataclass
 from typing import Protocol
 
+from uniprog.hw.uart import soft
+
 LOOPBACK_BAUDS = (9600, 115_200, 460_800, 1_000_000, 2_000_000, 3_000_000)
+SOFT_LOOPBACK_BAUDS = (9600, 19_200, 57_600, 115_200, 230_400)
+"""Software transport (TS-14): rates up to twice ``soft.MAX_BAUD`` show the margin."""
 PATTERN_SIZE = 256
 TERMINAL_BAUDS = (9600, 19_200, 38_400, 57_600, 115_200, 230_400, 460_800, 921_600, 1_000_000)
 DEFAULT_BAUD = 115_200
@@ -39,6 +44,22 @@ class LoopbackResult:
     @property
     def ok(self) -> bool:
         return self.received == self.sent and self.errors == 0
+
+
+def loopback_bauds(software: bool) -> tuple[int, ...]:
+    return SOFT_LOOPBACK_BAUDS if software else LOOPBACK_BAUDS
+
+
+def baud_refusal(baudrate: int, software: bool) -> str:
+    """Reason to refuse a terminal session at ``baudrate``; empty when allowed."""
+    if baudrate <= 0:
+        return "Nieprawidłowa prędkość."
+    if software and baudrate > soft.MAX_BAUD:
+        return (
+            f"Transport programowy obsługuje do {soft.MAX_BAUD} bit/s "
+            "(płytka bez R59; wyższe prędkości wymagają R59 i transportu sprzętowego)."
+        )
+    return ""
 
 
 def pattern(size: int = PATTERN_SIZE) -> bytes:

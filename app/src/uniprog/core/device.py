@@ -77,6 +77,7 @@ class DeviceService:
         """Board test active: the GPIO session holds a test state instead of DEFAULT."""
         self._detect_on_open = detect_variant
         self._uart: UartPort | None = None
+        self._uart_software = False
 
     # --- public API (any thread) ------------------------------------------------
 
@@ -135,23 +136,31 @@ class DeviceService:
         """R59 detection (hw/variant.py); result as ``VariantDetected``."""
         self._commands.put(self._detect_variant)
 
-    def open_uart(self, baudrate: int) -> None:
-        """Hardware UART session (ADR 0015); result as ``UartState``."""
-        self._commands.put(lambda: self._open_uart(baudrate))
+    def open_uart(self, baudrate: int, software: bool = False) -> None:
+        """UART session (ADR 0015, ADR 0016): FT232H UART or, with ``software``, the
+        synchronous bitbang transport; result as ``UartState``."""
+        self._commands.put(lambda: self._open_uart(baudrate, software))
 
     def uart_write(self, data: bytes) -> None:
         self._commands.put(lambda: self._uart_call(lambda port: port.write(data)))
 
     def uart_set_baudrate(self, baudrate: int) -> None:
         def run(port: UartPort) -> None:
+            refusal = uart.baud_refusal(baudrate, self._uart_software)
+            if refusal:
+                self._emit(UartState(True, port.baudrate, refusal, self._uart_software))
+                return
             actual = port.set_baudrate(baudrate)
-            self._emit(UartState(True, actual))
+            self._emit(UartState(True, actual, software=self._uart_software))
 
         self._commands.put(lambda: self._uart_call(run))
 
-    def uart_loopback(self, bauds: tuple[int, ...] = uart.LOOPBACK_BAUDS) -> None:
+    def uart_loopback(self, bauds: tuple[int, ...] | None = None) -> None:
+        """Loopback test; default rates depend on the transport (core/uart.py)."""
+
         def run(port: UartPort) -> None:
-            self._emit(UartLoopback(tuple(uart.run_loopback(port, bauds))))
+            chosen = bauds or uart.loopback_bauds(self._uart_software)
+            self._emit(UartLoopback(tuple(uart.run_loopback(port, chosen))))
 
         self._commands.put(lambda: self._uart_call(run))
 
@@ -392,9 +401,13 @@ class DeviceService:
         log.info("Board variant detection %s: %s", self.serial, detection.value)
         self._emit(VariantDetected(self.serial, detection))
 
-    def _open_uart(self, baudrate: int) -> None:
+    def _open_uart(self, baudrate: int, software: bool = False) -> None:
         if self._uart is not None:
-            self._emit(UartState(True, self._uart.baudrate))
+            self._emit(UartState(True, self._uart.baudrate, software=self._uart_software))
+            return
+        refusal = uart.baud_refusal(baudrate, software)
+        if refusal:
+            self._emit(UartState(False, 0, refusal, software))
             return
         if self._session is None or self.state is not DeviceState.IDLE or self.busy:
             self._emit(UartState(False, 0, "Programator nie jest gotowy."))
@@ -417,7 +430,11 @@ class DeviceService:
         self._session.control.write(pins.DEFAULT, pins.CONTROL_OUT)
         self._close_session()
         try:
-            self._uart = self._board.open_uart(baudrate)
+            if software:
+                self._uart = self._board.open_soft_uart(baudrate)
+            else:
+                self._uart = self._board.open_uart(baudrate)
+            self._uart_software = software
         except DeviceError as exc:
             self.busy = False
             self._emit(UartState(False, 0, exc.message))
@@ -425,7 +442,7 @@ class DeviceService:
             self._finish_job(True)
             return
         self._set_state(DeviceState.BUSY_INTERNAL)
-        self._emit(UartState(True, self._uart.baudrate))
+        self._emit(UartState(True, self._uart.baudrate, software=software))
 
     def _uart_receive(self, port: UartPort) -> None:
         data = port.read(UART_CHUNK, 0)

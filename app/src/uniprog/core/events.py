@@ -108,6 +108,8 @@ class UartState:
     open: bool
     baudrate: int = 0
     message: str = ""
+    software: bool = False
+    """Software transport (synchronous bitbang, ADR 0016 U-2) instead of the FT232H UART."""
 
 
 @dataclass(frozen=True)

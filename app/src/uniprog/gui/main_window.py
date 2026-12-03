@@ -68,6 +68,7 @@ from uniprog.gui.worker import Background
 from uniprog.hw import ft_eeprom, pins, variant
 from uniprog.hw.board import BoardProvider, DeviceInfo
 from uniprog.hw.sim import SimProvider
+from uniprog.hw.uart import soft
 from uniprog.storage import applog, joblog, paths, presets
 from uniprog.storage import settings as settings_store
 from uniprog.storage.settings import Settings
@@ -762,10 +763,11 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, texts.UART_TITLE, texts.NO_DEVICE_FOR_ACTION)
             return None
         effective = self.effective_variant(self.device_serial)
-        if effective is variant.Variant.BASE:
-            QMessageBox.information(self, texts.UART_TITLE, texts.UART_NO_R59)
-            return None
-        warning = texts.UART_UNKNOWN_VARIANT if effective is None else ""
+        base = effective is variant.Variant.BASE
+        if base:
+            warning = texts.UART_NO_R59.format(max=soft.MAX_BAUD)
+        else:
+            warning = texts.UART_UNKNOWN_VARIANT if effective is None else ""
         actions = UartActions(
             open=device.open_uart,
             close=device.close_uart,
@@ -773,7 +775,9 @@ class MainWindow(QMainWindow):
             set_baudrate=device.uart_set_baudrate,
             loopback=device.uart_loopback,
         )
-        dialog = UartDialog(self.device_serial, actions, warning, self)
+        dialog = UartDialog(
+            self.device_serial, actions, warning, self, software=base, software_forced=base
+        )
         self.uart_dialog = dialog
 
         def finished(_result: int) -> None:
@@ -789,11 +793,16 @@ class MainWindow(QMainWindow):
                 "uniprog", texts.UART_REFUSED.format(message=event.message), "warning"
             )
         elif event.open:
-            self.log_page.add("uniprog", texts.UART_OPENED.format(baud=event.baudrate))
+            self.log_page.add(
+                "uniprog",
+                texts.UART_OPENED.format(
+                    baud=event.baudrate, transport=texts.UART_TRANSPORT[event.software]
+                ),
+            )
         else:
             self.log_page.add("uniprog", texts.UART_CLOSED)
         if self.uart_dialog is not None:
-            self.uart_dialog.uart_state(event.open, event.baudrate, event.message)
+            self.uart_dialog.uart_state(event.open, event.baudrate, event.message, event.software)
 
     def diagnostic_report(self) -> str:
         serial = self.device_serial

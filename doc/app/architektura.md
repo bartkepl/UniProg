@@ -12,8 +12,9 @@ app/src/uniprog/
 │   ├── pins.py        mapa GPIO, stany trybów — jedyne źródło prawdy w kodzie (sprzet.md)
 │   ├── usb.py         backend libusb, enumeracja (pyusb), diagnoza sterownika
 │   ├── board.py       interfejsy: Board, Session, ControlPort, I2cBus, SpiBus, UartPort, DeviceInfo
-│   ├── ftdi_board.py  implementacja pyftdi: sesje GPIO / I2C / SPI / UART, odczyt EEPROM, FtdiProvider
+│   ├── ftdi_board.py  implementacja pyftdi: sesje GPIO / I2C / SPI / UART, strumień bitbang, EEPROM, FtdiProvider
 │   ├── variant.py     wariant płytki (R59): wykrywanie bez targetu, ustawienie (ADR 0016)
+│   ├── uart/soft.py   UART programowy: synchroniczny bitbang, koder/dekoder ramek, wątek próbek (ADR 0016)
 │   ├── ft_eeprom.py   obraz EEPROM FT232H: dekodowanie, porównanie ze wzorcem, budowa
 │   ├── sim.py         symulowany programator (ControlPort, magistrale I2C/SPI, UART, R59)
 │   └── sim_memories.py  modele 24Cxx i SPI NOR, generator SFDP
