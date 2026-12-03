@@ -41,13 +41,14 @@ Regresja po montażu R59 (specyfikacja rozdz. 18 pkt 14).
 | Id | Wynik | Uwagi |
 |---|---|---|
 | TS-03 test płytki | OK | 27 kroków OK, w tym C33Z (0,000 V) oraz E1–E2 (`MP_TDO` podąża za `MP_TDI`); A1: U7.5 3,257 V, U12.5 3,258 V; C33H 3,310 V; C50H 4,992 V |
-| TS-13 UART sprzętowy (pętla zwrotna) | OK | zworka J1.6 ↔ J1.4: 9600, 115200 (rzeczywista 115246), 460800 (461538), 1 M, 2 M, 3 Mbit/s — 256/256 bajtów, 0 błędów; poziom `DIO_DIR` w sesji UART i echo RX na J1.3 — niezmierzone |
+| TS-13 UART sprzętowy (pętla zwrotna) | OK | zworka J1.6 ↔ J1.4: 9600, 115200 (rzeczywista 115246), 460800 (461538), 1 M, 2 M, 3 Mbit/s przy VREF 3,3 V — 256/256 bajtów, 0 błędów; `DIO_DIR` (U7.5) w sesji UART w stanie wysokim; VREF 1,8 V i 5,0 V oraz echo RX na J1.3 — niesprawdzone |
+| TS-05 STM32 SWD | ODCH | zamiennie nRF52, tylko odczyt: *Identyfikuj* i *Reset* kończą się błędem „Układ zablokowany” z DPIDR 0x2BA01477 i przyczyną (UICR APPROTECT) — zgodnie z poprawką z 2026-12-02 |
 | TS-15 wykrywanie R59 | OK | wykrycie przy otwarciu programatora bez VREF: R59; ustawienie „automatycznie” → obowiązuje wariant z R59 |
 
 Odchylenia i działania:
 
-- Jednorazowa utrata połączenia z programatorem (`Input/Output Error` pyftdi przy odczycie linii), po 2 s ponowne wykrycie i poprawne działanie; przyczyna nieustalona.
-- Do uzupełnienia: wartości VREF, przy których wykonano pętlę zwrotną (raport zawiera ostatni przebieg), pomiar U7.5 podczas sesji UART, echo RX na J1.3.
+- Utrata połączenia z programatorem (`Input/Output Error` pyftdi) wskutek odłączenia kabla USB; po ponownym podłączeniu wykrycie i ponowne rozpoznanie wariantu poprawne.
+- Do wykonania: pętla zwrotna przy VREF 1,8 V i 5,0 V, echo RX na J1.3 w sesji UART.
 
 ## 2026-12-02 — płytka rev. A, SN UP000001, program 0.0.1
 
