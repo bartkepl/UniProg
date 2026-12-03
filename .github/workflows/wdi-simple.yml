@@ -1,0 +1,69 @@
+name: wdi-simple
+
+# WinUSB installer for the configuration program (ADR 0011, ADR 0018): wdi-simple.exe
+# from libwdi (LGPL-3.0) at a fixed tag, built with WinUSB support only. The WDK 8
+# redistributable (WinUSB and WDF co-installers) is embedded as in the libwdi CI.
+# Called by app-release.yml; started by hand for local builds
+# (gh run download -n wdi-simple -D app/packaging/bin).
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
+    paths: [".github/workflows/wdi-simple.yml"]
+
+env:
+  LIBWDI_REF: v1.5.1
+  WDK_URL: https://go.microsoft.com/fwlink/p/?LinkID=253170
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout libwdi
+        uses: actions/checkout@v4
+        with:
+          repository: pbatard/libwdi
+          ref: ${{ env.LIBWDI_REF }}
+          path: libwdi
+      - name: WDK 8 redistributable
+        working-directory: libwdi
+        shell: cmd
+        run: |
+          curl -L "%WDK_URL%" -o wdk-redist.msi
+          msiexec /a wdk-redist.msi /qn TARGETDIR=%CD%\wdk
+          dir "wdk\Windows Kits\8.0\redist\wdf"
+      - name: WinUSB only
+        # libusb-win32 and libusbK are not embedded: their directories are not defined.
+        working-directory: libwdi
+        shell: pwsh
+        run: |
+          $config = "msvc/config.h"
+          $text = Get-Content $config -Raw
+          $text = $text -replace '(?m)^#define LIBUSB0_DIR', '// #define LIBUSB0_DIR'
+          $text = $text -replace '(?m)^#define LIBUSBK_DIR', '// #define LIBUSBK_DIR'
+          Set-Content $config $text -NoNewline
+          Select-String -Path $config -Pattern "_DIR"
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build
+        # The embedder packs the 32- and 64-bit installers: both platforms are built.
+        working-directory: libwdi
+        shell: cmd
+        run: |
+          for %%P in (Win32 x64) do (
+            msbuild libwdi.sln /m /p:Configuration=Release,Platform=%%P,BuildMacros="WDK_DIR=\"../wdk/Windows Kits/8.0\"" || exit /b 1
+          )
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir out
+          cp libwdi/x64/Release/examples/wdi-simple.exe out/
+          cp libwdi/COPYING-LGPL out/LGPL-3.0-libwdi.txt 2>/dev/null || cp libwdi/COPYING out/LGPL-3.0-libwdi.txt
+          echo "libwdi ${LIBWDI_REF} (https://github.com/pbatard/libwdi), WinUSB only" > out/wdi-simple-source.txt
+          sha256sum out/*
+          out/wdi-simple.exe --help || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wdi-simple
+          path: out/
