@@ -141,7 +141,7 @@ Wynik: `VERIFIED`, `Erase/write done`, kod wyjścia. flashrom jest opcjonalny: b
 
 Rejestr aktywnych wersji: `tools.toml` (`[active]`, narzędzie → wersja). Instalacja: pobranie do katalogu tymczasowego, weryfikacja SHA-256 (plik `.sha`/`.sha256` obok archiwum; format `hash  nazwa`, `hash *nazwa` lub sam `hash`), rozpakowanie z pominięciem jednego katalogu głównego archiwum (wydania xPack), odrzucenie ścieżek wychodzących poza katalog docelowy, test uruchomienia (`--version`), przełączenie aktywnej wersji. Nieudany test uruchomienia nie zmienia aktywnej wersji. Ścieżki wskazane przez użytkownika mają pierwszeństwo przed wersją z menedżera.
 
-Wydania openFPGALoadera w repozytorium Uniprog (tag `tools-openfpgaloader-v{wersja}`, plik `openFPGALoader-win64.zip` + `.sha256`) powstają w etapie M6 (ADR 0012); do tego czasu menedżer zgłasza brak wydania, a openFPGALoader można wskazać ręcznie.
+Wydania openFPGALoadera w repozytorium Uniprog (tag `tools-openfpgaloader-v{wersja}`, plik `openFPGALoader-win64.zip` + `.sha256`) tworzy workflow `tools-openfpgaloader.yml` (ADR 0012): uruchomienie ręczne z numerem wersji i opcją publikacji. Archiwum zawiera `openFPGALoader.exe` (łączony statycznie, bez DLL MSYS2), licencje programu i bibliotek oraz `SOURCE.txt`. Do czasu upublicznienia repozytorium wydania nie są dostępne przez publiczne API; menedżer zgłasza brak wydania, a openFPGALoader można wskazać ręcznie (np. plik z artefaktu buildu).
 
 ### 5.3 Wykrywanie
 

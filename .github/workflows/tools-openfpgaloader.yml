@@ -89,6 +89,17 @@ jobs:
           cp openFPGALoader/LICENSE out/pkg/LICENSE-openFPGALoader.txt
           git -C openFPGALoader log -1 --format="openFPGALoader v${VERSION} %H" > out/pkg/SOURCE.txt
           ls uniprog/tools/openfpgaloader/patches/*.patch 2>/dev/null >> out/pkg/SOURCE.txt || true
+          # Statically linked libraries: versions and license texts (LGPL-2.1: libftdi,
+          # libusb; hidapi; zlib). Sources: MSYS2 packages of the listed versions.
+          echo "Statically linked (MSYS2 UCRT64 packages):" >> out/pkg/SOURCE.txt
+          pacman -Q mingw-w64-ucrt-x86_64-libftdi mingw-w64-ucrt-x86_64-libusb \
+            mingw-w64-ucrt-x86_64-hidapi mingw-w64-ucrt-x86_64-zlib >> out/pkg/SOURCE.txt
+          for lib in libftdi libusb hidapi zlib; do
+            for f in /ucrt64/share/licenses/$lib/*; do
+              [ -f "$f" ] && cp "$f" "out/pkg/LICENSE-$lib-$(basename "$f").txt"
+            done
+          done
+          ls out/pkg
           (cd out/pkg && zip -9 ../openFPGALoader-win64.zip *)
           (cd out && sha256sum openFPGALoader-win64.zip | cut -d' ' -f1 > openFPGALoader-win64.zip.sha256)
           cat out/openFPGALoader-win64.zip.sha256
