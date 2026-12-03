@@ -63,6 +63,19 @@ Plik HEX jest zapisywany od adresu z pliku; plik BIN od adresu 0.
 
 Częstotliwość SCK z presetu, domyślnie 6 MHz; maksymalna zależna od pomiaru na sprzęcie (otwarty punkt 2 specyfikacji).
 
+### 2.3 Ładowanie SRAM iCE40 (WF-43, `core/memory_ops.py`)
+
+Profil `ice40-spi`, złącze TC2050, operacja *Ładuj SRAM* (plik `.bin` bitstreamu). Układ pracuje jako SPI slave (konfiguracja bez pamięci flash, sekwencja zgodna z Lattice FPGA-TN-02001 i iceprog `-S`):
+
+1. tryb SPI z `RST10_DIR = 1` — CRESET_B (pin 10) w stanie niskim,
+2. CS# (SS_B) w stanie niskim (ramka otwarta jednym bajtem 0x00), 1 ms,
+3. zwolnienie CRESET_B przy niskim SS_B — wybór trybu slave; 2 ms na skasowanie pamięci konfiguracji (wymagane ≥ 1200 µs),
+4. bitstream w tej samej ramce CS#, bloki po 4 KiB z postępem i możliwością przerwania,
+5. 13 bajtów 0x00 (104 takty, wymagane ≥ 49) i zamknięcie ramki,
+6. odczyt CDONE na pinie 7 (AUX, U11 w kierunku programatora — stan domyślny `AUX_DIR = 0`); brak stanu wysokiego w 50 ms kończy operację błędem.
+
+Stan końcowy `DEFAULT` pozostawia CRESET_B zwolniony, więc załadowany projekt działa. Warunek sprzętowy: w trybie slave układ odbiera dane na SPI_SI, a na płytce z pamięcią flash linia MOSI złącza prowadzi do wejścia SI pamięci, czyli do wyjścia SPI_SO układu; ładowanie SRAM wymaga płytki z przełączeniem SI/SO (zworki, jak w iCEstick) albo złącza okablowanego dla trybu slave. Programator nie zamienia kierunków linii (translatory o stałym kierunku).
+
 ## 3. Podgląd hex (WF-55)
 
 - widok 16 B na wiersz, adres, hex, ASCII; tylko odczyt,

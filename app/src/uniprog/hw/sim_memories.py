@@ -180,3 +180,41 @@ class SimSpiNor:
             self.data[:] = b"\xff" * self.size
             self._start_busy(50)
         return b"\xff" * read_length
+
+
+class SimIce40:
+    """iCE40 in SPI slave configuration (Lattice FPGA-TN-02001): SS_B low at the rising
+    edge of CRESET_B selects slave mode; the bitstream starts with the synchronisation
+    word 0x7EAA997E; CDONE rises when at least 49 clocks follow the bitstream."""
+
+    SYNC = b"\x7e\xaa\x99\x7e"
+    MIN_DUMMY = 7
+    """Bytes (56 clocks) after the bitstream in the frame that ends the load."""
+
+    def __init__(self) -> None:
+        self.mode = "reset"
+        self.received = bytearray()
+        self.cdone = False
+        self.loaded = b""
+
+    def creset(self, low: bool, ss_low: bool) -> None:
+        if low:
+            self.mode = "reset"
+            self.cdone = False
+            self.received.clear()
+        elif self.mode == "reset":
+            self.mode = "slave" if ss_low else "master"
+
+    def frame(self, out: bytes, stop: bool) -> None:
+        if self.mode != "slave" or self.cdone:
+            return
+        self.received += out
+        if not stop:
+            return
+        data = bytes(self.received)
+        start = data.find(self.SYNC)
+        body = data.rstrip(b"\x00")
+        dummy = len(data) - len(body)
+        if start >= 0 and dummy >= self.MIN_DUMMY:
+            self.cdone = True
+            self.loaded = body[start:]

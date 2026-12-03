@@ -213,8 +213,16 @@ class FtdiSpiBus:
         self._port = port
         self._serial = serial
 
-    def exchange(self, out: bytes, read_length: int = 0) -> bytes:
-        return bytes(_call("SPI", self._serial, lambda: self._port.exchange(out, read_length)))
+    def exchange(
+        self, out: bytes, read_length: int = 0, start: bool = True, stop: bool = True
+    ) -> bytes:
+        return bytes(
+            _call(
+                "SPI",
+                self._serial,
+                lambda: self._port.exchange(out, read_length, start=start, stop=stop),
+            )
+        )
 
     def set_frequency(self, hz: float) -> float:
         def run() -> float:

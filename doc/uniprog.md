@@ -693,7 +693,7 @@ CS w `ft2232_spi` to domyślnie ADBUS3, zgodnie z pinoutem. Po zakończeniu flas
 ### 17.5 iCE40 (10-pin)
 
 - **Flash:** implementacja wbudowana SPI z `RST10_DIR = 1` (CRESET_B trzymany nisko); od v1.x także flashrom z `gpiol2=H`.
-- **Bezpośrednie ładowanie SRAM:** mapowanie pinów jest inne niż w iceprog, więc ładowanie realizuje program konfiguracyjny (pyftdi). AUX może odczytywać CDONE.
+- **Bezpośrednie ładowanie SRAM:** mapowanie pinów jest inne niż w iceprog, więc ładowanie realizuje program konfiguracyjny (pyftdi): CRESET_B przez `RST10_DIR`, SS_B = CS# (ADBUS3) w stanie niskim przy zwolnieniu CRESET_B, bitstream i takty dodatkowe w jednej ramce, CDONE odczytywany przez AUX (dokumentacja programu, `pamieci.md` 2.3). Układ w trybie slave odbiera dane na SPI_SI — płytka musi prowadzić MOSI złącza na ten pin (przełączenie SI/SO względem okablowania dla pamięci flash).
 
 ### 17.6 I2C EEPROM (pyftdi, szkic)
 

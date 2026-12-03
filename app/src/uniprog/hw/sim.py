@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from uniprog.errors import DeviceError, NackError
 from uniprog.hw import ft_eeprom, pins
 from uniprog.hw.board import DeviceInfo
-from uniprog.hw.sim_memories import Sim24Cxx, SimSpiNor
+from uniprog.hw.sim_memories import Sim24Cxx, SimIce40, SimSpiNor
 from uniprog.hw.uart import soft
 
 SIM_SERIAL = "UP000000"
@@ -54,6 +54,7 @@ class SimControlPort:
         lines = self._board.lines
         lines.value = (lines.value & ~mask) | (value & mask)
         lines.history.append((value & mask, mask))
+        self._board.lines_written()
 
     def set_outputs(self, outputs: int) -> None:
         """GPIO session only: output set of the board test (``pins.TEST_OUTPUTS``)."""
@@ -106,8 +107,19 @@ class SimSpiBus:
         self._board = board
         self.frequency = 6e6
 
-    def exchange(self, out: bytes, read_length: int = 0) -> bytes:
+    def exchange(
+        self, out: bytes, read_length: int = 0, start: bool = True, stop: bool = True
+    ) -> bytes:
         self._board.check_alive()
+        board = self._board
+        board.spi_selected = True
+        try:
+            if board.ice40 is not None and board.spi_routed():
+                board.ice40.frame(bytes(out), stop)
+                return b"\xff" * read_length
+        finally:
+            if stop:
+                board.spi_selected = False
         device = self._board.spi_device
         if device is None or not self._board.spi_routed():
             return b"\xff" * read_length
@@ -231,6 +243,9 @@ class SimBoard:
         self.lost = False
         self.i2c_devices: list[Sim24Cxx] = []
         self.spi_device: SimSpiNor | None = None
+        self.ice40: SimIce40 | None = None
+        """iCE40 on the 10-pin connector (SRAM load, WF-43); CDONE on AUX."""
+        self.spi_selected = False
         self.i2c_short = False
         """Fault injection: J4.8 shorted, the programmer supply does not rise (BL-4)."""
         self.eeprom = ft_eeprom.build_image(serial)
@@ -312,6 +327,11 @@ class SimBoard:
 
     # --- lines ------------------------------------------------------------------
 
+    def lines_written(self) -> None:
+        if self.ice40 is not None:
+            reset = bool(self.lines.value & pins.RST10_DIR)
+            self.ice40.creset(reset, self.spi_selected)
+
     def set_input(self, mask: int, present: bool) -> None:
         if present:
             self.lines.inputs |= mask
@@ -324,6 +344,9 @@ class SimBoard:
             inputs |= pins.I2C_VCC_OK  # programmer supplies the memory (Q1)
         mask = pins.VREF_OK | pins.I2C_VCC_OK
         value = (self.lines.value & ~mask) | (inputs & mask)
+        if self.ice40 is not None and not value & pins.AUX_DIR:
+            # U11 towards the programmer: AUX_DATA shows CDONE.
+            value = (value & ~pins.AUX_DATA) | (pins.AUX_DATA if self.ice40.cdone else 0)
         if not inputs & pins.VREF_OK and not value & pins.MODE_SWD:
             # U8 in Hi-Z: MP_TDO is pulled up, or follows MP_TDI through R59 (variant.py)
             tdi_driven = bool(self.lines.outputs & pins.MP_TDI)

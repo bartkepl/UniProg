@@ -39,8 +39,12 @@ class I2cBus(Protocol):
 class SpiBus(Protocol):
     """SPI master mode 0 on ADBUS0-3 (CS# = ADBUS3)."""
 
-    def exchange(self, out: bytes, read_length: int = 0) -> bytes:
-        """One CS# frame: send ``out``, then read ``read_length`` bytes."""
+    def exchange(
+        self, out: bytes, read_length: int = 0, start: bool = True, stop: bool = True
+    ) -> bytes:
+        """One CS# frame: send ``out``, then read ``read_length`` bytes. ``start=False``
+        continues a frame left open by ``stop=False`` (CS# stays low in between, also
+        across control line writes)."""
         ...
 
     def set_frequency(self, hz: float) -> float: ...

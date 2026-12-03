@@ -4,13 +4,15 @@ Each step switches the control lines into the bus mode, does the work and always
 returns to the default state, also after an error (WN-04).
 """
 
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from uniprog.core import interlocks, modes
 from uniprog.core.jobs import Job, JobContext, Step
-from uniprog.errors import ProfileError, UniprogError
+from uniprog.errors import CancelledError, ProfileError, UniprogError
+from uniprog.hw import pins
 from uniprog.memories import hexfile
 from uniprog.memories.i2c_eeprom import EepromType, I2cEeprom, scan
 from uniprog.memories.spi_nor import BP_MASK, SpiNor
@@ -19,7 +21,14 @@ if TYPE_CHECKING:
     from uniprog.core.operations import OperationRequest
 
 I2C_OPERATIONS = {"scan", "read", "program", "verify", "erase"}
-SPI_OPERATIONS = {"identify", "read", "erase", "program", "verify", "unprotect"}
+SPI_OPERATIONS = {"identify", "read", "erase", "program", "verify", "unprotect", "load-sram"}
+ICE40_RESET_S = 0.001
+ICE40_CLEAR_S = 0.002
+"""Wait after the CRESET_B release (>= 1200 us, configuration memory clearing)."""
+ICE40_CHUNK = 4096
+ICE40_DUMMY = bytes(13)
+"""104 clocks after the bitstream (>= 49 required to start the user design)."""
+ICE40_CDONE_TIMEOUT_S = 0.05
 DEFAULT_I2C_KHZ = 100
 DEFAULT_SPI_KHZ = 6000
 
@@ -160,6 +169,47 @@ class SpiStep:
             modes.exit_spi(ctx.control)
 
 
+class Ice40SramStep:
+    """iCE40 SRAM load in SPI slave mode (WF-43; sequence as iceprog -S, Lattice
+    FPGA-TN-02001): CRESET_B low (pin 10, ``RST10_DIR``) with SS_B low, CRESET_B release
+    selects slave mode, wait for the configuration memory to clear, bitstream in one CS#
+    frame, dummy clocks, CDONE read on AUX (pin 7, U11 towards the programmer)."""
+
+    title = "Ładowanie SRAM"
+    weight = 1.0
+
+    def run(self, ctx: JobContext) -> None:
+        assert ctx.control is not None and ctx.spi is not None
+        image = ctx.results["image"]
+        data = bytes(image.data)
+        control, spi = ctx.control, ctx.spi
+        try:
+            modes.enter_spi(control, host_reset=True)
+            spi.exchange(b"\x00", start=True, stop=False)
+            time.sleep(ICE40_RESET_S)
+            control.write(0, pins.RST10_DIR)
+            time.sleep(ICE40_CLEAR_S)
+            for offset in range(0, len(data), ICE40_CHUNK):
+                if ctx.cancelled():
+                    raise CancelledError()
+                spi.exchange(data[offset : offset + ICE40_CHUNK], start=False, stop=False)
+                ctx.progress(offset / len(data), "Ładowanie SRAM")
+            spi.exchange(ICE40_DUMMY, start=False, stop=True)
+            deadline = time.monotonic() + ICE40_CDONE_TIMEOUT_S
+            while not control.read() & pins.AUX_DATA:
+                if time.monotonic() > deadline:
+                    raise UniprogError(
+                        "CDONE nie przeszedł w stan wysoki — układ nie przyjął konfiguracji "
+                        "(plik, połączenie SPI_SI/SPI_SO, zasilanie).",
+                        f"{len(data)} B",
+                    )
+                time.sleep(0.002)
+            ctx.log(f"SRAM iCE40 załadowany ({len(data)} B), CDONE = 1.")
+        finally:
+            # DEFAULT keeps CRESET_B released: a loaded design keeps running.
+            modes.exit_spi(control)
+
+
 def build_memory_job(request: "OperationRequest") -> Job:
     from uniprog.core.operations import OPERATION_TITLES
 
@@ -171,15 +221,20 @@ def build_memory_job(request: "OperationRequest") -> Job:
         raise ProfileError(f"Operacja {operation} nie jest dostępna dla tej pamięci.")
     if i2c and request.family is None:
         raise ProfileError("Wybierz typ pamięci.")
-    if operation in ("program", "verify") and request.file is None:
+    if operation in ("program", "verify", "load-sram") and request.file is None:
         raise ProfileError("Wybierz plik.")
+    if operation == "load-sram" and (request.connector != "tc2050" or not profile.host_reset):
+        raise ProfileError("Ładowanie SRAM wymaga złącza TC2050 (CRESET_B na pinie 10).")
     if request.host_reset and (i2c or request.connector != "tc2050" or not profile.host_reset):
         raise ProfileError("Reset hosta jest dostępny tylko dla SPI na złączu TC2050.")
     steps: list[Step] = []
-    if operation in ("program", "verify"):
+    if operation in ("program", "verify", "load-sram"):
         assert request.file is not None
         steps.append(LoadImageStep(request.file))
-    steps.append(I2cStep(request) if i2c else SpiStep(request))
+    if operation == "load-sram":
+        steps.append(Ice40SramStep())
+    else:
+        steps.append(I2cStep(request) if i2c else SpiStep(request))
     speed = request.speed_khz or (DEFAULT_I2C_KHZ if i2c else DEFAULT_SPI_KHZ)
     title = OPERATION_TITLES.get(operation, operation)
     return Job(

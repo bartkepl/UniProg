@@ -6,12 +6,13 @@ order = 30
 interface = "spi"
 connectors = ["tc2050"]
 engines = ["spi-builtin", "flashrom"]
-operations = ["identify", "read", "erase", "program", "verify", "unprotect"]
+operations = ["identify", "read", "erase", "program", "verify", "unprotect", "load-sram"]
 host_reset = true
 notes = [
   "VREF z napięcia banku SPI (VCCIO_2).",
   "Pin 10 = CRESET_B: programator trzyma FPGA w resecie na czas operacji.",
   "Pin 7 = CDONE (odczyt stanu konfiguracji).",
+  "Ładuj SRAM: dane z pinu MOSI muszą trafiać na SPI_SI układu (na płytce z flashem — zworki przełączające SI/SO, jak w iCEstick).",
 ]
 labels = { "tc2050.10" = "CRESET_B", "tc2050.7" = "CDONE" }
 speed = { default = 6000, max = 15000 }
