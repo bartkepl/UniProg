@@ -1,0 +1,42 @@
+diff --git a/programmers/ft2232_spi.c b/programmers/ft2232_spi.c
+index e94c2e7..55e2072 100644
+--- a/programmers/ft2232_spi.c
++++ b/programmers/ft2232_spi.c
+@@ -47,6 +47,9 @@
+ #define OLIMEX_ARM_OCD_H_PID	0x002B
+ #define OLIMEX_ARM_TINY_H_PID	0x002A
+ 
++#define UNIPROG_VID		0x1209
++#define UNIPROG_PID		0x0001
++
+ #define GOOGLE_VID		0x18D1
+ #define GOOGLE_SERVO_PID	0x5001
+ #define GOOGLE_SERVO_V2_PID0	0x5002
+@@ -70,6 +73,7 @@ static const struct dev_entry devs_ft2232spi[] = {
+ 	{OLIMEX_VID, OLIMEX_ARM_TINY_PID, OK, "Olimex", "ARM-USB-TINY"},
+ 	{OLIMEX_VID, OLIMEX_ARM_OCD_H_PID, OK, "Olimex", "ARM-USB-OCD-H"},
+ 	{OLIMEX_VID, OLIMEX_ARM_TINY_H_PID, OK, "Olimex", "ARM-USB-TINY-H"},
++	{UNIPROG_VID, UNIPROG_PID, NT, "Uniprog", "Uniprog (FT232H)"},
+ 
+ 	{0},
+ };
+@@ -427,6 +431,19 @@ static int ft2232_spi_init(const struct programmer_cfg *cfg)
+ 			/* Set GPIOH5 output low - enable TDI output buffer */
+ 			/* Set GPIOH6 output low - enable TCK output buffer */
+ 			pindir_high = 0x70;
++		} else if (!strcasecmp(arg, "uniprog")) {
++			/* Uniprog (FT232H, pid.codes test PID): SPI on the 6/10-pin connector.
++			 * GPIOL0 DIO_DIR=1, GPIOL1 J1P3_DIR=1 (translators towards the target),
++			 * GPIOL3 I2C_EN=0; GPIOL2 RST10_DIR stays free for gpiol2=H (host reset).
++			 * ACBUS: MODE_SWD=0 (mux to JTAG/SPI), AUX_DIR=0, LED_ACT=1, I2C_PWR_EN=0,
++			 * I2C_WP_LO=0; ACBUS1/4/5 inputs. */
++			ft2232_vid = UNIPROG_VID;
++			ft2232_type = UNIPROG_PID;
++			channel_count = 1;
++			aux_bits = 0x30;
++			pindir = 0xbb;
++			aux_bits_high = 0x08;
++			pindir_high = 0xcd;
+ 		} else {
+ 			msg_perr("Error: Invalid device type specified.\n");
+ 			free(arg);

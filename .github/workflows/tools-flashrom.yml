@@ -1,0 +1,127 @@
+name: tools-flashrom
+
+# Self-contained flashrom.exe with ft2232_spi type=uniprog (ADR 0014, WF-41): MSYS2
+# UCRT64, only the ft2232_spi programmer, static link (no MSYS2 DLLs), patches from
+# tools/flashrom/patches applied in name order. Manual start: the upstream tag as input;
+# "publish" creates the release tools-flashrom-v<version> with flashrom-win64.zip and its
+# SHA-256.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "flashrom tag without the v prefix (e.g. 1.8.0)"
+        required: true
+        default: "1.8.0"
+      publish:
+        description: "Publish the release in this repository"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/tools-flashrom.yml"
+      - "tools/flashrom/**"
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ inputs.version || '1.8.0' }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Keep line endings of the sources
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          path: uniprog
+      - uses: actions/checkout@v4
+        with:
+          repository: flashrom/flashrom
+          ref: v${{ env.VERSION }}
+          path: flashrom
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            zip
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-meson
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-libftdi
+            mingw-w64-ucrt-x86_64-libusb
+      - name: Patches
+        working-directory: flashrom
+        run: |
+          shopt -s nullglob
+          for patch in ../uniprog/tools/flashrom/patches/*.patch; do
+            echo "apply $patch"
+            git apply --verbose --ignore-whitespace "$patch"
+          done
+      - name: Build
+        working-directory: flashrom
+        run: |
+          meson setup build -Dprogrammer=ft2232_spi -Ddefault_library=static \
+            -Dprefer_static=true -Dtests=disabled -Ddocumentation=disabled \
+            -Dman-pages=disabled -Dich_descriptors_tool=disabled -Dbash_completion=disabled \
+            -Drpmc=disabled -Duse_git_version=disabled -Dc_link_args=-static
+          meson compile -C build flashrom
+      - name: Check
+        working-directory: flashrom
+        run: |
+          ./build/flashrom.exe --version
+          ./build/flashrom.exe -L > supported.txt || true
+          grep -A3 -i "ft2232_spi" supported.txt | head -5
+          # Patch 0001 adds the device type "uniprog" (1209:0001).
+          if ls ../uniprog/tools/flashrom/patches/0001-*.patch >/dev/null 2>&1; then
+            grep -i "Uniprog" supported.txt
+          fi
+          if ldd build/flashrom.exe | grep -i ucrt64; then
+            echo "MSYS2 DLL dependency found" >&2
+            exit 1
+          fi
+      - name: Package
+        run: |
+          mkdir -p out/pkg/patches
+          cp flashrom/build/flashrom.exe out/pkg/
+          cp flashrom/COPYING.rst out/pkg/LICENSE-flashrom.txt
+          cp uniprog/tools/flashrom/patches/*.patch out/pkg/patches/ 2>/dev/null || true
+          git -C flashrom log -1 --format="flashrom v${VERSION} %H" > out/pkg/SOURCE.txt
+          echo "Source: https://github.com/flashrom/flashrom (tag v${VERSION}) with patches/*.patch" >> out/pkg/SOURCE.txt
+          echo "Statically linked (MSYS2 UCRT64 packages):" >> out/pkg/SOURCE.txt
+          pacman -Q mingw-w64-ucrt-x86_64-libftdi mingw-w64-ucrt-x86_64-libusb >> out/pkg/SOURCE.txt
+          for lib in libftdi libusb; do
+            for f in /ucrt64/share/licenses/$lib/*; do
+              [ -f "$f" ] && cp "$f" "out/pkg/LICENSE-$lib-$(basename "$f").txt"
+            done
+          done
+          ls -R out/pkg
+          (cd out/pkg && zip -9 -r ../flashrom-win64.zip .)
+          (cd out && sha256sum flashrom-win64.zip | cut -d' ' -f1 > flashrom-win64.zip.sha256)
+          cat out/flashrom-win64.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flashrom-win64
+          path: |
+            out/flashrom-win64.zip
+            out/flashrom-win64.zip.sha256
+      - name: Publish
+        if: ${{ inputs.publish }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "tools-flashrom-v${VERSION}" \
+            out/flashrom-win64.zip out/flashrom-win64.zip.sha256 \
+            --repo "${{ github.repository }}" --title "flashrom ${VERSION} (Uniprog)" \
+            --notes "flashrom v${VERSION}, static Windows build, ft2232_spi only; patches: tools/flashrom/patches."
