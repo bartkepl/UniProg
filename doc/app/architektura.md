@@ -51,7 +51,7 @@ app/src/uniprog/
 │   ├── memory_ops.py  zadania silników wbudowanych (I2C EEPROM, SPI NOR)
 │   ├── jobs.py        Job, Step, JobRunner, JobResult
 │   ├── operations.py  fabryka zadań: profil + preset + operacja → Job
-│   └── serial.py      tryb seryjny (v1.x; interfejs od v1)
+│   └── serial.py      tryb seryjny: SerialRunner (VREF → sekwencja → wynik → odłączenie), log płytek (WF-80)
 ├── storage/     pliki użytkownika
 │   ├── paths.py       katalogi %LocalAppData%\Uniprog
 │   ├── settings.py    ustawienia programu (TOML)

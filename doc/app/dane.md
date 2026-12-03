@@ -178,6 +178,8 @@ Program nie przechowuje poświadczeń; aktualizacje korzystają z publicznych wy
 
 ## 5. Log operacji (`%LocalAppData%\Uniprog\logs\jobs.jsonl`)
 
+Tryb seryjny zapisuje dodatkowo jeden wpis na płytkę w `logs\serial.jsonl`: `time`, `programmer`, `profile`, `serial_mode: true`, `board` (numer w sesji), `result`, `message` (operacja i przyczyna błędu), `duration_s`, `operations` (tytuły sekwencji). Wpisy poszczególnych operacji trafiają jak zwykle do `jobs.jsonl`.
+
 Jeden obiekt JSON na linię:
 
 ```json

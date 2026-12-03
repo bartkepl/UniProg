@@ -491,3 +491,37 @@ UART_UNKNOWN_VARIANT = (
 UART_TRANSPORT = {False: "sprzętowy", True: "programowy"}
 UART_LOOPBACK_RUNNING = "Test pętli zwrotnej w toku…"
 UART_LOOPBACK_DONE = "Test pętli zwrotnej: {ok} z {total} prędkości bez błędów."
+
+# --- serial mode (WF-80) -------------------------------------------------------------
+ACTION_SERIAL = "Tryb &seryjny…"
+SERIAL_TITLE = "Tryb seryjny"
+SERIAL_INTRO = (
+    "Kolejne płytki: podłączenie (VREF) uruchamia zaznaczone operacje w kolejności listy, "
+    "wynik pozostaje widoczny do odłączenia płytki. Ustawienia operacji (plik, prędkość, "
+    "weryfikacja) — z zakładki Operacje."
+)
+SERIAL_INTRO_PRESET = (
+    "Kolejne płytki: podłączenie (VREF) uruchamia sekwencję z presetu ([[sequence]]), "
+    "wynik pozostaje widoczny do odłączenia płytki."
+)
+SERIAL_START = "Start"
+SERIAL_STOP = "Stop"
+SERIAL_PHASE = {
+    "stopped": "Zatrzymany",
+    "wait_target": "Podłącz płytkę",
+    "running": "",
+    "wait_removal": "Odłącz płytkę",
+}
+SERIAL_RUNNING = "Operacja {n}/{total}: {title}"
+SERIAL_RESULT = {
+    "ok": "Płytka #{number}: OK\nOdłącz płytkę",
+    "failed": "Płytka #{number}: BŁĄD\n{message}\nOdłącz płytkę",
+}
+SERIAL_STOPPING = "Zatrzymanie po bieżącej płytce"
+SERIAL_ERROR = "BŁĄD"
+SERIAL_COUNTERS = "OK: {ok}   błędy: {failed}   razem: {total}"
+SERIAL_NO_OPERATIONS = "Zaznacz co najmniej jedną operację."
+SERIAL_NOT_READY = "Tryb seryjny wymaga gotowego programatora i wybranego celu."
+SERIAL_EXCLUDED = {"read", "option-bytes", "scan"}
+"""Operations not offered in serial mode (output files, interactive dialogs)."""
+SERIAL_LOG = "Tryb seryjny: płytka #{number} — {result}{message}"

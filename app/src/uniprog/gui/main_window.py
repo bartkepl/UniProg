@@ -1,13 +1,14 @@
 """Main window: device bar, target panel, tabs, presets (doc/app/interfejs.md 1)."""
 
 import dataclasses
+import functools
 import logging
 import os
 import time
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, Qt
+from PySide6.QtCore import QByteArray, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
     QDialog,
@@ -27,7 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from uniprog import __version__
-from uniprog.core import board_test, diagnostics, operations, uart
+from uniprog.core import board_test, diagnostics, operations, serial, uart
 from uniprog.core.device import DeviceService
 from uniprog.core.events import (
     BoardTestState,
@@ -56,6 +57,7 @@ from uniprog.gui.dialogs.eeprom_dialog import EepromDialog
 from uniprog.gui.dialogs.first_run_dialog import FirstRunDialog, Step
 from uniprog.gui.dialogs.hex_dialog import HexDialog
 from uniprog.gui.dialogs.option_bytes_dialog import OptionBytesDialog
+from uniprog.gui.dialogs.serial_dialog import SerialDialog
 from uniprog.gui.dialogs.tools_dialog import ToolsDialog
 from uniprog.gui.dialogs.uart_dialog import UartActions, UartDialog
 from uniprog.gui.dialogs.update_dialog import UpdateDialog
@@ -119,6 +121,11 @@ class MainWindow(QMainWindow):
         self._hinted: set[tuple[str, str]] = set()
         self.scan_box: QMessageBox | None = None
         self.last_request: operations.OperationRequest | None = None
+        self.serial_runner: serial.SerialRunner | None = None
+        self.serial_dialog: SerialDialog | None = None
+        self.serial_timer = QTimer(self)
+        self.serial_timer.setInterval(100)
+        self.serial_timer.timeout.connect(self._serial_tick)
         self.options_dialog: OptionBytesDialog | None = None
 
         self.device_label = QLabel(texts.DEVICE_NONE)
@@ -247,6 +254,7 @@ class MainWindow(QMainWindow):
         menu_programmer.addAction(texts.ACTION_BOARD_TEST).triggered.connect(self.open_board_test)
         menu_programmer.addAction(texts.ACTION_VARIANT).triggered.connect(self.open_variant)
         menu_programmer.addAction(texts.ACTION_UART).triggered.connect(self.open_uart)
+        menu_programmer.addAction(texts.ACTION_SERIAL).triggered.connect(self.open_serial)
         menu_programmer.addAction(texts.ACTION_DRIVER_HELP).triggered.connect(self.show_driver_help)
 
         menu_tools = self.menuBar().addMenu(texts.MENU_TOOLS)
@@ -467,6 +475,8 @@ class MainWindow(QMainWindow):
             case LinesChanged():
                 self.lines = event.value
                 self._update_device_bar()
+                if self.serial_runner is not None:
+                    self.serial_runner.lines(event.vref_ok)
                 if self.test_dialog is not None:
                     self.test_dialog.set_lines(event.value)
             case EepromRead():
@@ -523,8 +533,10 @@ class MainWindow(QMainWindow):
                     self.tabs.setCurrentWidget(self.log_page)
                 self.statusBar().showMessage(text)
                 self._update_device_bar()
-                if event.ok:
+                if event.ok and self.serial_runner is None:
                     self._show_results(event.title)
+                if self.serial_runner is not None:
+                    self.serial_runner.job_finished(event.ok and not event.cancelled, event.message)
 
     # --- bring-up: driver hints, EEPROM, board test, diagnostics ---------------------
 
@@ -941,6 +953,123 @@ class MainWindow(QMainWindow):
         self._update_device_bar()
         return True
 
+    # --- serial mode (WF-80) -----------------------------------------------------------
+
+    def serial_requests(self, ids: list[str]) -> list[operations.OperationRequest]:
+        """Requests of the serial sequence: the preset ``[[sequence]]`` (file keys resolved
+        against the preset) or the operations ``ids`` with the Operations tab settings."""
+        page = self.operations_page
+        if self.preset is not None and self.preset.sequence:
+            requests = []
+            for item in self.preset.sequence:
+                operation = str(item.get("operation", ""))
+                key = str(item.get("file", ""))
+                file = presets.resolve_file(self.preset, key) if key in self.preset.files else None
+                requests.append(page.build_request(operation, file))
+            return requests
+        return [page.build_request(operation) for operation in ids]
+
+    def open_serial(self) -> SerialDialog | None:
+        profile = self.target_panel.profile()
+        if self.device is None or profile is None:
+            QMessageBox.information(self, texts.SERIAL_TITLE, texts.SERIAL_NOT_READY)
+            return None
+        if self.serial_dialog is not None:
+            self.serial_dialog.raise_()
+            return self.serial_dialog
+        from_preset = bool(self.preset is not None and self.preset.sequence)
+        if from_preset:
+            assert self.preset is not None
+            ids = [str(item.get("operation", "")) for item in self.preset.sequence]
+        else:
+            ids = [op for op in profile.operations if op not in texts.SERIAL_EXCLUDED]
+        choices = [(op, operations.OPERATION_TITLES.get(op, op)) for op in ids]
+        dialog = SerialDialog(choices, from_preset, self.start_serial, self.stop_serial, self)
+        self.serial_dialog = dialog
+        if self.serial_runner is not None:
+            dialog.update_state(self.serial_runner)
+
+        def finished(_result: int) -> None:
+            self.serial_dialog = None
+
+        dialog.finished.connect(finished)
+        dialog.show()
+        return dialog
+
+    def start_serial(self, ids: list[str]) -> bool:
+        device = self.device
+        if device is None or self.device_state is not DeviceState.IDLE or self.busy:
+            QMessageBox.information(self, texts.SERIAL_TITLE, texts.SERIAL_NOT_READY)
+            return False
+        try:
+            requests = self.serial_requests(ids)
+            if not requests:
+                raise ProfileError(texts.SERIAL_NO_OPERATIONS)
+            for request in requests:  # validate the whole sequence before the first board
+                operations.build_job(request, self.resolve_tool)
+        except ProfileError as exc:
+            QMessageBox.warning(self, texts.SERIAL_TITLE, exc.message)
+            return False
+        for request in requests:
+            if not self.operations_page.confirm(request.operation):
+                return False
+
+        def submit(request: operations.OperationRequest) -> bool:
+            if self.device is None:
+                return False
+            try:
+                job = operations.build_job(request, self.resolve_tool)
+            except ProfileError as exc:
+                self.log_page.add("uniprog", exc.message, "error")
+                return False
+            if not self.device.submit(job):
+                return False
+            self.busy = True
+            return True
+
+        steps = [
+            serial.SerialStep(
+                operations.OPERATION_TITLES.get(r.operation, r.operation),
+                functools.partial(submit, r),
+            )
+            for r in requests
+        ]
+        record = {"programmer": self.device_serial, "profile": requests[0].profile.id}
+        self.serial_runner = serial.SerialRunner(
+            steps, self._serial_changed, serial.serial_log_file(), record
+        )
+        self.serial_runner.start(bool(self.lines is not None and self.lines & pins.VREF_OK))
+        self.serial_timer.start()
+        return True
+
+    def stop_serial(self) -> None:
+        if self.serial_runner is not None:
+            self.serial_runner.stop()
+
+    def _serial_tick(self) -> None:
+        if self.serial_runner is not None:
+            self.serial_runner.tick()
+
+    def _serial_changed(self, runner: serial.SerialRunner) -> None:
+        if runner.phase is serial.Phase.WAIT_REMOVAL and runner.stats.results:
+            last = runner.stats.results[-1]
+            if last.number > getattr(self, "_serial_logged", 0):
+                self._serial_logged = last.number
+                self.log_page.add(
+                    "uniprog",
+                    texts.SERIAL_LOG.format(
+                        number=last.number,
+                        result="OK" if last.ok else texts.SERIAL_ERROR,
+                        message=f": {last.message}" if last.message else "",
+                    ),
+                    "info" if last.ok else "error",
+                )
+        if self.serial_dialog is not None:
+            self.serial_dialog.update_state(runner)
+        if runner.phase is serial.Phase.STOPPED:
+            self.serial_timer.stop()
+            self.serial_runner = None
+
     def cancel_operation(self) -> None:
         if self.device is not None and self.busy:
             self.device.cancel()
@@ -1114,6 +1243,8 @@ class MainWindow(QMainWindow):
 
     def shutdown(self) -> None:
         """Stop the device thread; the programmer returns to the default state (WN-04)."""
+        self.serial_timer.stop()
+        self.serial_runner = None
         if self.device is not None:
             self.device.cancel()
             self.device.stop()
