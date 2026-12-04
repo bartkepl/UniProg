@@ -5,6 +5,7 @@ on:
     paths: ["app/**", "doc/uniprog.md", "doc/app/**", "fw/**", ".github/workflows/app-ci.yml"]
   pull_request:
     paths: ["app/**", "doc/uniprog.md", "doc/app/**", "fw/**", ".github/workflows/app-ci.yml"]
+  workflow_dispatch:
 
 jobs:
   test:
