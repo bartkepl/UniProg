@@ -4,4 +4,6 @@ Przepływ `.github/workflows/tools-flashrom.yml` buduje samodzielny `flashrom.ex
 
 Łatki w katalogu `patches/` (`*.patch`, format `git diff` względem drzewa źródeł flashroma) są nakładane w kolejności nazw przed kompilacją; archiwum zawiera je razem z licencją GPL-2.0 i plikiem `SOURCE.txt` (wydanie źródłowe, wersje bibliotek). Projekt nie zgłasza zmian do flashroma; łatki istnieją wyłącznie w tym repozytorium.
 
+**Licencja:** łatki są zmianami kodu flashroma i podlegają jego licencji (GPL-2.0), nie licencji MIT repozytorium. Wydanie zawiera archiwum `flashrom-win64-source.zip` z kompletnym źródłem pliku wykonywalnego (drzewo wydania flashroma, łatki, pakiety źródłowe MSYS2 bibliotek libftdi i libusb).
+
 - `0001-ft2232-spi-type-uniprog.patch` — typ `type=uniprog` programatora `ft2232_spi`: VID/PID 0x1209:0x0001, `DIO_DIR = J1P3_DIR = 1`, `I2C_EN = 0`, GPIOL2 (`RST10_DIR`) wolny dla `gpiol2=H`, ACBUS: `MODE_SWD = 0`, `LED_ACT = 1`, pozostałe wyjścia 0 (wartości z `hw/pins.py`, test zgodności w `app/tests`).

@@ -190,6 +190,9 @@ def test_licence_texts_present() -> None:
         assert dependency.version != "?"
     assert "GNU LESSER GENERAL PUBLIC LICENSE" in licenses.text("LGPL-3.0.txt")
     assert "MIT" in licenses.text("MIT-Uniprog.txt")
+    assert licenses.PYTHON_LICENSE in names and "PYTHON SOFTWARE FOUNDATION" in licenses.text(
+        licenses.PYTHON_LICENSE
+    )
 
 
 def test_updates_unsupported_in_development() -> None:

@@ -54,6 +54,7 @@ jobs:
           install: >-
             git
             zip
+            curl
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-meson
             mingw-w64-ucrt-x86_64-ninja
@@ -109,12 +110,31 @@ jobs:
           (cd out/pkg && zip -9 -r ../flashrom-win64.zip .)
           (cd out && sha256sum flashrom-win64.zip | cut -d' ' -f1 > flashrom-win64.zip.sha256)
           cat out/flashrom-win64.zip.sha256
+      - name: Sources
+        # Corresponding source of the binary (GPL-2.0 3(a), LGPL-2.1 6 for the static
+        # libraries): upstream tree at the tag, the applied patches as a diff, the patch
+        # files and the MSYS2 source packages of the linked libraries.
+        run: |
+          mkdir -p out/src/patches
+          git -C flashrom archive --format=tar.gz --prefix=flashrom-${VERSION}/ \
+            -o "$PWD/out/src/flashrom-${VERSION}-upstream.tar.gz" HEAD
+          git -C flashrom diff > out/src/uniprog-patches-applied.diff
+          cp uniprog/tools/flashrom/patches/*.patch out/src/patches/ 2>/dev/null || true
+          for lib in libftdi libusb; do
+            version=$(pacman -Q "mingw-w64-ucrt-x86_64-$lib" | cut -d' ' -f2)
+            curl -sSfL -o "out/src/mingw-w64-$lib-$version.src.tar.zst" \
+              "https://repo.msys2.org/mingw/sources/mingw-w64-$lib-$version.src.tar.zst"
+          done
+          cp out/pkg/SOURCE.txt out/src/
+          ls -l out/src
+          (cd out/src && zip -0 -r ../flashrom-win64-source.zip .)
       - uses: actions/upload-artifact@v4
         with:
           name: flashrom-win64
           path: |
             out/flashrom-win64.zip
             out/flashrom-win64.zip.sha256
+            out/flashrom-win64-source.zip
       - name: Publish
         if: ${{ inputs.publish }}
         shell: bash
@@ -123,5 +143,6 @@ jobs:
         run: |
           gh release create "tools-flashrom-v${VERSION}" \
             out/flashrom-win64.zip out/flashrom-win64.zip.sha256 \
+            out/flashrom-win64-source.zip \
             --repo "${{ github.repository }}" --title "flashrom ${VERSION} (Uniprog)" \
-            --notes "flashrom v${VERSION}, static Windows build, ft2232_spi only; patches: tools/flashrom/patches."
+            --notes "flashrom v${VERSION}, static Windows build, ft2232_spi only; patches: tools/flashrom/patches; corresponding source: flashrom-win64-source.zip."

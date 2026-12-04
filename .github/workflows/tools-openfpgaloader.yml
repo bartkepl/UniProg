@@ -50,6 +50,7 @@ jobs:
           install: >-
             git
             zip
+            curl
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
@@ -108,12 +109,31 @@ jobs:
           (cd out/pkg && zip -9 ../openFPGALoader-win64.zip *)
           (cd out && sha256sum openFPGALoader-win64.zip | cut -d' ' -f1 > openFPGALoader-win64.zip.sha256)
           cat out/openFPGALoader-win64.zip.sha256
+      - name: Sources
+        # Corresponding source of the binary (GPL-2.0 3(a), LGPL-2.1 6 for the static
+        # libraries): upstream tree at the tag, the applied patches as a diff, the patch
+        # files and the MSYS2 source packages of the linked libraries.
+        run: |
+          mkdir -p out/src/patches
+          git -C openFPGALoader archive --format=tar.gz --prefix=openFPGALoader-${VERSION}/ \
+            -o "$PWD/out/src/openFPGALoader-${VERSION}-upstream.tar.gz" HEAD
+          git -C openFPGALoader diff > out/src/uniprog-patches-applied.diff
+          cp uniprog/tools/openfpgaloader/patches/*.patch out/src/patches/ 2>/dev/null || true
+          for lib in libftdi libusb hidapi zlib; do
+            version=$(pacman -Q "mingw-w64-ucrt-x86_64-$lib" | cut -d' ' -f2)
+            curl -sSfL -o "out/src/mingw-w64-$lib-$version.src.tar.zst" \
+              "https://repo.msys2.org/mingw/sources/mingw-w64-$lib-$version.src.tar.zst"
+          done
+          cp out/pkg/SOURCE.txt out/src/
+          ls -l out/src
+          (cd out/src && zip -0 -r ../openFPGALoader-win64-source.zip .)
       - uses: actions/upload-artifact@v4
         with:
           name: openFPGALoader-win64
           path: |
             out/openFPGALoader-win64.zip
             out/openFPGALoader-win64.zip.sha256
+            out/openFPGALoader-win64-source.zip
       - name: Publish
         if: ${{ inputs.publish }}
         shell: bash
@@ -122,5 +142,6 @@ jobs:
         run: |
           gh release create "tools-openfpgaloader-v${VERSION}" \
             out/openFPGALoader-win64.zip out/openFPGALoader-win64.zip.sha256 \
+            out/openFPGALoader-win64-source.zip \
             --repo "${{ github.repository }}" --title "openFPGALoader ${VERSION} (Uniprog)" \
-            --notes "openFPGALoader v${VERSION}, static Windows build; patches: tools/openfpgaloader/patches."
+            --notes "openFPGALoader v${VERSION}, static Windows build; patches: tools/openfpgaloader/patches; corresponding source: openFPGALoader-win64-source.zip."

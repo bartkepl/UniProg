@@ -65,8 +65,12 @@ DEPENDENCIES: tuple[Dependency, ...] = (
     Dependency(
         "tomli_w", "tomli-w", "MIT", ("MIT-tomli-w.txt",), "https://github.com/hukkin/tomli-w"
     ),
-    Dependency("velopack", "Velopack", "MIT", (), "https://github.com/velopack/velopack"),
+    Dependency(
+        "velopack", "Velopack", "MIT", ("MIT-velopack.txt",), "https://github.com/velopack/velopack"
+    ),
 )
+PYTHON_LICENSE = "PSF-2.0-Python.txt"
+"""Interpreter bundled by PyInstaller (PSF-2.0 and the licences listed in the text)."""
 
 
 def text(name: str) -> str:
