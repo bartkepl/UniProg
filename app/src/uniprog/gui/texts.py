@@ -135,7 +135,9 @@ OP_INFO = "Operacje wykonuje {tool} dla celu „{profile}”."
 OP_ENGINE_LATER = "Silnik „{engine}” nie jest dostępny w tej wersji programu."
 OP_FILE = "Plik:"
 OP_FILE_HINT = "ELF, HEX, BIN lub bitstream FPGA"
-OP_FILE_FILTER = "Pliki obrazu (*.elf *.hex *.bin *.bit *.fs *.jed *.svf);;Wszystkie pliki (*)"
+OP_FILE_FILTER = (
+    "Pliki obrazu (*.elf *.hex *.txt *.bin *.bit *.fs *.jed *.svf);;Wszystkie pliki (*)"
+)
 OP_BROWSE = "Wybierz…"
 OP_ADDRESS = "Adres (plik BIN):"
 OP_TARGET_CFG = "Konfiguracja celu OpenOCD:"
@@ -549,6 +551,8 @@ ENGINE_NAMES = {
     "i2c-builtin": "wbudowany (I2C)",
     "stm32-uart": "wbudowany (bootloader STM32, UART)",
     "esptool": "esptool (most RFC 2217)",
+    "updi": "wbudowany (AVR UPDI, UART)",
+    "msp430-bsl": "wbudowany (BSL MSP430, UART)",
 }
 
 # --- UART engines (ADR 0016, U-3) ---------------------------------------------------------
@@ -557,6 +561,11 @@ OP_UART_ENTRY = "Sekwencja wejścia i reset po zapisie (pin 10 i AUX, złącze T
 OP_INFO_UART = (
     "Operacje wykonuje wbudowany sterownik bootloadera dla celu „{profile}” (UART {line}). "
     "Podłączenie przewodami do listwy: TXD → RX targetu, RXD ← TX targetu, VREF, GND."
+)
+OP_INFO_UPDI = (
+    "Operacje wykonuje wbudowany sterownik UPDI dla celu „{profile}” (UART {line}, linia "
+    "jednoprzewodowa). Podłączenie: TXD przez rezystor 1 kΩ do UPDI, RXD wprost do UPDI, "
+    "VREF, GND."
 )
 OP_INFO_ESPTOOL = (
     "Operacje wykonuje esptool przez most RFC 2217 programu dla celu „{profile}” (UART {line}). "

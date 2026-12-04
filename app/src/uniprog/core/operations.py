@@ -29,7 +29,7 @@ DESTRUCTIVE = {"erase", "rdp-unlock", "program-flash", "unprotect"}
 
 ENGINE_TOOL = {"openocd": "openocd", "openfpgaloader": "openfpgaloader", "flashrom": "flashrom"}
 MEMORY_ENGINES = {"i2c-builtin", "spi-builtin"}
-UART_ENGINES = {"stm32-uart", "esptool"}
+UART_ENGINES = {"stm32-uart", "esptool", "updi", "msp430-bsl"}
 
 OPERATION_TITLES = {
     "identify": "Identyfikacja",

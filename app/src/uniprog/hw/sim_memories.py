@@ -405,3 +405,267 @@ class SimEspRom:
             elif byte == 0xC0 or self._frame:
                 self._frame.append(byte)
         return out
+
+
+class SimUpdi:
+    """AVR with UPDI (tinyAVR 0/1/2, megaAVR 0) on the one-wire link: every byte comes
+    back as an echo (TXD through a resistor, RXD on the pin), answers follow the echo.
+    Keys, the reset request, NVM controller v0 (page buffer, ERWP) and the lock bits."""
+
+    def __init__(
+        self,
+        signature: int = 0x1E9421,
+        flash_kib: int = 16,
+        flash_base: int = 0x8000,
+        locked: bool = False,
+    ) -> None:
+        from uniprog.hw.uart import LineFormat
+
+        self.line = LineFormat("E", 2)
+        self.signature = signature.to_bytes(3, "big")
+        self.flash_base = flash_base
+        self.flash = bytearray(b"\xff" * (flash_kib * 1024))
+        self.locked = locked
+        self.nvmprog = False
+        self.enabled = True
+        self.erases = 0
+        self._keys = 0
+        self._buffer: dict[int, int] = {}
+        self._ptr = 0
+        self._repeat = 0
+        self._idle = True
+        """Waiting for SYNCH: a 0x00 character here is a BREAK."""
+        self._session = self._run()
+        next(self._session)
+
+    def pins(self, reset: bool, aux: bool | None) -> None:
+        pass
+
+    def receive(self, data: bytes) -> bytes:
+        out = bytearray(data)
+        for byte in data:
+            if byte == 0 and self._idle:
+                self.enabled = True  # BREAK while idle: the UPDI is enabled again
+                continue
+            out += self._session.send(byte)
+        return bytes(out)
+
+    # --- memory -------------------------------------------------------------------------
+
+    def _load(self, address: int) -> int:
+        offset = address - self.flash_base
+        if 0x1100 <= address < 0x1103:
+            return self.signature[address - 0x1100]
+        if address == 0x1002:
+            return 0  # NVMCTRL.STATUS: never busy
+        if 0 <= offset < len(self.flash):
+            return self.flash[offset] if self.nvmprog and not self.locked else 0
+        return 0
+
+    def _store(self, address: int, value: int) -> None:
+        offset = address - self.flash_base
+        if address == 0x1000 and self.nvmprog:
+            if value == 0x04:  # PBC
+                self._buffer.clear()
+            elif value == 0x03:  # ERWP: erase the touched pages, write the buffer
+                for page in {o & ~63 for o in self._buffer}:
+                    self.flash[page : page + 64] = b"\xff" * 64
+                for o, b in self._buffer.items():
+                    self.flash[o] = b
+                self._buffer.clear()
+        elif 0 <= offset < len(self.flash) and self.nvmprog:
+            self._buffer[offset] = value
+
+    def _cs_read(self, address: int) -> int:
+        if address == 0x00:
+            return 0x30  # UPDI revision 3
+        if address == 0x07:
+            return self._keys
+        if address == 0x0B:
+            return (0x08 if self.nvmprog else 0) | (0x01 if self.locked else 0)
+        return 0
+
+    def _cs_write(self, address: int, value: int) -> None:
+        if address == 0x08 and value == 0x00:  # end of the reset request
+            if self._keys & 0x08:
+                self.flash[:] = b"\xff" * len(self.flash)
+                self.locked = False
+                self.erases += 1
+            self.nvmprog = bool(self._keys & 0x10) and not self.locked
+            self._keys = 0
+        elif address == 0x03 and value & 0x04:
+            self.enabled = False
+            self.nvmprog = False
+
+    def _run(self) -> Generator[bytes, int]:
+        reply = b""
+
+        def take(n: int) -> Generator[bytes, int, bytes]:
+            nonlocal reply
+            data = bytearray()
+            while len(data) < n:
+                data.append((yield reply))
+                reply = b""
+            return bytes(data)
+
+        while True:
+            self._idle = True
+            if (yield from take(1))[0] != 0x55:
+                continue
+            self._idle = False
+            op = (yield from take(1))[0]
+            group = op & 0xE0
+            if group == 0x80:
+                reply = bytes([self._cs_read(op & 0x0F)])
+            elif group == 0xC0:
+                self._cs_write(op & 0x0F, (yield from take(1))[0])
+            elif group == 0x00:
+                address = int.from_bytes((yield from take(2)), "little")
+                reply = bytes([self._load(address)])
+            elif group == 0x40:
+                address = int.from_bytes((yield from take(2)), "little")
+                reply = b"\x40"
+                self._store(address, (yield from take(1))[0])
+                reply = b"\x40"
+            elif op == 0x69:
+                self._ptr = int.from_bytes((yield from take(2)), "little")
+                reply = b"\x40"
+            elif group == 0xA0:
+                self._repeat = (yield from take(1))[0] + 1
+            elif op == 0x24:
+                count, self._repeat = self._repeat or 1, 0
+                reply = bytes(self._load(self._ptr + i) for i in range(count))
+                self._ptr += count
+            elif op == 0x64:
+                count, self._repeat = self._repeat or 1, 0
+                for _ in range(count):
+                    self._store(self._ptr, (yield from take(1))[0])
+                    self._ptr += 1
+                    reply = b"\x40"
+            elif op == 0xE5:
+                reply = b"tinyAVR P:0D:0-3"
+            elif op == 0xE0:
+                key = (yield from take(8))[::-1]
+                if key == b"NVMProg ":
+                    self._keys |= 0x10
+                elif key == b"NVMErase":
+                    self._keys |= 0x08
+
+
+class SimMsp430Bsl:
+    """MSP430 FRAM device with the BSL (SLAU550): two TEST (AUX) rising edges while RST is
+    low and TEST high when RST rises start the BSL, otherwise the application runs. FRAM
+    from ``fram_base`` to 0xFFFF (byte writable); the password is the vector table.
+    ``family`` "fr5" (FR5xx/FR6xx) gives no core response for mass erase and a wrong
+    password, "fr2" (FR2xx/FR4xx) answers with messages."""
+
+    VERSION = bytes([0x00, 0x07, 0x34, 0xB2])
+
+    def __init__(self, family: str = "fr5", fram_base: int = 0x4400) -> None:
+        from uniprog.hw.uart import LineFormat
+
+        self.line = LineFormat("E", 1)
+        self.family = family
+        self.fram_base = fram_base
+        self.fram = bytearray(b"\xff" * (0x10000 - fram_base))
+        self.mode = "app"
+        self.unlocked = False
+        self.erases = 0
+        self.resets = 0
+        self.started_at: int | None = None
+        self._reset = False
+        self._test: bool | None = None
+        self._edges = 0
+        self._frame = bytearray()
+
+    def pins(self, reset: bool, aux: bool | None) -> None:
+        test = bool(aux)
+        if reset:
+            if not self._reset:
+                self.resets += 1
+                self._edges = 0
+                self.mode = "reset"
+            elif test and not self._test:
+                self._edges += 1
+        elif self._reset:
+            self.mode = "bsl" if self._edges >= 2 and test else "app"
+            self.unlocked = False
+            self._frame.clear()
+        self._reset, self._test = reset, test
+
+    def _vectors(self) -> bytes:
+        return bytes(self.fram[0xFFE0 - self.fram_base :])
+
+    def _erase(self) -> None:
+        self.fram[:] = b"\xff" * len(self.fram)
+        self.erases += 1
+
+    @staticmethod
+    def _packet(core: bytes) -> bytes:
+        from uniprog.memories.msp430_bsl import packet
+
+        return packet(core)
+
+    def _message(self, code: int) -> bytes:
+        return b"\x00" + self._packet(bytes([0x3B, code]))
+
+    def receive(self, data: bytes) -> bytes:
+        from uniprog.memories.msp430_bsl import crc16
+
+        if self.mode != "bsl":
+            return b""
+        out = bytearray()
+        for byte in data:
+            if not self._frame and byte != 0x80:
+                out += b"\x51"
+                continue
+            self._frame.append(byte)
+            if len(self._frame) < 3:
+                continue
+            length = int.from_bytes(self._frame[1:3], "little")
+            if len(self._frame) < length + 5:
+                continue
+            core = bytes(self._frame[3 : 3 + length])
+            crc = int.from_bytes(self._frame[3 + length :], "little")
+            self._frame.clear()
+            if crc16(core) != crc:
+                out += b"\x52"
+                continue
+            out += self._command(core)
+        return bytes(out)
+
+    def _command(self, core: bytes) -> bytes:
+        cmd = core[0]
+        address = int.from_bytes(core[1:4], "little") if len(core) >= 4 else 0
+        offset = address - self.fram_base
+        fr5 = self.family == "fr5"
+        if cmd == 0x11:
+            if core[1:] == self._vectors():
+                self.unlocked = True
+                return self._message(0x00)
+            self._erase()
+            return b"\x00" if fr5 else self._message(0x05)
+        if cmd == 0x15:
+            self._erase()
+            self.unlocked = False
+            return b"\x00" if fr5 else self._message(0x00)
+        if not self.unlocked:
+            return self._message(0x04)
+        if cmd == 0x19:
+            return b"\x00" + self._packet(b"\x3a" + self.VERSION)
+        if cmd == 0x17:
+            self.started_at = address
+            self.mode = "app"
+            return b""
+        if cmd == 0x10:
+            block = core[4:]
+            if offset < 0 or offset + len(block) > len(self.fram):
+                return self._message(0x01)
+            self.fram[offset : offset + len(block)] = block
+            return self._message(0x00)
+        if cmd == 0x18:
+            size = int.from_bytes(core[4:6], "little")
+            if offset < 0 or offset + size > len(self.fram):
+                return self._message(0x01)
+            return b"\x00" + self._packet(b"\x3a" + bytes(self.fram[offset : offset + size]))
+        return self._message(0x07)

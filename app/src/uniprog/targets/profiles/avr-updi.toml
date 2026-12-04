@@ -1,0 +1,66 @@
+schema = 1
+id = "avr-updi"
+name = "AVR (UPDI)"
+category = "MCU (UART)"
+order = 20
+interface = "uart"
+connectors = ["tc2050", "tc2030"]
+engines = ["updi"]
+operations = ["identify", "program", "verify", "erase", "read", "reset"]
+notes = [
+  "UPDI (tinyAVR 0/1/2, megaAVR 0, 8E2): linia jednoprzewodowa — TXD przez rezystor 1 kΩ do pinu UPDI, RXD wprost do pinu UPDI; połączenie przewodami do listwy (Custom).",
+  "Każdy wysłany bajt wraca jako echo; brak echa oznacza błąd połączenia rezystora lub RXD.",
+  "Plik HEX z adresami od 0 (wyjście avr-gcc) zapisywany od początku flash w przestrzeni danych (MAPPED_PROGMEM).",
+]
+warnings = [
+  "Programowanie i kasowanie wykonuje CHIPERASE: flash, EEPROM (bez bezpiecznika EESAVE) i bity blokady.",
+  "Pin UPDI skonfigurowany bezpiecznikiem jako GPIO lub RESET wymaga programowania wysokim napięciem (poza zakresem programatora).",
+]
+labels = { "tc2050.4" = "TXD → 1 kΩ → UPDI", "tc2050.6" = "RXD ← UPDI", "tc2030.6" = "TXD → 1 kΩ → UPDI", "tc2030.4" = "RXD ← UPDI" }
+uart = { baud = 115200, format = "8E2" }
+
+# flash_base: flash in the data space (datasheet "Memory map", MAPPED_PROGMEM).
+# page_size: flash page (NVMCTRL); signature: bytes 0-2 of the signature row.
+
+[[family]]
+id = "tiny-4k"
+name = "ATtiny 4 KiB (ATtiny4xx)"
+flash_base = 0x8000
+flash_size = 4096
+page_size = 64
+
+[[family]]
+id = "tiny-8k"
+name = "ATtiny 8 KiB (ATtiny8xx)"
+flash_base = 0x8000
+flash_size = 8192
+page_size = 64
+
+[[family]]
+id = "tiny-16k"
+name = "ATtiny 16 KiB (ATtiny16xx)"
+flash_base = 0x8000
+flash_size = 16384
+page_size = 64
+
+[[family]]
+id = "tiny-32k"
+name = "ATtiny 32 KiB (ATtiny32xx)"
+flash_base = 0x8000
+flash_size = 32768
+page_size = 128
+
+[[family]]
+id = "mega-48k"
+name = "ATmega4809"
+flash_base = 0x4000
+flash_size = 49152
+page_size = 128
+signature = 0x1E9651
+
+[[family]]
+id = "mega-32k"
+name = "ATmega3208/3209"
+flash_base = 0x4000
+flash_size = 32768
+page_size = 128

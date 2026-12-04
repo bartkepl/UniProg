@@ -96,7 +96,50 @@ Silnik `stm32-uart` (ADR 0016, krok U-3) obsługuje bootloader systemowy STM32 w
 - Brak odpowiedzi na 0x7F (trzy próby): komunikat o BOOT0, resecie, połączeniu TX/RX i VREF.
 - Ograniczenia: bez obsługi zabezpieczenia odczytu (READOUT PROTECT/UNPROTECT) i kasowania stronami; układy z RDP poziomu 1 odpowiadają NACK na READ MEMORY.
 
-## 4. Podgląd hex (WF-55)
+## 4. AVR UPDI (`memories/updi.py`, `core/uart_ops.py`)
+
+Silnik `updi` (ADR 0016, krok U-5) obsługuje interfejs UPDI układów tinyAVR 0/1/2 i megaAVR 0 według kart katalogowych Microchip (rozdziały „UPDI” i „NVMCTRL”, kontroler NVM w wersji 0).
+
+- Warstwa fizyczna: UART 8E2, linia jednoprzewodowa — TXD przez rezystor 1 kΩ do pinu UPDI, RXD wprost na pinie UPDI. Każdy wysłany bajt wraca jako echo; sterownik odczytuje echo i porównuje je z danymi (brak lub różnica echa — komunikat o połączeniu).
+- Inicjalizacja: dwa znaki BREAK (bajt 0x00 przy 300 bit/s, stan niski 30 ms), wyłączenie detekcji kolizji (CTRLB.CCDETDIS), opóźnienie międzybajtowe (CTRLA.IBDLY), odczyt STATUSA i SIB (16 B, rodzina i wersja NVM).
+- Tryb programowania: klucz `NVMProg `, żądanie resetu (ASI_RESET_REQ), oczekiwanie na ASI_SYS_STATUS.NVMPROG. Układ zablokowany (LOCKSTATUS) — komunikat; odczyt i zapis wymagają kasowania całości.
+
+| Operacja | Realizacja |
+|---|---|
+| identyfikacja | SIB, wejście w tryb programowania, sygnatura (3 B od 0x1100) z tabelą nazw układów |
+| odczyt | LD przez wskaźnik z autoinkrementacją i REPEAT, bloki 256 B od `flash_base` przez `flash_size` |
+| kasowanie | klucz `NVMErase` i reset — flash, EEPROM (bez bezpiecznika EESAVE) i bity blokady; działa także na układzie zablokowanym |
+| zapis | kasowanie całości, dla każdej strony (`page_size`) z danymi innymi niż 0xFF: PBC (czyszczenie bufora), zapis bufora, ERWP; weryfikacja odczytem |
+| weryfikacja | odczyt i porównanie; komunikat podaje pierwszy różniący się adres |
+| reset | żądanie resetu przez UPDI |
+
+- Po każdej operacji: reset przez UPDI i wyłączenie interfejsu (CTRLB.UPDIDIS) — pin wraca do funkcji, aplikacja startuje.
+- Plik HEX z adresami od 0 (wyjście avr-gcc) i plik BIN zapisywane od `flash_base` (flash odwzorowany w przestrzeni danych).
+- Linie sterujące (reset, AUX) nie są używane — interfejs działa na obu złączach.
+- Ograniczenia: bez zapisu EEPROM, bezpieczników i pamięci USERROW; kontroler NVM w wersji 0 (bez rodzin AVR Dx/Ex); bez programowania wysokim napięciem (pin UPDI skonfigurowany jako GPIO lub RESET).
+
+## 5. MSP430 FRAM — bootloader BSL (`memories/msp430_bsl.py`, `core/uart_ops.py`)
+
+Silnik `msp430-bsl` (ADR 0016, krok U-5) obsługuje bootloader układów MSP430 FRAM według TI SLAU550 (MSP430 FRAM Devices Bootloader).
+
+- Warstwa fizyczna: UART 9600 bit/s 8E1 (SLAU550 3.1.1), półdupleks z potwierdzeniem bajtem.
+- Pakiet: `0x80 NL NH <polecenie> CKL CKH`, suma CRC-CCITT (wielomian 0x1021, wartość początkowa 0xFFFF) liczona z polecenia; potwierdzenie 0x00 albo kod błędu 0x51–0x57; odpowiedź 0x3A (dane) albo 0x3B (komunikat: 0x00 sukces, 0x04 BSL zablokowany, 0x05 błędne hasło, 0x07 nieznane polecenie) — SLAU550 4.1.
+- Wejście do BSL na złączu 10-pin: sekwencja `msp430-bsl` — dwa zbocza narastające TEST (AUX, pin 7) przy RST/NMI = 0 (pin 10), zwolnienie RST przy TEST = 1 (SLAU550 3.3.2, rys. 3-2). Na złączu 6-pin BSL uruchamia aplikacja (skok do 0x1000) albo pusty układ FR2xx (wektor resetu 0xFFFF, SLAU550 3.3.3).
+- Hasło: 32 B tablicy wektorów 0xFFE0–0xFFFF. Błędne hasło powoduje kasowanie FRAM (SLAU550 4.1.5.2), dlatego sterownik wysyła hasło tylko znane: same 0xFF po własnym kasowaniu albo wektory pliku przy weryfikacji.
+
+| Operacja | Realizacja |
+|---|---|
+| identyfikacja | TX BSL Version bez hasła: wersja (otwarty BSL) albo komunikat „zablokowany” — obecność BSL bez ryzyka kasowania |
+| kasowanie | Mass Erase (0x15); FR4xx/FR2xx bez tego polecenia — hasło spoza układu (SLAU550 4.1.5.3); po kasowaniu ponowne wejście do BSL na złączu 10-pin |
+| zapis | kasowanie, hasło 0xFF, RX Data Block w blokach 240 B (bloki samych 0xFF pominięte), weryfikacja odczytem TX Data Block; start aplikacji resetem (złącze 10-pin) albo poleceniem Load PC na wektor resetu z pliku |
+| weryfikacja | hasło z wektorów pliku, odczyt i porównanie bloków z danymi; inny plik niż zawartość układu — kasowanie FRAM przez BSL (ostrzeżenie w profilu i w logu) |
+| reset | sekwencja `reset` na złączu 10-pin; na złączu 6-pin niedostępny (Load PC wymaga hasła) |
+
+- Pliki TI-TXT (`.txt`) i Intel HEX z adresami bezwzględnymi; plik BIN od adresu z pola „Adres” albo od `fram_base`.
+- Odczyt niedostępny: hasło układu z nieznanym programem nie jest znane, a próba z niewłaściwym hasłem kasuje FRAM.
+- Ograniczenia: bez zmiany prędkości (Change Baud Rate), bez pamięci informacyjnej (FR5xx/FR6xx), bez układów z flash (MSP430F5xx — inny BSL).
+
+## 6. Podgląd hex (WF-55)
 
 - widok 16 B na wiersz, adres, hex, ASCII; tylko odczyt,
 - porównanie z plikiem: różnice podświetlone, licznik różnic, „następna/poprzednia różnica”,
@@ -104,7 +147,7 @@ Silnik `stm32-uart` (ADR 0016, krok U-3) obsługuje bootloader systemowy STM32 w
 - model danych niezależny od widżetu (`gui/widgets/hex_view.py` korzysta z `bytes` i listy zakresów różnic z `memories/compare.py`); widżet rysuje tylko widoczne wiersze,
 - porównanie obejmuje obszar pliku (od adresu bazowego pliku HEX lub od 0 dla BIN).
 
-## 5. Opcje w presecie
+## 7. Opcje w presecie
 
 | Klucz `[options]` | Znaczenie |
 |---|---|

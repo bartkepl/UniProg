@@ -15,10 +15,57 @@ class Image:
 
 
 def load(path: Path) -> Image:
-    """BIN: data at address 0; HEX: contiguous image from the lowest address, gaps = 0xFF."""
-    if path.suffix.lower() in (".hex", ".ihex", ".ihx"):
+    """BIN: data at address 0; HEX and TI-TXT: contiguous image from the lowest address,
+    gaps = 0xFF."""
+    suffix = path.suffix.lower()
+    if suffix in (".hex", ".ihex", ".ihx"):
         return parse_hex(path.read_text(encoding="ascii", errors="replace"), str(path))
+    if suffix == ".txt":
+        return parse_ti_txt(path.read_text(encoding="ascii", errors="replace"), str(path))
     return Image(path.read_bytes())
+
+
+def _contiguous(chunks: dict[int, bytes]) -> Image:
+    if not chunks:
+        return Image(b"")
+    base = min(chunks)
+    end = max(a + len(d) for a, d in chunks.items())
+    image = bytearray([FILL]) * (end - base)
+    for address, payload in chunks.items():
+        image[address - base : address - base + len(payload)] = payload
+    return Image(bytes(image), base)
+
+
+def parse_ti_txt(text: str, source: str = "") -> Image:
+    """TI-TXT (MSP430 toolchains): ``@ADDR`` sections of hex bytes, ``q`` ends the file."""
+    chunks: dict[int, bytes] = {}
+    address: int | None = None
+    data = bytearray()
+    for number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.strip()
+        if not line:
+            continue
+        if line[0] in "@qQ":
+            if address is not None and data:
+                chunks[address] = bytes(data)
+            if line[0] != "@":
+                break
+            try:
+                address = int(line[1:], 16)
+            except ValueError:
+                raise ProfileError(f"Niepoprawny plik TI-TXT (wiersz {number}).", source) from None
+            data = bytearray()
+            continue
+        if address is None:
+            raise ProfileError(f"Plik TI-TXT bez adresu sekcji (wiersz {number}).", source)
+        try:
+            data += bytes(int(item, 16) for item in line.split())
+        except ValueError:
+            raise ProfileError(f"Niepoprawny plik TI-TXT (wiersz {number}).", source) from None
+    else:
+        if address is not None and data:
+            chunks[address] = bytes(data)
+    return _contiguous(chunks)
 
 
 def parse_hex(text: str, source: str = "") -> Image:
@@ -46,14 +93,7 @@ def parse_hex(text: str, source: str = "") -> Image:
             upper = int.from_bytes(payload, "big") << 4
         elif kind == 0x04:
             upper = int.from_bytes(payload, "big") << 16
-    if not chunks:
-        return Image(b"")
-    base = min(chunks)
-    end = max(a + len(d) for a, d in chunks.items())
-    image = bytearray([FILL]) * (end - base)
-    for address, payload in chunks.items():
-        image[address - base : address - base + len(payload)] = payload
-    return Image(bytes(image), base)
+    return _contiguous(chunks)
 
 
 def to_hex(data: bytes, base: int = 0, record_size: int = 16) -> str:

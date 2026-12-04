@@ -1,0 +1,34 @@
+schema = 1
+id = "msp430-bsl"
+name = "MSP430 FRAM (BSL UART)"
+category = "MCU (UART)"
+order = 30
+interface = "uart"
+connectors = ["tc2050", "tc2030"]
+engines = ["msp430-bsl"]
+operations = ["identify", "program", "verify", "erase", "reset"]
+notes = [
+  "Bootloader FRAM (SLAU550, 9600 bit/s 8E1): BSLTX → RXD, BSLRX ← TXD (piny BSL z karty katalogowej układu); połączenie przewodami do listwy (Custom).",
+  "TC2050: pin 7 (AUX) → TEST, pin 10 → RST/NMI — sekwencja wejścia do BSL i reset po zapisie bez przycisków.",
+  "TC2030: bez linii sterujących — BSL uruchamia pusty układ FR2xx (wektor resetu 0xFFFF) albo aplikacja (skok do 0x1000).",
+  "Pliki TI-TXT i Intel HEX z adresami bezwzględnymi; odczyt niedostępny (hasło BSL = wektory przerwań programu w układzie).",
+]
+warnings = [
+  "Weryfikacja wysyła hasło z wektorów 0xFFE0–0xFFFF pliku — plik inny niż zawartość układu powoduje skasowanie FRAM (SLAU550 4.1.5.2).",
+  "TC2050: AUX steruje TEST — linia TEST współdzielona z JTAG/Spy-Bi-Wire, bez innego sterownika podczas operacji.",
+]
+labels = { "tc2050.7" = "TEST", "tc2050.10" = "RST/NMI", "tc2050.4" = "TXD → BSLRX", "tc2050.6" = "RXD ← BSLTX", "tc2030.6" = "TXD → BSLRX", "tc2030.4" = "RXD ← BSLTX" }
+uart = { baud = 9600, format = "8E1", entry = "msp430-bsl" }
+
+# fram_base: start of the main FRAM (datasheet "Memory organization"); the area ends at
+# 0xFFFF with the vector table (BSL password).
+
+[[family]]
+id = "fr5x"
+name = "MSP430FR5xx/FR6xx"
+fram_base = 0x4400
+
+[[family]]
+id = "fr2x"
+name = "MSP430FR2xx/FR4xx"
+fram_base = 0x8000

@@ -46,7 +46,7 @@ Geometria stopek (widok od strony płytki, rysunki Tag-Connect):
 | `order` | int | nie | kolejność w grupie (domyślnie 100) |
 | `interface` | str | tak | `swd`, `jtag`, `spi`, `i2c`, `uart` |
 | `connectors` | list[str] | tak | dozwolone złącza |
-| `engines` | list[str] | tak | `openocd`, `openfpgaloader`, `spi-builtin`, `flashrom`, `i2c-builtin`, `stm32-uart`, `esptool`; pierwszy = domyślny |
+| `engines` | list[str] | tak | `openocd`, `openfpgaloader`, `spi-builtin`, `flashrom`, `i2c-builtin`, `stm32-uart`, `esptool`, `updi`, `msp430-bsl`; pierwszy = domyślny |
 | `operations` | list[str] | tak | `identify`, `program`, `verify`, `erase`, `read`, `reset`, `scan`, `load-sram`, `program-flash`, `unprotect` (SPI NOR), `rdp-unlock`, `option-bytes` (STM32, WF-23) |
 | `notes` | list[str] | nie | wymagania wobec płytki (lista kontrolna w instrukcji) |
 | `warnings` | list[str] | nie | ostrzeżenia wyróżnione w instrukcji i przed pierwszą operacją (WF-14) |
@@ -61,7 +61,9 @@ Pola specyficzne:
 - OpenOCD: `target_cfg` (pusty = plik wskazywany w presecie), `flash_driver` (sterownik flash OpenOCD rodziny: `mass_erase`, `unlock`, option bytes), `erase_cmd` (gdy brak `flash_driver`), `flash_base`, `option_reg` (rejestr odczytu option bytes dla sterowników `stm32l4x`/`stm32h7x`),
 - I2C: `size`, `page`, `addr_bytes`, `block_bits`,
 - openFPGALoader: `fpga_part` (informacyjnie), `flash_kind` (`external`, `embedded`),
-- bootloader STM32 (`stm32-uart`): `flash_base`, `flash_size_reg` (adres rejestru rozmiaru flash w KiB, odczyt poleceniem READ MEMORY), `pids` (identyfikatory GET ID rodziny; inny PID — ostrzeżenie w logu).
+- bootloader STM32 (`stm32-uart`): `flash_base`, `flash_size_reg` (adres rejestru rozmiaru flash w KiB, odczyt poleceniem READ MEMORY), `pids` (identyfikatory GET ID rodziny; inny PID — ostrzeżenie w logu),
+- UPDI (`updi`): `flash_base` (początek flash w przestrzeni danych), `flash_size`, `page_size` (B), `signature` (opcjonalnie; inna sygnatura — ostrzeżenie w logu),
+- BSL MSP430 (`msp430-bsl`): `fram_base` (początek głównej pamięci FRAM; obszar kończy się na 0xFFFF).
 
 ### 2.2 Przykłady
 

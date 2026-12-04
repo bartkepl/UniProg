@@ -17,13 +17,16 @@ app/src/uniprog/
 │   ├── uart/soft.py   UART programowy: synchroniczny bitbang, koder/dekoder ramek, wątek próbek (ADR 0016)
 │   ├── ft_eeprom.py   obraz EEPROM FT232H: dekodowanie, porównanie ze wzorcem, budowa
 │   ├── sim.py         symulowany programator (ControlPort, magistrale I2C/SPI, UART, R59)
-│   └── sim_memories.py  modele 24Cxx i SPI NOR, generator SFDP
+│   └── sim_memories.py  modele 24Cxx i SPI NOR, generator SFDP, bootloadery UART (STM32, ESP, UPDI, BSL MSP430)
 ├── memories/    sterowniki pamięci na abstrakcyjnej magistrali
 │   ├── i2c_eeprom.py  24C01…24CM01
 │   ├── spi_nor.py     SPI NOR (JEDEC, SFDP, odczyt, kasowanie, zapis)
 │   ├── sfdp.py        parser tablic SFDP
+│   ├── stm32_boot.py  bootloader systemowy STM32 przez UART (AN3155)
+│   ├── updi.py        AVR UPDI (tinyAVR 0/1/2, megaAVR 0)
+│   ├── msp430_bsl.py  bootloader MSP430 FRAM (SLAU550)
 │   ├── compare.py     porównanie danych, zakresy różnic
-│   └── hexfile.py     odczyt/zapis BIN i Intel HEX
+│   └── hexfile.py     odczyt BIN, Intel HEX i TI-TXT, zapis BIN i Intel HEX
 ├── targets/     model celów
 │   ├── connectors.py  geometria i pinouty J1/J2/J4, stopki TC2030/TC2050, SOIC-8
 │   ├── model.py       Profile, Family, Operation, Preset (dataclasses)
@@ -46,7 +49,7 @@ app/src/uniprog/
 │   ├── uart.py        test pętli zwrotnej UART, prędkości terminala (ADR 0016)
 │   ├── uart_entry.py  sekwencje wejścia (reset, AUX), UartLink: port UART z liniami sterującymi
 │   ├── uart_bridge.py most RFC 2217 na 127.0.0.1 (pyserial PortManager, RTS/DTR → reset/AUX)
-│   ├── uart_ops.py    zadania silników UART: bootloader STM32 (AN3155), esptool przez most
+│   ├── uart_ops.py    zadania silników UART: bootloader STM32, esptool przez most, UPDI, BSL MSP430
 │   ├── diagnostics.py raport diagnostyczny (wersje, USB, linie, EEPROM, test, log)
 │   ├── device.py      DeviceService: właściciel urządzenia, automat stanów, odpytywanie
 │   ├── interlocks.py  blokady bezpieczeństwa (sprzet.md, rozdz. 5)

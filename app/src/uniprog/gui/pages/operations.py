@@ -30,7 +30,7 @@ from uniprog.tools import openocd
 
 TOOL_ENGINES = ("openocd", "openfpgaloader", "flashrom")
 MEMORY_ENGINES = ("i2c-builtin", "spi-builtin")
-UART_ENGINES = ("stm32-uart", "esptool")
+UART_ENGINES = ("stm32-uart", "esptool", "updi", "msp430-bsl")
 ENGINES = TOOL_ENGINES + MEMORY_ENGINES + UART_ENGINES
 FILE_DIALOG_ENGINES = TOOL_ENGINES + UART_ENGINES
 """Engines whose "read" asks for the output file first (no hex view)."""
@@ -177,7 +177,9 @@ class OperationsPage(QWidget):
             self.info.setText(texts.OP_INFO_MEMORY.format(bus=bus, profile=profile.name))
             self.file_edit.setPlaceholderText(texts.OP_MEMORY_FILE_HINT)
         elif engine in UART_ENGINES:
-            info = texts.OP_INFO_ESPTOOL if engine == "esptool" else texts.OP_INFO_UART
+            info = {"esptool": texts.OP_INFO_ESPTOOL, "updi": texts.OP_INFO_UPDI}.get(
+                engine, texts.OP_INFO_UART
+            )
             self.info.setText(info.format(profile=profile.name, line=profile.line))
             self.file_edit.setPlaceholderText(texts.OP_FILE_HINT)
         else:

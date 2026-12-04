@@ -36,7 +36,7 @@ SEQUENCES: dict[str, tuple[EntryStep, ...]] = {
     "stm32-boot0": (EntryStep(True, True, 20), EntryStep(False, True, 80)),
     # ESP ROM download mode: GPIO0 = 0 at the end of reset (esptool "classic reset").
     "esp-download": (EntryStep(True, False, 100), EntryStep(False, False, 60)),
-    # MSP430 BSL entry with shared JTAG pins (SLAU319, figure "BSL entry sequence"):
+    # MSP430 BSL entry with shared JTAG pins (SLAU550 3.3.2, figure 3-2):
     # two TEST pulses while RST is low, RST rises with TEST high.
     "msp430-bsl": (
         EntryStep(True, False, 10),

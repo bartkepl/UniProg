@@ -49,6 +49,8 @@ Wykonywane na zmontowanej płytce; wynik zapisywany w logu programu i w `doc/app
 | TS-15 | wykrywanie R59: płytka z R59 i bez R59, wynik przy VREF obecnym (niemożliwe) | ADR 0016 |
 | TS-16 | bootloader STM32 przez UART (płytka L4 lub G4: USART1 PA9 → J2.6, PA10 ← J2.4, BOOT0 przez rezystor do GND i na J2.7, NRST na J2.10): identyfikacja, zapis z weryfikacją, odczyt, kasowanie, reset — transport sprzętowy 115 200 bit/s i programowy 57 600 bit/s | WF-24 |
 | TS-17 | ESP32 przez esptool i most RFC 2217 (U0TXD → J2.6, U0RXD ← J2.4, EN na J2.10, GPIO0 na J2.7): identyfikacja, zapis, weryfikacja, odczyt; most jako sesja z `idf.py monitor` lub terminalem; pomiar przebiegu EN i GPIO0 w sekwencji `default-reset` | WF-25 |
+| TS-18 | AVR UPDI (ATtiny serii 0/1 lub ATmega4809: TXD J2.4 przez 1 kΩ i RXD J2.6 na pinie UPDI): identyfikacja, zapis z weryfikacją, odczyt, kasowanie układu zablokowanego; transport sprzętowy 115 200 bit/s i programowy 57 600 bit/s; oscylogram znaków BREAK i echa | WF-26 |
+| TS-19 | MSP430 FRAM przez BSL (np. MSP430FR2433 lub FR5969: BSLTX → J2.6, BSLRX ← J2.4, TEST na J2.7, RST na J2.10): identyfikacja, zapis pliku TI-TXT z weryfikacją, weryfikacja, kasowanie, reset; pomiar sekwencji TEST/RST (min. 250 ns na stan, SLAU550 rys. 3-2) | WF-27 |
 
 ## 4. CI (GitHub Actions)
 

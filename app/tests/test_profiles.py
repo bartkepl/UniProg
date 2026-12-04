@@ -19,6 +19,8 @@ EXPECTED = {
     "i2c-24cxx",
     "stm32-uart",
     "esp-rom",
+    "avr-updi",
+    "msp430-bsl",
 }
 
 MINIMAL = """
