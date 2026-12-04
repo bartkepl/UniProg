@@ -181,7 +181,9 @@ class OperationsPage(QWidget):
                 engine, texts.OP_INFO_UART
             )
             self.info.setText(info.format(profile=profile.name, line=profile.line))
-            self.file_edit.setPlaceholderText(texts.OP_FILE_HINT)
+            self.file_edit.setPlaceholderText(
+                texts.OP_MSP430_FILE_HINT if engine == "msp430-bsl" else texts.OP_UART_FILE_HINT
+            )
         else:
             tool = texts.ENGINE_NAMES.get(engine, engine)
             self.info.setText(texts.OP_INFO.format(tool=tool, profile=profile.name))

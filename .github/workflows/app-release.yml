@@ -57,7 +57,7 @@ jobs:
       - name: Velopack pack
         run: |
           dotnet tool install -g vpk
-          vpk pack --packId Uniprog --packVersion ${{ steps.version.outputs.value }} --packDir dist/uniprog --mainExe uniprog.exe --packTitle Uniprog --packAuthors bartkepl --icon packaging/uniprog.ico --outputDir releases
+          vpk pack --packId Uniprog --packVersion ${{ steps.version.outputs.value }} --packDir dist/uniprog --mainExe uniprog.exe --packTitle Uniprog --packAuthors bartkepl --icon packaging/uniprog.ico --releaseNotes CHANGELOG.md --outputDir releases
       - name: Upload to GitHub Releases
         if: github.event_name == 'push'
         run: vpk upload github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} --outputDir releases --publish --releaseName "Uniprog ${{ steps.version.outputs.value }}" --tag ${{ github.ref_name }}

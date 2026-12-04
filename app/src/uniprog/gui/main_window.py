@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, Qt, QTimer
-from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QFont, QFontMetrics, QKeySequence
 from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
@@ -151,6 +151,21 @@ class MainWindow(QMainWindow):
             bar.addWidget(widget)
             bar.addSpacing(18)
         bar.addStretch(1)
+        # Fixed width for the longest (bold) indicator text: the bar does not jump and the
+        # label is not clipped when the style changes to bold.
+        bold = QFont(self.vref_label.font())
+        bold.setBold(True)
+        metrics = QFontMetrics(bold)
+        for label, name in (
+            (self.vref_label, texts.INDICATOR_VREF),
+            (self.i2c_label, texts.INDICATOR_I2C_VCC),
+        ):
+            states = (texts.INDICATOR_PRESENT, texts.INDICATOR_ABSENT, texts.INDICATOR_UNKNOWN)
+            width = max(
+                metrics.horizontalAdvance(f"{name} {texts.INDICATOR_ON} {state}")
+                for state in states
+            )
+            label.setMinimumWidth(width + 4)
 
         self.target_panel = TargetPanel(profiles)
         self.connection_page = ConnectionPage()
@@ -980,14 +995,14 @@ class MainWindow(QMainWindow):
             (self.i2c_label, texts.INDICATOR_I2C_VCC, pins.I2C_VCC_OK),
         ):
             if self.lines is None:
-                label.setText(f"{name} {texts.INDICATOR_OFF} {texts.INDICATOR_UNKNOWN}")
                 label.setStyleSheet("")
+                label.setText(f"{name} {texts.INDICATOR_OFF} {texts.INDICATOR_UNKNOWN}")
             elif self.lines & mask:
-                label.setText(f"{name} {texts.INDICATOR_ON} {texts.INDICATOR_PRESENT}")
                 label.setStyleSheet("color: #2e7d32; font-weight: bold;")
+                label.setText(f"{name} {texts.INDICATOR_ON} {texts.INDICATOR_PRESENT}")
             else:
-                label.setText(f"{name} {texts.INDICATOR_OFF} {texts.INDICATOR_ABSENT}")
                 label.setStyleSheet("color: #757575;")
+                label.setText(f"{name} {texts.INDICATOR_OFF} {texts.INDICATOR_ABSENT}")
         ready = self.device_state is DeviceState.IDLE
         self.operations_page.set_device(ready, self.busy, self.lines)
 

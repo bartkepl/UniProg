@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "uniprog"
-version = "0.0.1"
+version = "1.0.0"
 description = "Configuration program for the Uniprog FT232H JTAG/SWD/SPI/I2C programmer"
 readme = "README.md"
 license = "MIT"
