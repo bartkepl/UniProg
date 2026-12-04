@@ -64,7 +64,7 @@ FPGA (TS-06), SPI NOR (TS-07), I2C EEPROM (TS-08), praca dwóch programatorów (
 | montaż płytki i pierwsze zasilenie | przed M5 | spec. rozdz. 18 pkt 1–2, [karta uruchomienia](../uruchomienie-rev-a.md) U1 |
 | pierwszy zapis EEPROM FT232H | przed M5 | FT_PROG, wartości z tabeli w spec. rozdz. 6 (ADR 0014) |
 | upublicznienie repozytorium | przed pierwszym wydaniem | warunek aktualizacji programu i pobierania openFPGALoadera z wydań (ADR 0008); wymaga wcześniejszego uporządkowania repozytorium i historii; do tego czasu program budowany lokalnie |
-| pierwsze wydanie `app-v0.1.0` | po upublicznieniu | tag uruchamia `app-release.yml`; następnie TS-11 na czystym systemie |
+| pierwsze wydanie `app-v1.0.0` | po upublicznieniu | tag uruchamia `app-release.yml`; następnie TS-11 na czystym systemie |
 | testy sprzętowe TS-01…TS-12 | M5–M6 | płytki docelowe: STM32, GW1N-9, W25Qxx, 24Cxx; program prowadzi przez kroki, wyniki w logu i w protokole `doc/app/testy-sprzetowe.md` |
 
 ## 4. Ustalenia

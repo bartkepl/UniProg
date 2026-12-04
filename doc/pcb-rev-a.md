@@ -102,3 +102,12 @@ Uwagi do kolejnej rewizji (nie blokują rev. A):
 1. `VREF_IN` na warstwie zewnętrznej — usunięcie szczeliny w płaszczyźnie `3V3` pod J1/J2.
 2. Kwarc, kondensatory odsprzęgające FT232H oraz U6/U9 bliżej pinów i złączy, zależnie od wyników uruchomienia.
 3. Pady testowe na szynach zasilania i liniach sterujących, numery LCSC w BOM — przy montażu maszynowym.
+4. Footprint R59 (0603) między `TDO_A` a `MP_TDI` — rozdz. 10.
+
+## 10 Modyfikacja po wykonaniu: R59 (UART)
+
+Płytki rev. A są modyfikowane po montażu: rezystor **R59 4,7 kΩ** (0603 lub 0402) dolutowany nad U5 (SN74CBTLV3257) między pin 5 (`TDO_A`, 2B1) a pin 11 (`MP_TDI`, 3B1). Rezystor doprowadza dane odbierane od targetu do wejścia RXD FT232H w trybie UART (ADR 0015, specyfikacja rozdz. 7 i 13).
+
+- Pliki KiCad i pliki produkcyjne rev. A **nie zawierają** R59 — odzwierciedlają płytkę w stanie z produkcji; footprint przewiduje kolejna rewizja.
+- Płytka bez R59 działa we wszystkich trybach; UART korzysta wtedy z transportu programowego (do 115 200 bit/s). Program rozpoznaje wariant automatycznie (ADR 0016).
+- Sprawdzenie po montażu: test płytki, kroki E1–E2 (`MP_TDO` podąża za `MP_TDI`), oraz pętla zwrotna UART (TS-13) — [protokół testów](app/testy-sprzetowe.md).

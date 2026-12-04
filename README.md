@@ -1,17 +1,17 @@
 # Uniprog
-## Programator JTAG / SWD / SPI / I2C na FT232H ze złączami Tag-Connect
+## Programator JTAG / SWD / SPI / I2C / UART na FT232H ze złączami Tag-Connect
 
-Programator do płytek z punktami programowania Tag-Connect: mikrokontrolery ARM (SWD, JTAG), układy FPGA (JTAG), pamięci SPI NOR oraz pamięci EEPROM 24Cxx przez osobny port I2C. Poziomy logiczne dopasowują się do płytki targetu (1,1–5,5 V). Płytka nie ma przełączników ani zworek — tryb, zasilanie pamięci I2C i linię WP ustawia program konfiguracyjny, który prowadzi też przez podłączenie i uruchamia właściwe narzędzie (OpenOCD, openFPGALoader, wbudowane sterowniki pamięci).
+Programator do płytek z punktami programowania Tag-Connect: mikrokontrolery ARM (SWD, JTAG), układy FPGA (JTAG), pamięci SPI NOR, pamięci EEPROM 24Cxx przez osobny port I2C oraz mikrokontrolery z bootloaderem UART (STM32, ESP32, AVR UPDI, MSP430). Poziomy logiczne dopasowują się do płytki targetu (1,1–5,5 V). Płytka nie ma przełączników ani zworek — tryb, zasilanie pamięci I2C i linię WP ustawia program konfiguracyjny, który prowadzi też przez podłączenie i uruchamia właściwe narzędzie (OpenOCD, openFPGALoader, flashrom, esptool, wbudowane sterowniki pamięci i bootloaderów).
 
-![status](https://img.shields.io/badge/status-pliki%20produkcyjne%20rev.%20A%20gotowe-yellow)
+![status](https://img.shields.io/badge/status-prototyp%20rev.%20A%20uruchomiony-yellowgreen)
 ![hw](https://img.shields.io/badge/hardware-rev.%20A-blue)
 ![chip](https://img.shields.io/badge/USB-FT232H%20MPSSE-brightgreen)
-![if](https://img.shields.io/badge/interfejsy-SWD%20%2F%20JTAG%20%2F%20SPI%20%2F%20I2C-informational)
+![if](https://img.shields.io/badge/interfejsy-SWD%20%2F%20JTAG%20%2F%20SPI%20%2F%20I2C%20%2F%20UART-informational)
 ![pcb](https://img.shields.io/badge/PCB-4%20warstwy%2C%2088×32%20mm-lightgrey)
 [![app-ci](https://github.com/bartkepl/UniProg/actions/workflows/app-ci.yml/badge.svg)](https://github.com/bartkepl/UniProg/actions/workflows/app-ci.yml)
-![license](https://img.shields.io/badge/licencja-MIT-green)
+![license](https://img.shields.io/badge/licencja-MIT%20%7C%20CERN--OHL--P--2.0-green)
 
-> **Status:** schemat i PCB rev. A zweryfikowane ([raport](doc/pcb-rev-a.md)), pliki produkcyjne wygenerowane — przed montażem prototypu. Program konfiguracyjny gotowy do etapu M4 (praca na symulatorze programatora); obsługa sprzętu po montażu płytki według [planu](doc/app/plan.md). Uruchomienie sprzętowe: [specyfikacja, rozdz. 18](doc/uniprog.md#18-uruchomienie-i-testy).
+> **Status:** prototyp rev. A zmontowany i uruchomiony (płytka z modyfikacją R59 — [raport PCB, rozdz. 10](doc/pcb-rev-a.md#10-modyfikacja-po-wykonaniu-r59-uart)); enumeracja, sterownik, test płytki i UART sprzętowy sprawdzone ([protokół](doc/app/testy-sprzetowe.md)). Program konfiguracyjny 1.0.0 obejmuje wszystkie zaplanowane funkcje; funkcje bez testu na sprzęcie są oznaczone w [instrukcji użytkownika](doc/app/uzytkownik.md#10-stan-sprawdzenia-funkcji-na-sprzęcie).
 
 ```
 USB-C ══ FT232H (MPSSE) ══╦══ mux SWD ↔ JTAG/SPI ══ translatory 1,1–5,5 V ══╦══ TC2030 (6 pin)
@@ -37,8 +37,9 @@ USB-C ══ FT232H (MPSSE) ══╦══ mux SWD ↔ JTAG/SPI ══ translat
 
 Płytka 4-warstwowa (JLC04161H-7628): para USB 90 Ω na warstwie zewnętrznej nad ciągłą masą, płaszczyzna 3,3 V na warstwie wewnętrznej. Na płytce: gniazdo USB-C, złącza TC2030 (J1) i TC2050 (J2) pod kable Tag-Connect TC20x0-IDC-NL, złącze I2C (J4) pod klips SOIC-8, cztery diody LED (PWR, TARGET, ACT, I2C PWR). Zasilanie z USB.
 
-Wygenerowane pliki: [schemat (PDF)](prod/sch/UniProg.pdf) · [PCB (PDF)](prod/pcb/UniProg.pdf) · [Gerbery (ZIP)](prod/UniProg.zip)
-<!-- · [interaktywny BOM](prod/ibom/UniProg_ibom.html) -->
+Wygenerowane pliki: [schemat (PDF)](prod/sch/UniProg.pdf) · [PCB (PDF)](prod/pcb/UniProg.pdf) · [Gerbery (ZIP)](prod/UniProg.zip) · [interaktywny BOM](prod/ibom/UniProg_ibom.html)
+
+**Modyfikacja rev. A:** rezystor R59 4,7 kΩ dolutowany nad U5 (pin 5 ↔ pin 11) doprowadza odbiór UART do FT232H. Pliki KiCad i produkcyjne rev. A go nie zawierają; płytka bez R59 działa, a UART korzysta wtedy z transportu programowego ([szczegóły](doc/pcb-rev-a.md#10-modyfikacja-po-wykonaniu-r59-uart)).
 
 ---
 
@@ -50,7 +51,8 @@ Wygenerowane pliki: [schemat (PDF)](prod/sch/UniProg.pdf) · [PCB (PDF)](prod/pc
 - **Port I2C dla pamięci 24Cxx** — bufor TCA9617A (0,8–3,3 V), zasilanie pamięci z płytki albo z programatora (klucz blokowany programowo przy zasilonym targecie), programowe wymuszenie WP = 0 na czas zapisu.
 - **Bezpieczny stan domyślny** — rezystory ustalają stan JTAG/SPI z wyłączonym I2C, więc openFPGALoader i OpenOCD działają bez wiedzy o płytce, a programator bez oprogramowania niczego nie wymusza.
 - **Własna identyfikacja USB** — VID/PID 0x1209:0x0001 w EEPROM FT232H; sterownik WinUSB obejmuje tylko Uniprog, inne urządzenia FTDI zachowują swoje sterowniki.
-- **Program konfiguracyjny** — wybór celu z profilu, rysunek złącza i stopki od strony płytki, blokady bezpieczeństwa, OpenOCD i openFPGALoader z generowaną konfiguracją, wbudowane sterowniki SPI NOR (JEDEC, SFDP) i I2C EEPROM, podgląd hex z porównaniem, menedżer narzędzi, instalator z aktualizacjami.
+- **UART przez te same złącza** — bootloadery STM32 (AN3155), ESP32 (esptool), AVR UPDI i MSP430 BSL z sekwencją wejścia przez reset i AUX; most RFC 2217 dla programów zewnętrznych. Odbiór sprzętowy przez R59 albo transport programowy na MPSSE.
+- **Program konfiguracyjny** — wybór celu z profilu, rysunek złącza i stopki od strony płytki, blokady bezpieczeństwa, OpenOCD, openFPGALoader i flashrom z generowaną konfiguracją, wbudowane sterowniki SPI NOR (JEDEC, SFDP), I2C EEPROM i bootloaderów UART, option bytes STM32, tryb seryjny, podgląd hex z porównaniem, zapis EEPROM programatora, instalacja sterownika, menedżer narzędzi, instalator z aktualizacjami.
 
 ---
 
@@ -66,9 +68,9 @@ Wygenerowane pliki: [schemat (PDF)](prod/sch/UniProg.pdf) · [PCB (PDF)](prod/pc
 | Detekcja | obecność VREF (próg ok. 0,87 V) i zasilania pamięci I2C (ok. 0,57 V), odczyt przez GPIO |
 | Zasilanie | USB-C, bus powered, pobór < 350 mA |
 | Identyfikacja USB | VID/PID 0x1209:0x0001, opis `Uniprog`, numer seryjny |
-| Narzędzia | OpenOCD (sterownik `ftdi`), openFPGALoader (kabel `ft232`), wbudowane SPI NOR i I2C EEPROM (pyftdi); flashrom od v1.x |
+| Narzędzia | OpenOCD (sterownik `ftdi`), openFPGALoader (kabel `ft232` / `uniprog`), flashrom (`ft2232_spi:type=uniprog`), esptool; wbudowane SPI NOR, I2C EEPROM i bootloadery UART (pyftdi) |
 | PCB | 4 warstwy, 88 × 32 mm, 1,6 mm, 3 otwory M2,5 |
-| UART | od v1.x: bootloadery (ESP, STM32, AVR UPDI, MSP430 BSL) i terminal; odbiór przez R59, most RFC 2217 (ADR 0015) |
+| UART | bootloadery STM32, ESP32, AVR UPDI, MSP430 BSL, terminal, most RFC 2217; transport sprzętowy (R59, do 3 Mbit/s) lub programowy (ADR 0015, 0016) |
 | Poza zakresem | SWO, zasilanie targetu przez Tag-Connect, I2C 5 V |
 
 ---
@@ -109,9 +111,11 @@ Decyzje projektowe z uzasadnieniem: [rejestr ADR](doc/adr/README.md). Pełna spe
 
 | Podłączenie | Operacje |
 |---|---|
-| ![Zakładka Podłączenie — STM32 na TC2030](media/app_connection.png) | ![Zakładka Operacje — pamięć I2C 24C02](media/app_operations.png) |
+| ![Zakładka Podłączenie — STM32 na TC2030](media/app_connection.png) | ![Zakładka Operacje — bootloader STM32 przez UART](media/app_operations.png) |
 
-Program dla Windows (Python, PySide6, pyftdi): wybór celu z listy profili (STM32, inne Cortex-M, urządzenia JTAG, FPGA, Gowin GW1N, iCE40, SPI NOR, I2C EEPROM), instrukcja podłączenia z rysunkiem złącza programatora i stopki Tag-Connect od strony płytki, operacje z postępem i logiem, presety projektów (`*.uniprog.toml`), menedżer narzędzi zewnętrznych, instalator Velopack z aktualizacjami z GitHub Releases. Tryb `--sim` działa bez płytki.
+Program dla Windows (Python, PySide6, pyftdi): wybór celu z listy profili (STM32, inne Cortex-M, urządzenia JTAG, FPGA, Gowin GW1N, iCE40, SPI NOR, I2C EEPROM, bootloadery STM32, ESP32, AVR UPDI i MSP430 przez UART), instrukcja podłączenia z rysunkiem złącza programatora i stopki Tag-Connect od strony płytki, operacje z postępem i logiem, option bytes STM32, tryb seryjny dla serii płytek, most RFC 2217, presety projektów (`*.uniprog.toml`), pierwsze uruchomienie płytki (sterownik WinUSB, EEPROM FT232H, test płytki), menedżer narzędzi zewnętrznych, instalator Velopack z aktualizacjami z GitHub Releases. Tryb `--sim` działa bez płytki.
+
+Obsługa: [instrukcja użytkownika](doc/app/uzytkownik.md).
 
 Uruchomienie ze źródeł, testy i budowa paczki: [`app/README.md`](app/README.md). Dokumentacja: [`doc/app/`](doc/app/index.md).
 
@@ -124,9 +128,12 @@ Uruchomienie ze źródeł, testy i budowa paczki: [`app/README.md`](app/README.m
 | [Specyfikacja sprzętu](doc/uniprog.md) | pinouty, schemat blokowy, połączenia pin po pinie, mapa GPIO, tryby pracy, BOM, wytyczne PCB, konfiguracje narzędzi, uruchomienie, wymagania dla płytek targetu |
 | [Weryfikacja płytki rev. A](doc/pcb-rev-a.md) | DRC / ERC, zgodność połączeń, para USB, zasilanie, symulacje, wykonalność, pliki produkcyjne |
 | [Uruchomienie płytki rev. A](doc/uruchomienie-rev-a.md) | pierwsze uruchomienie: zasilanie, EEPROM FT232H, WinUSB, test płytki |
+| [Instrukcja użytkownika](doc/app/uzytkownik.md) | instalacja, pierwsze uruchomienie, operacje, UART, diagnostyka, stan sprawdzenia funkcji na sprzęcie |
 | [Program konfiguracyjny](doc/app/index.md) | koncepcja, wymagania, architektura, obsługa programatora, narzędzia, pamięci, model danych, interfejs, testy, plan |
 | [Decyzje (ADR)](doc/adr/README.md) | kontekst, warianty i konsekwencje decyzji projektowych |
+| [Instrukcje testów sprzętowych](doc/app/instrukcje-testow.md) | procedury testów FPGA, SPI, I2C, UART i bootloaderów: sprzęt, połączenie, kroki, wynik |
 | [Konfiguracje narzędzi](fw/README.md) | konfiguracje OpenOCD generowane z mapy GPIO |
+| [Buildy narzędzi](tools/) | łatki i przepływy CI dla openFPGALoadera i flashroma |
 
 Dokumentacja jako serwis MkDocs (`mkdocs` 1.6, `mkdocs-material` 9.x):
 
@@ -138,7 +145,7 @@ python -m mkdocs serve        # podgląd: http://127.0.0.1:8000
 
 ## Szybki start
 
-**Program** — ze źródeł (Windows, Python 3.13):
+**Program** — instalator `Uniprog-win-Setup.exe` z [wydań](https://github.com/bartkepl/UniProg/releases) albo ze źródeł (Windows, Python 3.13):
 
 ```
 cd app
@@ -159,7 +166,7 @@ openocd -f fw/openocd/uniprog-swd.cfg -f target/stm32f4x.cfg
 openFPGALoader -c ft232 --vid 0x1209 --pid 0x0001 --detect
 ```
 
-**Pierwsze uruchomienie płytki** — zapis EEPROM FT232H w FT_PROG według [specyfikacji, rozdz. 6](doc/uniprog.md#6-eeprom-konfiguracyjny-ft232h), następnie sterownik WinUSB dla pary 0x1209:0x0001.
+**Pierwsze uruchomienie płytki** — nowy układ FT232H (0403:6014) wymaga jednorazowego zapisu EEPROM w FT_PROG według [specyfikacji, rozdz. 6](doc/uniprog.md#6-eeprom-konfiguracyjny-ft232h); dalsze kroki (sterownik WinUSB dla 0x1209:0x0001, porównanie i zapis EEPROM, test płytki, wariant płytki) prowadzi okno *Pierwsze uruchomienie* programu ([karta uruchomienia](doc/uruchomienie-rev-a.md)).
 
 ---
 
@@ -171,21 +178,20 @@ openFPGALoader -c ft232 --vid 0x1209 --pid 0x0001 --detect
 | PCB | DRC z kontrolą zgodności ze schematem, para USB 90 Ω (12,25 mm, Δ 0), wykonalność JLCPCB | OK |
 | Symulacje | ngspice: progi komparatora, klucze, odsprzęganie szyn, rozruch | OK |
 | Gerbery | komplet 11 warstw + wiercenia PTH/NPTH, wyrównanie, obrys | OK |
-| Program | 168 testów (pytest, pytest-qt offscreen): symulator programatora i pamięci, atrapy narzędzi, zgodność z dokumentacją; ruff, mypy `--strict` | PASS |
-| Sprzęt | uruchomienie prototypu rev. A, testy TS-01…TS-12 | do wykonania |
+| Program | 322 testy (pytest, pytest-qt offscreen): symulator programatora, pamięci i bootloaderów, atrapy narzędzi, zgodność z dokumentacją; ruff, mypy `--strict` | PASS |
+| Sprzęt | prototyp rev. A (UP000001): zasilanie, EEPROM, WinUSB, test płytki (27 kroków), UART sprzętowy 9600 bit/s…3 Mbit/s, wykrycie R59 | OK |
+| Sprzęt — targety | STM32, FPGA, SPI NOR, I2C EEPROM, ESP32, AVR, MSP430 ([instrukcje](doc/app/instrukcje-testow.md)) | do wykonania |
 
 ---
 
 ## Roadmap
 
 - [x] **Koncepcja i specyfikacja** — architektura, dobór układów, mapa GPIO, tryby pracy
-- [x] **Schemat i PCB rev. A** w KiCad 10
-- [x] **Weryfikacja płytki i pliki produkcyjne** rev. A
-- [x] **Program konfiguracyjny M0–M4** — model i podłączenie, OpenOCD i openFPGALoader, pamięci I2C / SPI, menedżer narzędzi, instalator
-- [ ] **Zamówienie i montaż** prototypu
-- [ ] **Uruchomienie** — zasilanie, EEPROM FT232H, WinUSB, GPIO, detekcja napięć, translatory
-- [ ] **Program M5–M6** — obsługa sprzętu (pyftdi), testy sprzętowe, wydanie v1
-- [ ] **v1.x** — tryb seryjny, BOOT0 przez AUX, kabel `uniprog` w openFPGALoaderze, iCE40 SRAM, flashrom z `type=uniprog`
+- [x] **Schemat i PCB rev. A** w KiCad 10, weryfikacja i pliki produkcyjne
+- [x] **Montaż i uruchomienie** prototypu rev. A, modyfikacja R59 (UART)
+- [x] **Program 1.0.0** — obsługa sprzętu, OpenOCD, openFPGALoader, flashrom, pamięci I2C / SPI, option bytes STM32, tryb seryjny, UART (bootloadery STM32, ESP32, AVR UPDI, MSP430 BSL, most RFC 2217), instalator i menedżer narzędzi
+- [ ] **Testy na targetach** — STM32, FPGA, SPI NOR, I2C EEPROM, ESP32, AVR, MSP430 ([plan](doc/app/plan.md), rozdz. 2)
+- [ ] **Rev. B** — R59 na płytce, uwagi z [raportu PCB](doc/pcb-rev-a.md#9-wynik)
 
 ---
 
@@ -193,12 +199,14 @@ openFPGALoader -c ft232 --vid 0x1209 --pid 0x0001 --detect
 
 ```
 .
+├── .github/      # CI: testy programu, wydania, buildy openFPGALoadera, flashroma i wdi-simple
 ├── app/          # program konfiguracyjny (Python, PySide6): źródła, testy, pakowanie
 ├── doc/          # dokumentacja (MkDocs): specyfikacja, weryfikacja PCB, program, ADR
 ├── fw/           # konfiguracje narzędzi hosta (OpenOCD), generowane z programu
 ├── media/        # rendery 3D płytki, zrzuty ekranu programu
 ├── pcb/          # projekt KiCad 10 (schemat hierarchiczny, PCB, reguły DRC, jobsety)
-└── prod/         # pliki produkcyjne: Gerbery (.zip), PDF schematu i PCB
+├── prod/         # pliki produkcyjne: Gerbery (.zip), PDF schematu i PCB, interaktywny BOM
+└── tools/        # łatki i opis buildów openFPGALoadera i flashroma
 ```
 
 Pliki produkcyjne generują jobsety KiCad: [gen_prod.kicad_jobset](pcb/gen_prod.kicad_jobset) (PDF, BOM), [gen_gerber.kicad_jobset](pcb/gen_gerber.kicad_jobset) (Gerbery, wiercenia), [gen_media.kicad_jobset](pcb/gen_media.kicad_jobset) (rendery 3D).
@@ -211,7 +219,8 @@ Pliki produkcyjne generują jobsety KiCad: [gen_prod.kicad_jobset](pcb/gen_prod.
 - Texas Instruments: SN74CBTLV3257, SN74LXC1T45, TCA9617A, TLV7032, TLV755P, TPD4E05U06
 - Tag-Connect: TC2030-IDC-NL, TC2050-IDC-NL (kable i stopki)
 - ARM: CoreSight / Cortex Debug Connector (10-pin)
-- OpenOCD (sterownik `ftdi`), openFPGALoader, flashrom (`ft2232_spi`), pyftdi
+- OpenOCD (sterownik `ftdi`), openFPGALoader, flashrom (`ft2232_spi`), esptool, pyftdi
+- ST AN3155 (bootloader USART STM32), TI SLAU550 (bootloader MSP430 FRAM), Microchip — rozdziały UPDI kart katalogowych tinyAVR / megaAVR
 - pid.codes — VID 0x1209, PID testowe
 
 Pełna lista dokumentów z oznaczeniami: [specyfikacja, rozdz. 21](doc/uniprog.md#21-dokumentacja-producentów).
@@ -220,4 +229,9 @@ Pełna lista dokumentów z oznaczeniami: [specyfikacja, rozdz. 21](doc/uniprog.m
 
 ## Licencja
 
-[MIT](LICENSE) © 2026 Bartosz (bartkepl). Licencje komponentów programu: [`app/THIRD_PARTY_LICENSES.md`](app/THIRD_PARTY_LICENSES.md).
+© 2026 Bartosz (bartkepl).
+
+- Program, dokumentacja i konfiguracje: [MIT](LICENSE).
+- Pliki sprzętu (`pcb/`, `prod/`, rendery w `media/`): do wyboru [MIT](LICENSE) albo [CERN-OHL-P-2.0](LICENSE-CERN-OHL-P-2.0.txt).
+- Łatki w `tools/*/patches` podlegają licencjom zmienianych narzędzi (flashrom — GPL-2.0, openFPGALoader — Apache-2.0).
+- Licencje komponentów programu: [`app/THIRD_PARTY_LICENSES.md`](app/THIRD_PARTY_LICENSES.md).
