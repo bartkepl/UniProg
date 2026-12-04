@@ -23,6 +23,7 @@ Zależności programu:
 |---|---|---|
 | PySide6 | LGPL-3.0 | interfejs |
 | pyftdi | BSD-3-Clause | MPSSE, EEPROM FTDI |
+| pyserial | BSD-3-Clause | most RFC 2217 (`serial.rfc2217.PortManager`, ADR 0016); zależność pyftdi |
 | pyusb | BSD-3-Clause | dostęp USB |
 | libusb-package | Apache-2.0 (biblioteka libusb: LGPL-2.1) | biblioteka libusb dla Windows |
 | tomli-w | MIT | zapis TOML |

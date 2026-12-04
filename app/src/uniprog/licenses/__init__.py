@@ -42,6 +42,13 @@ DEPENDENCIES: tuple[Dependency, ...] = (
         "https://github.com/eblot/pyftdi",
     ),
     Dependency(
+        "pyserial",
+        "pySerial",
+        "BSD-3-Clause",
+        ("BSD-3-Clause-pyserial.txt",),
+        "https://github.com/pyserial/pyserial",
+    ),
+    Dependency(
         "pyusb",
         "PyUSB",
         "BSD-3-Clause",

@@ -548,6 +548,7 @@ ENGINE_NAMES = {
     "spi-builtin": "wbudowany (SPI)",
     "i2c-builtin": "wbudowany (I2C)",
     "stm32-uart": "wbudowany (bootloader STM32, UART)",
+    "esptool": "esptool (most RFC 2217)",
 }
 
 # --- UART engines (ADR 0016, U-3) ---------------------------------------------------------
@@ -557,3 +558,24 @@ OP_INFO_UART = (
     "Operacje wykonuje wbudowany sterownik bootloadera dla celu „{profile}” (UART {line}). "
     "Podłączenie przewodami do listwy: TXD → RX targetu, RXD ← TX targetu, VREF, GND."
 )
+OP_INFO_ESPTOOL = (
+    "Operacje wykonuje esptool przez most RFC 2217 programu dla celu „{profile}” (UART {line}). "
+    "Podłączenie przewodami do listwy: TXD → RX targetu, RXD ← TX targetu, VREF, GND."
+)
+
+# --- RFC 2217 bridge (ADR 0016, U-4) -----------------------------------------------------
+ACTION_BRIDGE = "Most &RFC 2217 (UART przez sieć)…"
+BRIDGE_TITLE = "Most RFC 2217"
+BRIDGE_INFO = (
+    "UART programatora jako sieciowy port szeregowy na 127.0.0.1 dla programów zewnętrznych "
+    "(esptool, terminale). RTS → reset (pin 10), DTR → AUX = 0 (pin 7), jak w obwodzie "
+    "automatycznego resetu płytek ESP. Podłączenie przewodami do listwy: TXD → RX targetu, "
+    "RXD ← TX targetu."
+)
+BRIDGE_PORT = "Port TCP:"
+BRIDGE_URL = "Adres portu:"
+BRIDGE_START = "Uruchom most"
+BRIDGE_STOP = "Zatrzymaj most"
+BRIDGE_RUNNING = "Most RFC 2217 działa: {url}"
+BRIDGE_STOPPED = "Most RFC 2217 zatrzymany."
+BRIDGE_REFUSED = "Most RFC 2217: {message}"

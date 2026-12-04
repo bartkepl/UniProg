@@ -19,7 +19,7 @@ Program ma być instalowany przez osoby bez środowiska Pythona, aktualizować s
 
 ## Decyzja
 
-Wariant 2. Narzędzia zewnętrzne instaluje i aktualizuje menedżer w programie: OpenOCD z wydań xPack, openFPGALoader z wydań repozytorium Uniprog (statyczny build z CI, ADR 0012), flashrom wyłącznie wykrywany (od v1.x własny build, ADR 0014). Szczegóły: `doc/app/narzedzia.md`, rozdz. 5.
+Wariant 2. Narzędzia zewnętrzne instaluje i aktualizuje menedżer w programie: OpenOCD z wydań xPack, openFPGALoader z wydań repozytorium Uniprog (statyczny build z CI, ADR 0012), flashrom wyłącznie wykrywany (od v1.x własny build, ADR 0014). Szczegóły: `doc/app/narzedzia.md`, rozdz. 6.
 
 ## Konsekwencje
 

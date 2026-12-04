@@ -363,3 +363,45 @@ class SimStm32Boot:
                     reply = ack
             else:
                 reply = nack
+
+
+class SimEspRom:
+    """ESP chip on the UART lines: GPIO0 (AUX) low at the end of reset starts the ROM
+    download mode, which answers every SLIP frame (0xC0 ... 0xC0) with a response frame;
+    otherwise the application runs and prints its banner after reset."""
+
+    SYNC_REPLY = b"\xc0\x01\x08\x04\x00\x07\x07\x12\x20\x00\x00\x00\x00\xc0"
+    BANNER = b"app: hello\r\n"
+
+    def __init__(self) -> None:
+        from uniprog.hw.uart import LineFormat
+
+        self.line = LineFormat()
+        self.mode = "app"
+        self.resets = 0
+        self.boot_modes: list[str] = []
+        self._frame = bytearray()
+        self._pending = b""
+
+    def pins(self, reset: bool, aux: bool | None) -> None:
+        if reset:
+            if self.mode != "reset":
+                self.resets += 1
+            self.mode = "reset"
+        elif self.mode == "reset":
+            self.mode = "download" if aux is False else "app"
+            self.boot_modes.append(self.mode)
+            self._frame.clear()
+            self._pending = self.BANNER if self.mode == "app" else b""
+
+    def receive(self, data: bytes) -> bytes:
+        out, self._pending = self._pending, b""
+        if self.mode != "download":
+            return out
+        for byte in data:
+            if byte == 0xC0 and self._frame:
+                self._frame.clear()
+                out += self.SYNC_REPLY
+            elif byte == 0xC0 or self._frame:
+                self._frame.append(byte)
+        return out

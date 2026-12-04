@@ -1,4 +1,5 @@
-"""Jobs of the built-in UART engines (ADR 0016, step U-3): STM32 bootloader (AN3155).
+"""Jobs of the UART engines (ADR 0016, steps U-3, U-4): STM32 bootloader (AN3155) and
+esptool over the RFC 2217 bridge.
 
 The job runs in a UART session (``Job.bus = "uart"``); reset and AUX for the entry
 sequence come from the UART link (``core/uart_entry.py``), available on the 10-pin
@@ -12,21 +13,69 @@ from uniprog.core import interlocks
 from uniprog.core.jobs import Job, JobContext, Step
 from uniprog.core.memory_ops import LoadImageStep, _phase, _save_output
 from uniprog.core.uart import baud_refusal
+from uniprog.core.uart_bridge import Rfc2217Bridge
 from uniprog.core.uart_entry import SEQUENCES
 from uniprog.errors import CancelledError, DeviceError, ProfileError, UniprogError, VerifyError
 from uniprog.hw.uart import parse_format
 from uniprog.memories.stm32_boot import BLOCK, Stm32Bootloader, describe
+from uniprog.tools import esptool
 
 if TYPE_CHECKING:
-    from uniprog.core.operations import OperationRequest
+    from uniprog.core.operations import OperationRequest, ToolResolver
 
 STM32_OPERATIONS = {"identify", "program", "verify", "erase", "read", "reset"}
+ESPTOOL_OPERATIONS = STM32_OPERATIONS
 DEFAULT_FLASH_BASE = 0x08000000
 
 
 def lines_available(request: "OperationRequest") -> bool:
     """Reset and AUX reach the target: 10-pin connector and a profile entry sequence."""
     return request.connector == "tc2050" and bool(request.profile.entry)
+
+
+class BridgeToolStep:
+    """esptool with the RFC 2217 bridge on a free port for the time of the step."""
+
+    weight = 1.0
+
+    def __init__(self, request: "OperationRequest", resolve: "ToolResolver") -> None:
+        self.request = request
+        self.resolve = resolve
+        self.title = request.operation
+
+    def run(self, ctx: JobContext) -> None:
+        from uniprog.core.operations import ToolStep
+
+        link = ctx.uart
+        assert link is not None
+        request = self.request
+        bridge = Rfc2217Bridge(link)
+        bridge.start()
+        reset_lines = lines_available(request) and request.entry
+        transport = "programowy" if link.software else "sprzętowy"
+        ctx.log(
+            f"Most RFC 2217: {esptool.port_url(bridge.port)} (UART {transport}; "
+            + ("RTS → reset, DTR → GPIO0)." if reset_lines else "bez linii sterujących).")
+        )
+        baud = request.baudrate or request.profile.baud
+
+        def args(_ctx: JobContext) -> list[str]:
+            return esptool.arguments(
+                request.operation,
+                bridge.port,
+                baud,
+                request.file,
+                request.address or 0,
+                reset_lines,
+            )
+
+        step = ToolStep(self.title, "esptool", self.resolve, args, esptool.EsptoolParser())
+        try:
+            step.run(ctx)
+        finally:
+            bridge.stop()
+        if bridge.error is not None:
+            raise bridge.error
 
 
 class Stm32UartStep:
@@ -150,15 +199,18 @@ class Stm32UartStep:
         ctx.log("Weryfikacja OK.")
 
 
-def build_uart_job(request: "OperationRequest") -> Job:
-    from uniprog.core.operations import OPERATION_TITLES
+def build_uart_job(request: "OperationRequest", resolve: "ToolResolver") -> Job:
+    from uniprog.core.operations import OPERATION_TITLES, CheckInputStep
 
     profile = request.profile
     operation = request.operation
-    if operation not in STM32_OPERATIONS:
-        raise ProfileError(f"Operacja {operation} nie jest dostępna dla bootloadera UART.")
+    tool = request.engine == "esptool"
+    if operation not in (ESPTOOL_OPERATIONS if tool else STM32_OPERATIONS):
+        raise ProfileError(f"Operacja {operation} nie jest dostępna dla silnika UART.")
     if operation in ("program", "verify") and request.file is None:
         raise ProfileError("Wybierz plik.")
+    if operation == "read" and tool and request.file is None:
+        raise ProfileError("Wybierz plik docelowy odczytu.")
     baudrate = request.baudrate or profile.baud
     refusal = baud_refusal(baudrate, request.uart_software)
     if refusal:
@@ -166,8 +218,13 @@ def build_uart_job(request: "OperationRequest") -> Job:
     steps: list[Step] = []
     if operation in ("program", "verify"):
         assert request.file is not None
-        steps.append(LoadImageStep(request.file))
-    steps.append(Stm32UartStep(request))
+        if tool:
+            steps.append(CheckInputStep(request.file, False, request.address))
+        else:
+            steps.append(LoadImageStep(request.file))
+    steps.append(BridgeToolStep(request, resolve) if tool else Stm32UartStep(request))
+    if tool:
+        baudrate = esptool.ROM_BAUD  # the ROM starts at 115200; esptool switches later
     return Job(
         title=OPERATION_TITLES.get(operation, operation),
         steps=steps,

@@ -1,4 +1,4 @@
-"""Tool manager: releases, download, SHA-256, installation (doc/app/narzedzia.md 5, WF-90).
+"""Tool manager: releases, download, SHA-256, installation (doc/app/narzedzia.md 6, WF-90).
 
 Layout::
 
@@ -80,6 +80,8 @@ class Source:
     asset: str
     """Regex of the archive name; group 1 = version."""
     checksum_suffix: str
+    """Checksum file next to the archive; empty: the SHA-256 ``digest`` the GitHub API
+    reports for the asset."""
     tag_prefix: str = ""
     """Only releases whose tag starts with the prefix (own repository)."""
 
@@ -100,6 +102,9 @@ SOURCES: dict[str, Source] = {
         ".sha256",
         tag_prefix="tools-flashrom-v",
     ),
+    "esptool": Source(
+        "espressif/esptool", r"esptool-v([\d.]+)-windows-amd64\.zip$", checksum_suffix=""
+    ),
 }
 
 
@@ -110,6 +115,8 @@ class Release:
     url: str
     checksum_url: str
     name: str
+    sha256: str = ""
+    """Expected SHA-256 from the API (sources without a checksum file)."""
 
 
 @dataclass(frozen=True)
@@ -180,15 +187,22 @@ def latest_release(tool: str, http: Http) -> Release | None:
             continue
         if release.get("draft") or release.get("prerelease"):
             continue
-        assets = {a["name"]: a["browser_download_url"] for a in release.get("assets", [])}
+        listed = release.get("assets", [])
+        assets = {a["name"]: a["browser_download_url"] for a in listed}
+        digests = {a["name"]: str(a.get("digest") or "") for a in listed}
         for name, asset_url in assets.items():
             match = re.search(source.asset, name)
             if not match:
                 continue
+            version = match.group(1) if match.groups() else tag.removeprefix(source.tag_prefix)
+            if not source.checksum_suffix:
+                digest = digests.get(name, "")
+                if not digest.startswith("sha256:"):
+                    continue
+                return Release(tool, version, asset_url, "", name, digest.removeprefix("sha256:"))
             checksum = assets.get(name + source.checksum_suffix)
             if checksum is None:
                 continue
-            version = match.group(1) if match.groups() else tag.removeprefix(source.tag_prefix)
             return Release(tool, version, asset_url, checksum, name)
     return None
 
@@ -226,7 +240,7 @@ def install(
     progress: Callable[[float, str], None] = lambda f, t: None,
     cancelled: Callable[[], bool] = lambda: False,
 ) -> Installed:
-    """Download, verify SHA-256, extract, test run, activate (narzedzia.md 5.2)."""
+    """Download, verify SHA-256, extract, test run, activate (narzedzia.md 6.2)."""
     spec = locate.TOOLS[release.tool]
     work = Path(tempfile.mkdtemp(prefix="uniprog-tool-"))
     try:
@@ -238,7 +252,7 @@ def install(
             lambda done, total: progress(0.9 * done / total if total else 0.0, "Pobieranie"),
             cancelled,
         )
-        expected = _expected_sha(
+        expected = release.sha256.lower() or _expected_sha(
             http.get(release.checksum_url).decode("ascii", "replace"), release.name
         )
         actual = hashlib.sha256(archive.read_bytes()).hexdigest()

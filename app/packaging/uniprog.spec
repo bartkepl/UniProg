@@ -19,6 +19,8 @@ hiddenimports = [
     "uniprog.tools.fakes.openocd",
     "uniprog.tools.fakes.openfpgaloader",
     "uniprog.tools.fakes.flashrom",
+    "uniprog.tools.fakes.esptool",
+    "serial.rfc2217",
     # loaded by name: pyftdi selects the pyusb backend with import_module()
     "usb.backend.libusb1",
     "pyftdi.gpio",

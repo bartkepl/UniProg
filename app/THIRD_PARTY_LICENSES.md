@@ -6,6 +6,7 @@ Program konfiguracyjny Uniprog jest udostępniany na licencji MIT (`src/uniprog/
 |---|---|---|---|
 | Qt for Python (PySide6, Shiboken6) i biblioteki Qt | LGPL-3.0 | biblioteki dynamiczne (DLL) w katalogu programu, wymienialne przez użytkownika | `LGPL-3.0.txt`, `GPL-3.0.txt` |
 | pyftdi | BSD-3-Clause | moduł Pythona | `BSD-3-Clause-pyftdi.txt` |
+| pySerial | BSD-3-Clause | moduł Pythona (most RFC 2217) | `BSD-3-Clause-pyserial.txt` |
 | PyUSB | BSD-3-Clause | moduł Pythona | `BSD-3-Clause-pyusb.txt` |
 | libusb-package | Apache-2.0 | moduł Pythona | `Apache-2.0-libusb-package.txt` |
 | libusb-1.0 (z libusb-package) | LGPL-2.1 | biblioteka dynamiczna `libusb-1.0.dll` | `LGPL-2.1.txt` |
@@ -21,7 +22,7 @@ Program `wdi-simple.exe` (libwdi) jest osobnym plikiem wykonywalnym; kod źród�
 
 ## Narzędzia zewnętrzne
 
-OpenOCD (GPL-2.0), openFPGALoader (Apache-2.0) i flashrom (GPL-2.0) nie są częścią paczki. Program uruchamia je jako osobne procesy; menedżer narzędzi pobiera je na żądanie użytkownika (OpenOCD z wydań xPack, openFPGALoader z wydań repozytorium Uniprog) razem z ich licencjami.
+OpenOCD (GPL-2.0), openFPGALoader (Apache-2.0), flashrom (GPL-2.0) i esptool (GPL-2.0) nie są częścią paczki. Program uruchamia je jako osobne procesy; menedżer narzędzi pobiera je na żądanie użytkownika (OpenOCD z wydań xPack, openFPGALoader i flashrom z wydań repozytorium Uniprog, esptool z wydań Espressif) razem z ich licencjami.
 
 ## Narzędzia budowania (poza paczką)
 

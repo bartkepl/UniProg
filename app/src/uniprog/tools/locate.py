@@ -1,4 +1,4 @@
-"""Finding external tools and their versions (doc/app/narzedzia.md, 5.3).
+"""Finding external tools and their versions (doc/app/narzedzia.md, 6.3).
 
 Search order: path given by the user -> version installed by the tool manager ->
 PATH. In the demonstration mode the simulated tools (``tools/fakes``) are used.
@@ -15,7 +15,7 @@ from pathlib import Path
 @dataclass(frozen=True)
 class ToolSpec:
     name: str
-    """Tool id: "openocd", "openfpgaloader", "flashrom"."""
+    """Tool id: "openocd", "openfpgaloader", "flashrom", "esptool"."""
     title: str
     executable: str
     version_args: tuple[str, ...]
@@ -47,7 +47,15 @@ FLASHROM = ToolSpec(
     r"flashrom v?(\d+)\.(\d+)\.(\d+)",
     (1, 4, 0),
 )
-TOOLS: dict[str, ToolSpec] = {t.name: t for t in (OPENOCD, OPENFPGALOADER, FLASHROM)}
+ESPTOOL = ToolSpec(
+    "esptool",
+    "esptool",
+    "esptool.exe",
+    ("version",),
+    r"esptool(?:\.py)? v(\d+)\.(\d+)\.(\d+)",
+    (5, 0, 0),
+)
+TOOLS: dict[str, ToolSpec] = {t.name: t for t in (OPENOCD, OPENFPGALOADER, FLASHROM, ESPTOOL)}
 
 
 @dataclass(frozen=True)

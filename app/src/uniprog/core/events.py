@@ -113,6 +113,16 @@ class UartState:
 
 
 @dataclass(frozen=True)
+class BridgeState:
+    """RFC 2217 bridge session (ADR 0016, U-4) opened on TCP ``port`` or closed."""
+
+    open: bool
+    port: int = 0
+    message: str = ""
+    software: bool = False
+
+
+@dataclass(frozen=True)
 class UartData:
     """Bytes received in the UART session."""
 
@@ -140,4 +150,5 @@ Event = (
     | UartState
     | UartData
     | UartLoopback
+    | BridgeState
 )

@@ -32,6 +32,7 @@ from uniprog.core import board_test, diagnostics, operations, serial, uart
 from uniprog.core.device import DeviceService
 from uniprog.core.events import (
     BoardTestState,
+    BridgeState,
     DeviceState,
     EepromRead,
     EepromWritten,
@@ -52,6 +53,7 @@ from uniprog.gui import texts
 from uniprog.gui.bridge import EventBridge
 from uniprog.gui.dialogs.about_dialog import AboutDialog
 from uniprog.gui.dialogs.board_test_dialog import BoardTestDialog
+from uniprog.gui.dialogs.bridge_dialog import BridgeDialog
 from uniprog.gui.dialogs.driver_dialog import DriverDialog
 from uniprog.gui.dialogs.eeprom_dialog import EepromDialog
 from uniprog.gui.dialogs.first_run_dialog import FirstRunDialog, Step
@@ -75,7 +77,7 @@ from uniprog.storage import applog, joblog, paths, presets
 from uniprog.storage import settings as settings_store
 from uniprog.storage.settings import Settings
 from uniprog.targets.model import Preset, Profile
-from uniprog.tools import locate, stm32_options, wdi
+from uniprog.tools import esptool, locate, stm32_options, wdi
 from uniprog.update import velopack as updater
 
 log = logging.getLogger(__name__)
@@ -117,6 +119,7 @@ class MainWindow(QMainWindow):
         self._tools_cache: tuple[float, dict[str, locate.ToolInfo | None]] | None = None
         self.variant_dialog: VariantDialog | None = None
         self.uart_dialog: UartDialog | None = None
+        self.bridge_dialog: BridgeDialog | None = None
         self.last_uart_loopback = ""
         self._hinted: set[tuple[str, str]] = set()
         self.scan_box: QMessageBox | None = None
@@ -257,6 +260,7 @@ class MainWindow(QMainWindow):
         menu_programmer.addAction(texts.ACTION_BOARD_TEST).triggered.connect(self.open_board_test)
         menu_programmer.addAction(texts.ACTION_VARIANT).triggered.connect(self.open_variant)
         menu_programmer.addAction(texts.ACTION_UART).triggered.connect(self.open_uart)
+        menu_programmer.addAction(texts.ACTION_BRIDGE).triggered.connect(self.open_bridge)
         menu_programmer.addAction(texts.ACTION_SERIAL).triggered.connect(self.open_serial)
         menu_programmer.addAction(texts.ACTION_DRIVER_HELP).triggered.connect(self.show_driver_help)
 
@@ -495,6 +499,8 @@ class MainWindow(QMainWindow):
                 self._variant_detected(event)
             case UartState():
                 self._uart_state(event)
+            case BridgeState():
+                self._bridge_state(event)
             case UartData():
                 if self.uart_dialog is not None:
                     self.uart_dialog.uart_data(event.data)
@@ -801,6 +807,51 @@ class MainWindow(QMainWindow):
         dialog.finished.connect(finished)
         dialog.show()
         return dialog
+
+    def open_bridge(self) -> BridgeDialog | None:
+        device = self.device
+        if self.bridge_dialog is not None:
+            self.bridge_dialog.raise_()
+            return self.bridge_dialog
+        if device is None or self.device_state is not DeviceState.IDLE or self.busy:
+            QMessageBox.information(self, texts.BRIDGE_TITLE, texts.NO_DEVICE_FOR_ACTION)
+            return None
+        effective = self.effective_variant(self.device_serial)
+        base = effective is variant.Variant.BASE
+        if base:
+            warning = texts.UART_NO_R59.format(max=soft.MAX_BAUD)
+        else:
+            warning = texts.UART_UNKNOWN_VARIANT if effective is None else ""
+        dialog = BridgeDialog(
+            self.device_serial,
+            device.open_bridge,
+            device.close_bridge,
+            warning,
+            self,
+            software=base,
+            software_forced=base,
+        )
+        self.bridge_dialog = dialog
+
+        def finished(_result: int) -> None:
+            self.bridge_dialog = None
+
+        dialog.finished.connect(finished)
+        dialog.show()
+        return dialog
+
+    def _bridge_state(self, event: BridgeState) -> None:
+        if event.message:
+            level = "warning"
+            text = texts.BRIDGE_REFUSED.format(message=event.message)
+        elif event.open:
+            level = "info"
+            text = texts.BRIDGE_RUNNING.format(url=esptool.port_url(event.port))
+        else:
+            level, text = "info", texts.BRIDGE_STOPPED
+        self.log_page.add("uniprog", text, level)
+        if self.bridge_dialog is not None:
+            self.bridge_dialog.bridge_state(event.open, event.port, event.message)
 
     def _uart_state(self, event: UartState) -> None:
         if event.message:

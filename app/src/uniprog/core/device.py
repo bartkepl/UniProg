@@ -19,6 +19,7 @@ from typing import Any
 from uniprog.core import interlocks, uart
 from uniprog.core.events import (
     BoardTestState,
+    BridgeState,
     DeviceState,
     EepromRead,
     EepromWritten,
@@ -35,6 +36,7 @@ from uniprog.core.events import (
     VariantDetected,
 )
 from uniprog.core.jobs import Job, JobContext, JobResult, new_workdir, run_steps
+from uniprog.core.uart_bridge import Rfc2217Bridge
 from uniprog.core.uart_entry import UartLink
 from uniprog.errors import CancelledError, DeviceError, InterlockError, UniprogError
 from uniprog.hw import pins, variant
@@ -80,6 +82,8 @@ class DeviceService:
         self._detect_on_open = detect_variant
         self._uart: UartPort | None = None
         self._uart_software = False
+        self._bridge: Rfc2217Bridge | None = None
+        self._bridge_link: UartLink | None = None
 
     # --- public API (any thread) ------------------------------------------------
 
@@ -170,6 +174,18 @@ class DeviceService:
         """Leave the UART session: GPIO session with DEFAULT (WN-04)."""
         self._commands.put(self._close_uart)
 
+    @property
+    def bridge_open(self) -> bool:
+        return self._bridge is not None
+
+    def open_bridge(self, port: int, baudrate: int, software: bool = False) -> None:
+        """RFC 2217 bridge session on 127.0.0.1:``port`` (ADR 0016, U-4); result as
+        ``BridgeState``. While it runs, the bridge thread owns the programmer."""
+        self._commands.put(lambda: self._open_bridge(port, baudrate, software))
+
+    def close_bridge(self) -> None:
+        self._commands.put(self._close_bridge)
+
     def call(self, function: Callable[[], None]) -> None:
         """Run a function in the device thread (simulator controls, tests)."""
         self._commands.put(function)
@@ -189,7 +205,8 @@ class DeviceService:
 
     def _loop(self) -> None:
         while True:
-            timeout = UART_POLL_S if self._uart is not None else self._poll_interval
+            serving = self._uart is not None or self._bridge is not None
+            timeout = UART_POLL_S if serving else self._poll_interval
             try:
                 command = self._commands.get(timeout=timeout)
             except queue.Empty:
@@ -201,10 +218,15 @@ class DeviceService:
             except Exception:
                 log.exception("Device command failed")
         self._drop_uart()
+        self._stop_bridge()
         self._close_session()
 
     def _idle_tick(self) -> None:
-        if self._uart is not None:
+        if self._bridge is not None:
+            error = self._bridge.error
+            if error is not None:  # a lost programmer shows up when the session reopens
+                self._close_bridge(error.message)
+        elif self._uart is not None:
             self._uart_call(self._uart_receive)
         elif self.state is DeviceState.IDLE:
             self._poll()
@@ -445,6 +467,69 @@ class DeviceService:
             return
         self._set_state(DeviceState.BUSY_INTERNAL)
         self._emit(UartState(True, self._uart.baudrate, software=software))
+
+    def _uart_refusal(self) -> str:
+        """Reason a UART or bridge session cannot start now; empty when it can."""
+        if self._uart is not None or self._bridge is not None:
+            return "Sesja UART jest już otwarta."
+        if self._session is None or self.state is not DeviceState.IDLE or self.busy:
+            return "Programator nie jest gotowy."
+        if self.testing:
+            return "Zakończ test płytki przed sesją UART."
+        try:
+            lines = self._read()
+            self._publish_lines(lines, force=True)
+            interlocks.check(interlocks.Requirements(interlocks.Vref.REQUIRED), lines)
+        except InterlockError as exc:
+            return exc.message
+        return ""
+
+    def _open_bridge(self, port: int, baudrate: int, software: bool) -> None:
+        refusal = uart.baud_refusal(baudrate, software)
+        try:
+            refusal = refusal or self._uart_refusal()
+        except DeviceError as exc:
+            self._lost(exc)
+            return
+        if refusal:
+            self._emit(BridgeState(False, port, refusal, software))
+            return
+        assert self._board is not None and self._session is not None
+        self.busy = True
+        self._session.control.write(pins.DEFAULT, pins.CONTROL_OUT)
+        self._close_session()
+        link = UartLink(self._board, baudrate, software=software)
+        try:
+            bridge = Rfc2217Bridge(link, port)
+        except DeviceError as exc:
+            self.busy = False
+            self._emit(BridgeState(False, port, exc.message, software))
+            self._finish_job(True)
+            return
+        bridge.start()
+        self._bridge, self._bridge_link = bridge, link
+        self._set_state(DeviceState.BUSY_INTERNAL)
+        self._emit(BridgeState(True, bridge.port, software=software))
+
+    def _stop_bridge(self) -> None:
+        bridge, link = self._bridge, self._bridge_link
+        self._bridge = self._bridge_link = None
+        if bridge is not None:
+            bridge.stop()
+        if link is not None:
+            try:
+                link.close()
+            except DeviceError:
+                log.debug("Bridge link close failed", exc_info=True)
+
+    def _close_bridge(self, message: str = "") -> None:
+        if self._bridge is None:
+            return
+        port = self._bridge.port
+        self._stop_bridge()
+        self.busy = False
+        self._finish_job(True)
+        self._emit(BridgeState(False, port, message))
 
     def _uart_receive(self, port: UartPort) -> None:
         data = port.read(UART_CHUNK, 0)

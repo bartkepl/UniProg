@@ -14,7 +14,7 @@ from uniprog.core.jobs import Job, JobContext, Step
 from uniprog.errors import CancelledError, ProfileError, ToolError, VerifyError
 from uniprog.targets.connectors import Interface
 from uniprog.targets.model import Family, Profile
-from uniprog.tools import flashrom, fpga, openocd, stm32_options
+from uniprog.tools import esptool, flashrom, fpga, openocd, stm32_options
 from uniprog.tools.locate import ToolInfo
 from uniprog.tools.process import run_process
 
@@ -29,7 +29,7 @@ DESTRUCTIVE = {"erase", "rdp-unlock", "program-flash", "unprotect"}
 
 ENGINE_TOOL = {"openocd": "openocd", "openfpgaloader": "openfpgaloader", "flashrom": "flashrom"}
 MEMORY_ENGINES = {"i2c-builtin", "spi-builtin"}
-UART_ENGINES = {"stm32-uart"}
+UART_ENGINES = {"stm32-uart", "esptool"}
 
 OPERATION_TITLES = {
     "identify": "Identyfikacja",
@@ -136,7 +136,10 @@ class ToolStep:
         tool: str,
         resolve: ToolResolver,
         arguments: Callable[[JobContext], list[str]],
-        parser: openocd.OpenOcdParser | fpga.FpgaParser | flashrom.FlashromParser,
+        parser: openocd.OpenOcdParser
+        | fpga.FpgaParser
+        | flashrom.FlashromParser
+        | esptool.EsptoolParser,
     ) -> None:
         self.title = title
         self.tool = tool
@@ -238,7 +241,7 @@ def build_job(request: OperationRequest, resolve: ToolResolver) -> Job:
     if request.engine in UART_ENGINES:
         from uniprog.core.uart_ops import build_uart_job
 
-        return build_uart_job(request)
+        return build_uart_job(request, resolve)
     if request.engine in MEMORY_ENGINES:
         from uniprog.core.memory_ops import build_memory_job
 

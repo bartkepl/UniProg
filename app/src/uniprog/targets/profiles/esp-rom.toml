@@ -1,0 +1,17 @@
+schema = 1
+id = "esp-rom"
+name = "ESP32 (bootloader ROM, esptool)"
+category = "MCU (UART)"
+order = 10
+interface = "uart"
+connectors = ["tc2050", "tc2030"]
+engines = ["esptool"]
+operations = ["identify", "program", "verify", "erase", "read", "reset"]
+notes = [
+  "Bootloader ROM ESP (UART0, 8N1): U0TXD → RXD, U0RXD ← TXD; połączenie przewodami do listwy (Custom).",
+  "TC2050: pin 10 → EN (CHIP_PU), pin 7 (AUX) → GPIO0 (ESP32, ESP32-S2/S3) lub GPIO9 (ESP32-C3) — wejście w tryb pobierania przez esptool (RTS/DTR mostu RFC 2217).",
+  "TC2030: bez linii sterujących — przytrzymać BOOT i nacisnąć RESET przed operacją.",
+  "Plik BIN zapisywany od adresu z pola „Adres” (domyślnie 0x0 — obraz scalony).",
+]
+labels = { "tc2050.7" = "GPIO0 / BOOT", "tc2050.10" = "EN", "tc2050.4" = "TXD → U0RXD", "tc2050.6" = "RXD ← U0TXD", "tc2030.6" = "TXD → U0RXD", "tc2030.4" = "RXD ← U0TXD" }
+uart = { baud = 115200, format = "8N1", entry = "esp-download" }

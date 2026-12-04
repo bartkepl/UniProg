@@ -37,13 +37,16 @@ app/src/uniprog/
 │   ├── stm32_options.py option bytes STM32: parser odczytu, mapy pól, polecenia zapisu (ADR 0019)
 │   ├── wdi.py         instalacja WinUSB przez wdi-simple z podniesieniem uprawnień (ADR 0018)
 │   ├── flashrom.py    flashrom: polecenia, parser (v1.x)
-│   ├── fakes/         atrapy OpenOCD i openFPGALoadera (testy, tryb --sim)
+│   ├── fakes/         atrapy OpenOCD, openFPGALoadera, flashroma i esptoola (testy, tryb --sim)
 │   └── manager.py     menedżer narzędzi: wydania, pobieranie, SHA-256, instalacja
 ├── errors.py    hierarchia wyjątków — wspólna dla wszystkich warstw
 ├── core/        logika operacji, niezależna od GUI
 │   ├── events.py      typy zdarzeń
 │   ├── board_test.py  test płytki: kroki spec. rozdz. 18, ocena, zapis wyników
 │   ├── uart.py        test pętli zwrotnej UART, prędkości terminala (ADR 0016)
+│   ├── uart_entry.py  sekwencje wejścia (reset, AUX), UartLink: port UART z liniami sterującymi
+│   ├── uart_bridge.py most RFC 2217 na 127.0.0.1 (pyserial PortManager, RTS/DTR → reset/AUX)
+│   ├── uart_ops.py    zadania silników UART: bootloader STM32 (AN3155), esptool przez most
 │   ├── diagnostics.py raport diagnostyczny (wersje, USB, linie, EEPROM, test, log)
 │   ├── device.py      DeviceService: właściciel urządzenia, automat stanów, odpytywanie
 │   ├── interlocks.py  blokady bezpieczeństwa (sprzet.md, rozdz. 5)
@@ -94,6 +97,7 @@ Zasady:
 | główny (Qt) | interfejs, rysowanie, dialogi |
 | urządzenia (`DeviceService`) | jedyny wątek wykonujący wywołania pyftdi; kolejka poleceń; odpytywanie stanu co 0.5 s w stanie bezczynnym; uruchamianie zadań |
 | procesu narzędzia | odczyt stdout/stderr procesu zewnętrznego linia po linii (tworzony przez `tools/process.py` na czas procesu) |
+| mostu RFC 2217 | serwer TCP 127.0.0.1 i przekazywanie danych między klientem a portem UART; na czas mostu jedyny użytkownik programatora (wątek urządzenia czeka w zadaniu esptool albo w sesji mostu) |
 | aktualizacji | sprawdzanie i pobieranie aktualizacji programu i narzędzi |
 
 Komunikacja: GUI wysyła polecenia do `DeviceService` przez kolejkę (`submit(command)`); `DeviceService` publikuje zdarzenia przez funkcję zwrotną; `gui/bridge.py` zamienia je na sygnały Qt dostarczane do wątku głównego (połączenie kolejkowane). Żaden obiekt Qt nie jest używany poza wątkiem głównym.

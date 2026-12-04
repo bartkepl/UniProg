@@ -18,6 +18,7 @@ EXPECTED = {
     "spi-nor",
     "i2c-24cxx",
     "stm32-uart",
+    "esp-rom",
 }
 
 MINIMAL = """

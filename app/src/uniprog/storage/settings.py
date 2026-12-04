@@ -33,7 +33,7 @@ class Settings:
     """Show the "Pierwsze uruchomienie" dialog at start (doc/app/interfejs.md, 5)."""
     log_level_file: str = "DEBUG"
     tool_paths: dict[str, str] = field(default_factory=dict)
-    """User-selected tool executables by tool id (doc/app/narzedzia.md 5.3)."""
+    """User-selected tool executables by tool id (doc/app/narzedzia.md 6.3)."""
     programmers: dict[str, dict[str, str]] = field(default_factory=dict)
     """Per serial number: ``variant`` (auto/r59/base), ``detected``, ``detected_at`` (ADR 0016)."""
     raw: dict[str, Any] = field(default_factory=dict)

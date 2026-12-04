@@ -43,6 +43,7 @@ Każde wymaganie v1 ma kryterium akceptacji; testy z [testy.md](testy.md) odwoł
 | WF-22 | BOOT0 przez AUX na złączu 10-pin (wymuszenie stanu na czas operacji). | v1.x | Opcja w profilu STM32 przy TC2050. |
 | WF-23 | Zdejmowanie zabezpieczenia odczytu (RDP poziom 1 → 0) oraz odczyt i zapis option bytes STM32 poleceniami sterownika rodziny w OpenOCD. | v1 | Przed zdjęciem RDP potwierdzenie z ostrzeżeniem o skasowaniu całego flash; RDP poziomu 2 rozpoznany i zgłoszony jako nieodwracalny; zapis option bytes poprzedzony odczytem i porównaniem. |
 | WF-24 | Bootloader systemowy STM32 przez UART (AN3155): identyfikacja, zapis z weryfikacją, weryfikacja, kasowanie, odczyt, reset; na złączu 10-pin wejście do bootloadera przez BOOT0 (AUX) i reset (pin 10). | v1.x | Na płytce z R59 i bez R59 (transport programowy do 115 200 bit/s) operacje kończą się sukcesem (TS-16). |
+| WF-25 | ESP przez bootloader ROM: esptool z menedżera narzędzi przez most RFC 2217 programu (RTS → reset, DTR → GPIO0); most RFC 2217 również jako sesja dla programów zewnętrznych. | v1.x | Na płytce ESP32 z linią EN na pinie 10 i GPIO0 na pinie 7 identyfikacja i zapis kończą się sukcesem bez przycisków (TS-17). |
 | WF-30 | FPGA przez openFPGALoader: wykrycie układu, ładowanie SRAM, zapis flash konfiguracyjnego, weryfikacja. | v1 | Na GW1N-9 (TC2050) i jednym układzie innego producenta. |
 | WF-31 | Gowin z JTAG użytym jako GPIO: JTAGSEL_N utrzymywany przez kabel `uniprog` (ADR 0012). | v1.x | Zależne od builda openFPGALoadera z CI. |
 | WF-40 | SPI NOR wbudowane: JEDEC ID, rozmiar z SFDP, odczyt, kasowanie (sektor/całość), zapis, weryfikacja, zdjęcie ochrony bloków. | v1 | Na W25Qxx: zapis i weryfikacja pliku 1 MiB. |
@@ -77,7 +78,7 @@ Każde wymaganie v1 ma kryterium akceptacji; testy z [testy.md](testy.md) odwoł
 
 | Id | Wymaganie | Priorytet | Kryterium akceptacji |
 |---|---|---|---|
-| WF-90 | Menedżer narzędzi: wykrycie OpenOCD, openFPGALoader, flashrom od v1.x (ścieżka, wersja), instalacja/aktualizacja OpenOCD i openFPGALoader, wskazanie własnej instalacji (ADR 0008). | v1 | Instalacja na czystym systemie bez narzędzi kończy się działającymi operacjami ARM i FPGA. |
+| WF-90 | Menedżer narzędzi: wykrycie OpenOCD, openFPGALoader, flashrom i esptool (ścieżka, wersja), instalacja/aktualizacja OpenOCD, openFPGALoader, flashrom i esptool, wskazanie własnej instalacji (ADR 0008). | v1 | Instalacja na czystym systemie bez narzędzi kończy się działającymi operacjami ARM i FPGA. |
 | WF-91 | Instalator Velopack, instalacja w profilu użytkownika, skrót w menu Start. | v1 | Instalacja bez uprawnień administratora. |
 | WF-92 | Sprawdzanie i instalacja aktualizacji programu po potwierdzeniu, z listą zmian. | v1 | Aktualizacja z publicznych GitHub Releases; bez tokenu dostępu. |
 | WF-93 | Okno „O programie” z wersją, licencjami zależności i wersjami narzędzi. | v1 | Teksty licencji LGPL dostępne w programie i w katalogu instalacji. |

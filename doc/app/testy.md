@@ -48,6 +48,7 @@ Wykonywane na zmontowanej płytce; wynik zapisywany w logu programu i w `doc/app
 | TS-14 | UART programowy: pętla zwrotna (zworka TC2030 pin 6 ↔ pin 4, VREF 3,3 V), test 9600…230 400 bit/s w oknie *Terminal UART* z zaznaczonym transportem programowym; prędkość maksymalna = najwyższa bez błędów w trzech kolejnych próbach; brak napięcia odbieranych danych na J1.3 | ADR 0016 |
 | TS-15 | wykrywanie R59: płytka z R59 i bez R59, wynik przy VREF obecnym (niemożliwe) | ADR 0016 |
 | TS-16 | bootloader STM32 przez UART (płytka L4 lub G4: USART1 PA9 → J2.6, PA10 ← J2.4, BOOT0 przez rezystor do GND i na J2.7, NRST na J2.10): identyfikacja, zapis z weryfikacją, odczyt, kasowanie, reset — transport sprzętowy 115 200 bit/s i programowy 57 600 bit/s | WF-24 |
+| TS-17 | ESP32 przez esptool i most RFC 2217 (U0TXD → J2.6, U0RXD ← J2.4, EN na J2.10, GPIO0 na J2.7): identyfikacja, zapis, weryfikacja, odczyt; most jako sesja z `idf.py monitor` lub terminalem; pomiar przebiegu EN i GPIO0 w sekwencji `default-reset` | WF-25 |
 
 ## 4. CI (GitHub Actions)
 

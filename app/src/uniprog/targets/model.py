@@ -7,7 +7,7 @@ from typing import Any
 from uniprog.targets.connectors import Interface
 
 ENGINES: frozenset[str] = frozenset(
-    {"openocd", "openfpgaloader", "spi-builtin", "flashrom", "i2c-builtin", "stm32-uart"}
+    {"openocd", "openfpgaloader", "spi-builtin", "flashrom", "i2c-builtin", "stm32-uart", "esptool"}
 )
 ENGINES_LATER: frozenset[str] = frozenset()
 """Engines listed in profiles but not yet available (none since the own flashrom build)."""
@@ -34,7 +34,7 @@ INTERFACE_ENGINES: dict[Interface, frozenset[str]] = {
     Interface.JTAG: frozenset({"openocd", "openfpgaloader"}),
     Interface.SPI: frozenset({"spi-builtin", "flashrom"}),
     Interface.I2C: frozenset({"i2c-builtin"}),
-    Interface.UART: frozenset({"stm32-uart"}),
+    Interface.UART: frozenset({"stm32-uart", "esptool"}),
 }
 
 

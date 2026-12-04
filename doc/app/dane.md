@@ -46,7 +46,7 @@ Geometria stopek (widok od strony płytki, rysunki Tag-Connect):
 | `order` | int | nie | kolejność w grupie (domyślnie 100) |
 | `interface` | str | tak | `swd`, `jtag`, `spi`, `i2c`, `uart` |
 | `connectors` | list[str] | tak | dozwolone złącza |
-| `engines` | list[str] | tak | `openocd`, `openfpgaloader`, `spi-builtin`, `flashrom`, `i2c-builtin`, `stm32-uart`; pierwszy = domyślny |
+| `engines` | list[str] | tak | `openocd`, `openfpgaloader`, `spi-builtin`, `flashrom`, `i2c-builtin`, `stm32-uart`, `esptool`; pierwszy = domyślny |
 | `operations` | list[str] | tak | `identify`, `program`, `verify`, `erase`, `read`, `reset`, `scan`, `load-sram`, `program-flash`, `unprotect` (SPI NOR), `rdp-unlock`, `option-bytes` (STM32, WF-23) |
 | `notes` | list[str] | nie | wymagania wobec płytki (lista kontrolna w instrukcji) |
 | `warnings` | list[str] | nie | ostrzeżenia wyróżnione w instrukcji i przed pierwszą operacją (WF-14) |

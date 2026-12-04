@@ -30,7 +30,7 @@ from uniprog.tools import openocd
 
 TOOL_ENGINES = ("openocd", "openfpgaloader", "flashrom")
 MEMORY_ENGINES = ("i2c-builtin", "spi-builtin")
-UART_ENGINES = ("stm32-uart",)
+UART_ENGINES = ("stm32-uart", "esptool")
 ENGINES = TOOL_ENGINES + MEMORY_ENGINES + UART_ENGINES
 FILE_DIALOG_ENGINES = TOOL_ENGINES + UART_ENGINES
 """Engines whose "read" asks for the output file first (no hex view)."""
@@ -177,14 +177,15 @@ class OperationsPage(QWidget):
             self.info.setText(texts.OP_INFO_MEMORY.format(bus=bus, profile=profile.name))
             self.file_edit.setPlaceholderText(texts.OP_MEMORY_FILE_HINT)
         elif engine in UART_ENGINES:
-            self.info.setText(texts.OP_INFO_UART.format(profile=profile.name, line=profile.line))
+            info = texts.OP_INFO_ESPTOOL if engine == "esptool" else texts.OP_INFO_UART
+            self.info.setText(info.format(profile=profile.name, line=profile.line))
             self.file_edit.setPlaceholderText(texts.OP_FILE_HINT)
         else:
             tool = texts.ENGINE_NAMES.get(engine, engine)
             self.info.setText(texts.OP_INFO.format(tool=tool, profile=profile.name))
             self.file_edit.setPlaceholderText(texts.OP_FILE_HINT)
         openocd_engine = engine == "openocd"
-        self._set_row_visible(self.address_edit, openocd_engine)
+        self._set_row_visible(self.address_edit, openocd_engine or engine == "esptool")
         needs_cfg = openocd_engine and not params.get("target_cfg")
         self._set_row_visible(self.cfg_row, needs_cfg)
         self._set_row_visible(self.verify, not openocd_engine)

@@ -118,17 +118,39 @@ Programator: `ft2232_spi:type=uniprog,serial={SN},divisor={N}[,gpiol2=H]`; `divi
 
 Wynik: `VERIFIED`, `Erase/write done`, kod wyjścia. Postęp według etapów (`Reading flash`, `Erasing and writing`, `Verifying flash`). Błędy: `No EEPROM/flash device found`, `FAILED`, linie zaczynające się od `Error`; przy kilku pasujących definicjach — komunikat z listą nazw. Wersja minimalna: 1.4.0, detekcja `flashrom --version`. flashrom jest opcjonalny: bez narzędzia operacje silnika „flashrom” kończą się komunikatem o braku programu, silnik wbudowany pozostaje.
 
-## 5. Menedżer narzędzi (`tools/manager.py`)
+## 5. esptool (`tools/esptool.py`)
 
-### 5.1 Źródła
+esptool (Espressif, GPL-2.0) działa jako osobny program z menedżera narzędzi (ADR 0016, krok U-4); program Uniprog nie zawiera jego kodu. Połączenie z targetem przez most RFC 2217 programu (`core/uart_bridge.py`): zadanie silnika `esptool` otwiera sesję UART (`Job.bus = "uart"`, 115 200 bit/s — prędkość startowa bootloadera ROM), uruchamia most na wolnym porcie TCP 127.0.0.1 i przekazuje esptoolowi `--port rfc2217://127.0.0.1:{port}`. Po załadowaniu stubu esptool zmienia prędkość na `--baud` poleceniem RFC 2217; transport programowy ogranicza `--baud` do 115 200 bit/s.
+
+Linie sterujące mostu odwzorowują obwód automatycznego resetu płytek ESP (dwa tranzystory): RTS → reset (pin 10), DTR → AUX = 0 (pin 7, GPIO0/GPIO9), oba albo żaden — linie zwolnione. Nowy stan obowiązuje po 80 ms bez kolejnej zmiany: klient pyserial potwierdza każde polecenie linii po co najmniej 50 ms, więc stan przejściowy między dwoma poleceniami (oba aktywne w sekwencji resetu esptool) jest pomijany, tak jak pomija go kondensator na EN. Sekwencja `default-reset` daje reset, a po jego zwolnieniu GPIO0 = 0 przez ok. 100 ms.
+
+| Operacja | Argumenty (`--chip auto --port … --baud {B} --before {b} --after {a}`) |
+|---|---|
+| identyfikacja | `flash-id` |
+| zapis | `write-flash {adres} {plik}` (esptool sprawdza skrót po zapisie) |
+| weryfikacja | `verify-flash {adres} {plik}` |
+| kasowanie | `erase-flash` |
+| odczyt | `read-flash 0 ALL {plik}` |
+| reset | `--after hard-reset run` |
+
+- Złącze 10-pin: `--before default-reset --after hard-reset`; złącze 6-pin albo wyłączona opcja sekwencji: `no-reset` — użytkownik uruchamia bootloader ROM przyciskami BOOT i RESET.
+- Adres zapisu: pole „Adres” (domyślnie 0x0 — obraz scalony).
+- Postęp z procentów w liniach `Writing at`, `Reading`, `Erasing`, `Verifying`; koniec: `Hash of data verified`, `Verification successful`, `Read …`, `Flash memory erased`. Błąd: `A fatal error occurred: …` (przy braku połączenia z dopiskiem o GPIO0, resecie, TX/RX i VREF).
+- Wersja minimalna: 5.0.0 (polecenia z łącznikiem), detekcja `esptool version`.
+- Most RFC 2217 jako sesja (menu Programator → *Most RFC 2217*): ten sam serwer dla programów zewnętrznych (esptool, idf.py monitor, terminale) na porcie wybranym przez użytkownika (domyślnie 2217), bez zadania; wątek mostu jest jedynym użytkownikiem programatora do zatrzymania mostu, po zatrzymaniu — stan domyślny.
+
+## 6. Menedżer narzędzi (`tools/manager.py`)
+
+### 6.1 Źródła
 
 | Narzędzie | Źródło wydań | Plik | Weryfikacja |
 |---|---|---|---|
 | OpenOCD | GitHub `xpack-dev-tools/openocd-xpack`, `releases/latest` | `xpack-openocd-{wersja}-win32-x64.zip` | SHA-256 z pliku `.sha` obok |
 | openFPGALoader | GitHub `bartkepl/UniProg`, wydania z tagiem `tools-openfpgaloader-v{wersja}` | `openFPGALoader-win64.zip` | SHA-256 z pliku `.sha256` obok |
 | flashrom | GitHub `bartkepl/UniProg`, wydania z tagiem `tools-flashrom-v{wersja}` (workflow `tools-flashrom.yml`) | `flashrom-win64.zip` (z licencjami, łatkami i `SOURCE.txt`) | SHA-256 z pliku `.sha256` obok |
+| esptool | GitHub `espressif/esptool`, `releases/latest` | `esptool-v{wersja}-windows-amd64.zip` | SHA-256 z pola `digest` zasobu w API GitHub (wydanie nie zawiera pliku sumy) |
 
-### 5.2 Instalacja
+### 6.2 Instalacja
 
 ```
 %LocalAppData%\Uniprog\tools\
@@ -146,10 +168,10 @@ Rejestr aktywnych wersji: `tools.toml` (`[active]`, narzędzie → wersja). Inst
 
 Wydania openFPGALoadera w repozytorium Uniprog (tag `tools-openfpgaloader-v{wersja}`, plik `openFPGALoader-win64.zip` + `.sha256`) tworzy workflow `tools-openfpgaloader.yml` (ADR 0012): uruchomienie ręczne z numerem wersji i opcją publikacji. Archiwum zawiera `openFPGALoader.exe` (łączony statycznie, bez DLL MSYS2), licencje programu i bibliotek oraz `SOURCE.txt`. Do czasu upublicznienia repozytorium wydania nie są dostępne przez publiczne API; menedżer zgłasza brak wydania, a openFPGALoader można wskazać ręcznie (np. plik z artefaktu buildu).
 
-### 5.3 Wykrywanie
+### 6.3 Wykrywanie
 
 Kolejność: ścieżka wskazana przez użytkownika → wersja aktywna z menedżera → `PATH`. Dla każdego narzędzia: ścieżka, wersja, zgodność z wersją minimalną, źródło (menedżer / użytkownik / PATH).
 
-### 5.4 Dostęp do wydań
+### 6.4 Dostęp do wydań
 
 Wydania w `bartkepl/UniProg` (openFPGALoader, aktualizacje programu) są pobierane z publicznego API GitHub bez uwierzytelniania; program nie obsługuje tokenów dostępu (ADR 0008). Brak dostępu do wydań (np. brak sieci) menedżer narzędzi i aktualizacje zgłaszają komunikatem; narzędzia można wtedy wskazać ręcznie.

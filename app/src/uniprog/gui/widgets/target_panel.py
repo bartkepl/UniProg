@@ -18,7 +18,7 @@ from uniprog.targets.connectors import CONNECTORS
 from uniprog.targets.model import Profile
 
 PROFILE_ROLE = Qt.ItemDataRole.UserRole
-CATEGORY_ORDER = {"ARM": 0, "FPGA": 1, "Pamięci": 2}
+CATEGORY_ORDER = {"ARM": 0, "MCU (UART)": 1, "FPGA": 2, "Pamięci": 3}
 
 
 class TargetPanel(QWidget):
