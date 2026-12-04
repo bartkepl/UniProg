@@ -1,6 +1,6 @@
 # Protokół testów sprzętowych
 
-Wyniki testów TS-01…TS-12 ([testy.md](testy.md), rozdz. 3) na zmontowanych płytkach. Jeden wpis na sesję testów; procedura uruchomienia płytki: [uruchomienie-rev-a.md](../uruchomienie-rev-a.md). Szczegółowe dane (log programu, raport diagnostyczny, wyniki testu płytki) są przechowywane poza repozytorium; protokół zawiera wynik, odchylenia i wnioski.
+Wyniki testów TS ([testy.md](testy.md), rozdz. 3; procedury: [instrukcje-testow.md](instrukcje-testow.md)) na zmontowanych płytkach. Jeden wpis na sesję testów; procedura uruchomienia płytki: [uruchomienie-rev-a.md](../uruchomienie-rev-a.md). Szczegółowe dane (log programu, raport diagnostyczny, wyniki testu płytki) są przechowywane poza repozytorium; protokół zawiera wynik, odchylenia i wnioski.
 
 Oznaczenia wyniku: **OK** — zgodnie z oczekiwaniem, **ODCH** — działa z odchyleniem (opis w uwagach), **BŁĄD** — niezgodne, **–** — nie wykonano.
 
@@ -27,7 +27,12 @@ Oznaczenia wyniku: **OK** — zgodnie z oczekiwaniem, **ODCH** — działa z odc
 | TS-11 instalacja | | |
 | TS-12 częstotliwości maksymalne | | |
 | TS-13 UART sprzętowy (pętla zwrotna) | | |
+| TS-14 UART programowy | | |
 | TS-15 wykrywanie R59 | | |
+| TS-16 bootloader STM32 UART | | |
+| TS-17 ESP32 esptool | | |
+| TS-18 AVR UPDI | | |
+| TS-19 MSP430 BSL | | |
 
 Odchylenia i działania:
 ```

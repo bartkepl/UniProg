@@ -36,8 +36,8 @@ Zadania realizowane kolejno.
 | S6 | UART programowy (ADR 0016, U-2) | M8 | symulator | wykonane; prędkość maksymalna z TS-14 (H6) |
 | S7 | M7: tryb seryjny, BOOT0 przez AUX, kabel `uniprog` w openFPGALoaderze, iCE40 SRAM, flashrom `type=uniprog` (łatki we własnych buildach) | M7 | symulator, atrapy | wykonane; wydania narzędzi po upublicznieniu repozytorium |
 | S8 | M8: bootloader STM32 przez UART, most RFC 2217 i esptool, AVR UPDI, MSP430 BSL, opcjonalnie com0com (ADR 0016, U-3…U-6) | M8 | symulator | wykonane (2026-12-04): bootloader STM32, most RFC 2217 i esptool, AVR UPDI, MSP430 BSL; com0com odłożony (ADR 0016) |
-| S9 | dokumentacja użytkownika, tabela stanu w [index.md](index.md), oznaczenie funkcji niesprawdzonych na sprzęcie | M6 | – | – |
-| S10 | instrukcje testów TS-06…TS-08 i TS-10 dla sprzętu niedostępnego: potrzebny sprzęt, połączenie, kroki, oczekiwane wyniki, wpis do protokołu | M6 | – | – |
+| S9 | dokumentacja użytkownika, tabela stanu w [index.md](index.md), oznaczenie funkcji niesprawdzonych na sprzęcie | M6 | – | wykonane: [uzytkownik.md](uzytkownik.md) |
+| S10 | instrukcje testów TS-06…TS-08 i TS-10 dla sprzętu niedostępnego: potrzebny sprzęt, połączenie, kroki, oczekiwane wyniki, wpis do protokołu | M6 | – | wykonane: [instrukcje-testow.md](instrukcje-testow.md), także TS-14, TS-16…TS-19 |
 
 ### 2.2. Tor H — testy na dostępnym sprzęcie
 
@@ -55,7 +55,7 @@ Wykonywane niezależnie od toru S, po zadaniu wskazanym w kolumnie „Po”; wyn
 
 ### 2.3. Funkcje bez testu sprzętowego
 
-FPGA (TS-06), SPI NOR (TS-07), I2C EEPROM (TS-08) i praca dwóch programatorów (TS-10) wchodzą do `app-v1.0.0` sprawdzone na symulatorze i atrapach, oznaczone w dokumentacji użytkownika jako niesprawdzone na sprzęcie. Test według instrukcji z S10 po uzyskaniu sprzętu; wynik w protokole i usunięcie oznaczenia w kolejnym wydaniu v1.x.
+FPGA (TS-06), SPI NOR (TS-07), I2C EEPROM (TS-08), praca dwóch programatorów (TS-10) oraz bootloadery ESP32, AVR UPDI i MSP430 (TS-17…TS-19) wchodzą do `app-v1.0.0` sprawdzone na symulatorze i atrapach, oznaczone w dokumentacji użytkownika jako niesprawdzone na sprzęcie. Test według instrukcji z S10 po uzyskaniu sprzętu; wynik w protokole i usunięcie oznaczenia w kolejnym wydaniu v1.x.
 
 ## 3. Kroki poza kodem programu
 

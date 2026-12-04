@@ -67,10 +67,10 @@ Zawartość zależy od interfejsu profilu.
 | SWD/JTAG (OpenOCD) | plik (ELF/HEX/BIN), adres (dla BIN), prędkość | Identyfikuj, Zapisz, Weryfikuj, Kasuj, Odczytaj, Reset |
 | FPGA (openFPGALoader) | plik bitstreamu, prędkość, weryfikacja | Wykryj, Ładuj SRAM, Zapisz flash |
 | SPI NOR | silnik (wbudowany / flashrom z buildu Uniprog), plik, prędkość, reset hosta (10-pin), zakres | Identyfikuj, Odczytaj, Kasuj, Zapisz, Weryfikuj, Zdejmij ochronę |
-| UART (bootloader STM32, ESP ROM) | plik, adres (esptool), prędkość UART, sekwencja wejścia i reset po zapisie (10-pin) | Identyfikuj, Odczytaj, Kasuj, Zapisz, Weryfikuj, Reset |
+| UART (bootloader STM32, ESP ROM, AVR UPDI, MSP430 BSL) | plik, adres (esptool), prędkość UART, sekwencja wejścia i reset po zapisie (10-pin) | Identyfikuj, Odczytaj, Kasuj, Zapisz, Weryfikuj, Reset |
 | I2C 24Cxx | typ, adres urządzenia, zasilanie z programatora, prędkość | Skanuj, Odczytaj, Zapisz, Weryfikuj, Kasuj |
 
-- „Wykonaj sekwencję” — operacje z `[[sequence]]` presetu jednym przyciskiem.
+- Operacje z `[[sequence]]` presetu wykonuje okno *Tryb seryjny* (rozdz. 5); zakładka „Operacje” wykonuje pojedyncze operacje.
 - Po odczycie (SPI, I2C) otwiera się podgląd hex; przycisk „Porównaj z plikiem…”.
 - Przyciski nieaktywne z podpowiedzią przyczyny, gdy blokada (sprzet.md, rozdz. 5) uniemożliwia operację.
 
@@ -100,6 +100,6 @@ Wyjście narzędzi i komunikaty programu, filtr poziomu, „Kopiuj”, „Zapisz
 
 - Komunikaty błędów: co się stało, prawdopodobna przyczyna, co zrobić (np. „Brak napięcia VREF. Sprawdź, czy płytka jest zasilona i kabel dociśnięty.”).
 - Operacje niszczące (kasowanie, zapis EEPROM programatora) wymagają potwierdzenia.
-- Skróty: F5 — wykonaj sekwencję, Ctrl+O/Ctrl+S — preset, Esc — przerwij.
+- Skróty: Ctrl+O/Ctrl+S — preset, Esc — przerwij.
 - Motyw systemowy (jasny/ciemny); kolory ról pinów czytelne w obu.
 - Okno minimalne 1100 × 700 px; skalowanie DPI Qt.

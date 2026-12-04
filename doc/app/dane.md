@@ -159,13 +159,13 @@ verify = true
 host_reset = false
 boot0 = ""                      # "" not driven, 0 or 1 (WF-22)
 
-[[sequence]]                    # operations run by "Wykonaj" and by serial mode (v1.x)
+[[sequence]]                    # operations run by serial mode
 operation = "program-flash"
 file = "bitstream"
 ```
 
 - Ścieżki względne do katalogu pliku presetu (WF-71); w GUI wyświetlane jako absolutne.
-- `[[sequence]]` — lista operacji wykonywanych jednym przyciskiem; podstawa trybu seryjnego.
+- `[[sequence]]` — lista operacji wykonywanych kolejno w trybie seryjnym.
 - Nieznane klucze są zachowywane przy zapisie (zgodność w przód).
 
 ## 4. Ustawienia (`%LocalAppData%\Uniprog\settings.toml`)

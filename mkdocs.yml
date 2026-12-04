@@ -54,6 +54,7 @@ nav:
   - Uruchomienie płytki rev. A: uruchomienie-rev-a.md
   - Program konfiguracyjny:
       - app/index.md
+      - Instrukcja użytkownika: app/uzytkownik.md
       - Koncepcja: app/koncepcja.md
       - Wymagania: app/wymagania.md
       - Architektura: app/architektura.md
@@ -63,6 +64,7 @@ nav:
       - Model danych: app/dane.md
       - Interfejs: app/interfejs.md
       - Testy: app/testy.md
+      - Instrukcje testów sprzętowych: app/instrukcje-testow.md
       - Protokół testów sprzętowych: app/testy-sprzetowe.md
       - Plan: app/plan.md
   - Decyzje (ADR):
@@ -81,4 +83,8 @@ nav:
       - "0012 openFPGALoader": adr/0012-openfpgaloader-build-i-kabel.md
       - "0013 Testy programu": adr/0013-strategia-testow-programu.md
       - "0014 VID/PID i flashrom": adr/0014-wlasny-vid-pid.md
-      - "0015 UART (proponowana)": adr/0015-uart-sprzetowy-i-programowy.md
+      - "0015 UART i R59": adr/0015-uart-sprzetowy-i-programowy.md
+      - "0016 Wariant płytki i UART": adr/0016-wariant-plytki-i-modul-uart.md
+      - "0017 Zapis EEPROM": adr/0017-zapis-eeprom-z-programu.md
+      - "0018 Instalator WinUSB": adr/0018-wdi-simple-build-i-wywolanie.md
+      - "0019 Option bytes STM32": adr/0019-option-bytes-stm32.md

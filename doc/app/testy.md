@@ -28,7 +28,7 @@ Symulator jest też trybem demonstracyjnym programu (`--sim`, menu Programator �
 
 ## 3. Testy sprzętowe
 
-Wykonywane na zmontowanej płytce; wynik zapisywany w logu programu i w `doc/app/testy-sprzetowe.md` (protokół z datą, rewizją płytki, wersją programu).
+Wykonywane na zmontowanej płytce według [instrukcji testów](instrukcje-testow.md) (testy bez programu prowadzącego); wynik zapisywany w logu programu i w `doc/app/testy-sprzetowe.md` (protokół z datą, rewizją płytki, wersją programu).
 
 | Id | Test | Odpowiada |
 |---|---|---|
