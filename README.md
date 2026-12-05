@@ -39,6 +39,12 @@ Płytka 4-warstwowa (JLC04161H-7628): para USB 90 Ω na warstwie zewnętrznej na
 
 Wygenerowane pliki: [schemat (PDF)](prod/sch/UniProg.pdf) · [PCB (PDF)](prod/pcb/UniProg.pdf) · [Gerbery (ZIP)](prod/UniProg.zip) · [interaktywny BOM](prod/ibom/UniProg_ibom.html)
 
+**Obudowa:** dwuczęściowa, do druku 3D (92,2 × 36,2 × 9,3 mm), pokrywa wpuszczana, 3 wkręty M2.5 przez otwory montażowe płytki; złącza IDC wystają ponad obudowę ([opis i pliki](mech/README.md)).
+
+| Obudowa | Gniazdo USB-C |
+|---|---|
+| ![Obudowa](media/UniProg_obudowa.png) | ![Otwór USB-C](media/UniProg_obudowa_usb.png) |
+
 **Modyfikacja rev. A:** rezystor R59 4,7 kΩ dolutowany nad U5 (pin 5 ↔ pin 11) doprowadza odbiór UART do FT232H. Pliki KiCad i produkcyjne rev. A go nie zawierają; płytka bez R59 działa, a UART korzysta wtedy z transportu programowego ([szczegóły](doc/pcb-rev-a.md#10-modyfikacja-po-wykonaniu-r59-uart)).
 
 ---
@@ -133,6 +139,7 @@ Uruchomienie ze źródeł, testy i budowa paczki: [`app/README.md`](app/README.m
 | [Decyzje (ADR)](doc/adr/README.md) | kontekst, warianty i konsekwencje decyzji projektowych |
 | [Instrukcje testów sprzętowych](doc/app/instrukcje-testow.md) | procedury testów FPGA, SPI, I2C, UART i bootloaderów: sprzęt, połączenie, kroki, wynik |
 | [Konfiguracje narzędzi](fw/README.md) | konfiguracje OpenOCD generowane z mapy GPIO |
+| [Obudowa](mech/README.md) | obudowa do druku 3D: wymiary, montaż, pliki STEP / STL / 3MF |
 | [Buildy narzędzi](tools/) | łatki i przepływy CI dla openFPGALoadera i flashroma |
 
 Dokumentacja jako serwis MkDocs (`mkdocs` 1.6, `mkdocs-material` 9.x):
@@ -189,6 +196,7 @@ openFPGALoader -c ft232 --vid 0x1209 --pid 0x0001 --detect
 - [x] **Koncepcja i specyfikacja** — architektura, dobór układów, mapa GPIO, tryby pracy
 - [x] **Schemat i PCB rev. A** w KiCad 10, weryfikacja i pliki produkcyjne
 - [x] **Montaż i uruchomienie** prototypu rev. A, modyfikacja R59 (UART)
+- [x] **Obudowa** do druku 3D ([mech/](mech/README.md))
 - [x] **Program 1.0.0** — obsługa sprzętu, OpenOCD, openFPGALoader, flashrom, pamięci I2C / SPI, option bytes STM32, tryb seryjny, UART (bootloadery STM32, ESP32, AVR UPDI, MSP430 BSL, most RFC 2217), instalator i menedżer narzędzi
 - [ ] **Testy na targetach** — STM32, FPGA, SPI NOR, I2C EEPROM, ESP32, AVR, MSP430 ([plan](doc/app/plan.md), rozdz. 2)
 - [ ] **Rev. B** — R59 na płytce, uwagi z [raportu PCB](doc/pcb-rev-a.md#9-wynik)
@@ -203,7 +211,8 @@ openFPGALoader -c ft232 --vid 0x1209 --pid 0x0001 --detect
 ├── app/          # program konfiguracyjny (Python, PySide6): źródła, testy, pakowanie
 ├── doc/          # dokumentacja (MkDocs): specyfikacja, weryfikacja PCB, program, ADR
 ├── fw/           # konfiguracje narzędzi hosta (OpenOCD), generowane z programu
-├── media/        # rendery 3D płytki, zrzuty ekranu programu
+├── mech/         # obudowa do druku 3D (STEP, STL, 3MF)
+├── media/        # rendery 3D płytki i obudowy, zrzuty ekranu programu
 ├── pcb/          # projekt KiCad 10 (schemat hierarchiczny, PCB, reguły DRC, jobsety)
 ├── prod/         # pliki produkcyjne: Gerbery (.zip), PDF schematu i PCB, interaktywny BOM
 └── tools/        # łatki i opis buildów openFPGALoadera i flashroma
@@ -232,6 +241,6 @@ Pełna lista dokumentów z oznaczeniami: [specyfikacja, rozdz. 21](doc/uniprog.m
 © 2026 Bartosz (bartkepl).
 
 - Program, dokumentacja i konfiguracje: [MIT](LICENSE).
-- Pliki sprzętu (`pcb/`, `prod/`, rendery w `media/`): do wyboru [MIT](LICENSE) albo [CERN-OHL-P-2.0](LICENSE-CERN-OHL-P-2.0.txt).
+- Pliki sprzętu (`pcb/`, `prod/`, `mech/`, rendery w `media/`): do wyboru [MIT](LICENSE) albo [CERN-OHL-P-2.0](LICENSE-CERN-OHL-P-2.0.txt).
 - Łatki w `tools/*/patches` podlegają licencjom zmienianych narzędzi (flashrom — GPL-2.0, openFPGALoader — Apache-2.0).
 - Licencje komponentów programu: [`app/THIRD_PARTY_LICENSES.md`](app/THIRD_PARTY_LICENSES.md).
